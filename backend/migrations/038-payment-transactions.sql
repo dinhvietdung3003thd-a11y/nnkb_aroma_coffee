@@ -1,0 +1,23 @@
+CREATE TABLE payment_transactions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  attempt_id BIGINT UNSIGNED,
+  provider ENUM('CASH','MANUAL','PAYOS') NOT NULL,
+  external_ref VARCHAR(191) COLLATE utf8mb4_bin NOT NULL,
+  type ENUM('CAPTURE','REFUND') NOT NULL,
+  amount_vnd BIGINT NOT NULL CHECK(amount_vnd BETWEEN 1 AND 9007199254740991),
+  status ENUM('VERIFIED','UNMATCHED') NOT NULL,
+  occurred_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  shift_id BIGINT UNSIGNED,
+  actor_id BIGINT UNSIGNED,
+  proof_ref VARCHAR(255),
+  UNIQUE(provider,external_ref,type),
+  INDEX(store_id,occurred_at),
+  FOREIGN KEY(store_id,actor_id) REFERENCES users(store_id,id),
+  FOREIGN KEY(store_id,attempt_id) REFERENCES payment_attempts(store_id,id),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

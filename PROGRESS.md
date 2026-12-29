@@ -48,17 +48,17 @@
 | P04-08 | Order list/detail and item updates | B | 04 | filter, reason/history | DONE | Lọc đơn, lịch sử, lý do hủy, sửa món. Playwright 768 đọc lại lịch sử và MySQL sửa dòng đạt. |
 | P04-09 | KDS station board/timer/start/ready/serve | B+C | 05 | realtime across 2 clients | DONE | Trạm pha và bếp, đồng hồ, báo âm, thao tác theo quyền. Hai trình duyệt 768 đạt T17 kể cả chủ động đóng WebSocket rồi đồng bộ lại. |
 | P04-10 | QA order+KDS+race tests; inventory adapter contract | C | 01–09 | kitchen flow and T13–17 | DONE | T13–17, 6 Playwright, waiter và barista thật qua API, chặn chéo quyền và thu hồi socket đạt. Adapter tồn đơn vị bán khóa hàng, rollback giá và race giữ tồn đạt. Chi tiết docs/testing/P04.md. |
-| P05-01 | Bills/payment attempts/transactions/allocations/refunds/webhook/invoice migrations | A | P04 | UQ references + invariant | BACKLOG | Chưa chạy |
-| P05-02 | Bill locking/split allocation totals and version | A | 01 | deterministic total/remainder | BACKLOG | Chưa chạy |
-| P05-03 | Payment provider interface, cash/manual, shift placeholder | A | 02 | cash/change, audit | BACKLOG | Chưa chạy |
-| P05-04 | payOS adapter create/status/cancel with official SDK/config | A | 02 | contract fixtures, timeout reconcile | BACKLOG | Chưa chạy |
-| P05-05 | QR checkout API, CREATING/PENDING/expiry/retry | A | 04 | exact due, no duplicate link | BACKLOG | Chưa chạy |
-| P05-06 | Signed webhook, event dedupe, txn + invoice + outbox | A | 05 | T18–22 | BACKLOG | Chưa chạy |
-| P05-07 | Reconciliation worker, over/under/late handling, refund | A+C | 06 | T21–23 and T48 | BACKLOG | Chưa chạy |
-| P05-08 | Checkout UI cash/QR/amount/expiry, socket status + poll | B | 03,05,06 | QR real staging or explicit sandbox | BACKLOG | Chưa chạy |
-| P05-09 | Invoice template 58/80mm, PDF/print, history | B+C | 06 | invoice once, reprint same | BACKLOG | Chưa chạy |
-| P05-10 | Reconcile/refund UI, permission approval/reason | B | 07 | cashier cannot approve refund | BACKLOG | Chưa chạy |
-| P05-11 | Payment contract/race/retry/provider outage QA | C | 01–10 | T18–23/T48, ledger equals verified amounts | BACKLOG | Chưa chạy |
+| P05-01 | Bills/payment attempts/transactions/allocations/refunds/webhook/invoice migrations | A | P04 | UQ references + invariant | DONE | MySQL đã áp dụng 034–042. payment-schema.js đạt kiểm tra unique ref, một yêu cầu đang mở, một hóa đơn mỗi bill, từ chối số âm và rollback. |
+| P05-02 | Bill locking/split allocation totals and version | A | 01 | deterministic total/remainder | DONE | Chia theo dòng hoặc số tiền, khóa phiên bản, hủy nhóm chưa trả. MySQL bills.js đạt, phân bổ chính xác theo 384 cách chia và fixture 120.000 đồng. |
+| P05-03 | Payment provider interface, cash/manual, shift placeholder | A | 02 | cash/change, audit | DONE | Provider cash và manual, ca mở có kiểm tra nhân viên, tiền thừa, audit, invoice. cash.js trên MySQL rollback đạt cả trả một phần và chặn thu lặp. |
+| P05-04 | payOS adapter create/status/cancel with official SDK/config | A | 02 | contract fixtures, timeout reconcile | DONE | SDK @payos/node 2.0.6, timeout 8 giây, không retry tạo link. Kiểm tra chữ ký SDK, sửa payload, thiếu cấu hình, create/status/cancel offline đạt. Không có giao dịch thật. |
+| P05-05 | QR checkout API, CREATING/PENDING/expiry/retry | A | 04 | exact due, no duplicate link | DONE | T18 QR đúng số tiền, timeout giữ mã cũ. Router và poll đã nối. attempts.js đạt gửi đồng thời một lần, chặn trùng, truy vấn đúng mã sau timeout và xác nhận hết hạn qua provider. |
+| P05-06 | Signed webhook, event dedupe, txn + invoice + outbox | A | 05 | T18–22 | DONE | Webhook SDK kiểm tra chữ ký, mã hóa dữ liệu, ledger, invoice và outbox. webhook.js MySQL đạt gửi lặp 10 lần, sai chữ ký, mã lạ, trả thiếu rồi đủ, thừa, trễ và T48. Không gọi merchant. |
+| P05-07 | Reconciliation worker, over/under/late handling, refund | A+C | 06 | T21–23 and T48 | DONE | Poll/backoff và quét ngày đúng một lượt, đối soát mã trễ, hai khoản thừa, hoàn có phê duyệt và audit. MySQL attempts, webhook, cash, payment-race đạt. |
+| P05-08 | Checkout UI cash/QR/amount/expiry, socket status + poll | B | 03,05,06 | QR real staging or explicit sandbox | DONE | Thu tiền, QR, đồng hồ và poll. Chrome 768 hiển thị rồi ẩn QR fixture Playwright không thể thanh toán. Thu cash, change, in PDF 360/768/1280 đạt. Chưa có merchant. |
+| P05-09 | Invoice template 58/80mm, PDF/print, history | B+C | 06 | invoice once, reprint same | DONE | PDFKit nhúng DejaVu Sans, 58/80 mm, lịch sử và in lại. MySQL cash.js so từng byte PDF in lại đạt, Chrome nhận PDF sau thanh toán đạt. |
+| P05-10 | Reconcile/refund UI, permission approval/reason | B | 07 | cashier cannot approve refund | DONE | Tabs giao dịch, đối soát, yêu cầu và duyệt hoàn, ghi lý do. Playwright 360/768 mở được, API thu ngân không được duyệt hoặc xem đối soát đạt 403. |
+| P05-11 | Payment contract/race/retry/provider outage QA | C | 01–10 | T18–23/T48, ledger equals verified amounts | DONE | T18–23/T48 đã chạy qua MySQL và hợp đồng SDK offline. Race cash/QR, timeout, replay, đối soát, hoàn, in lại và kiểm tra quyền đạt. Xem docs/testing/P05.md. Chưa live. |
 | P06-01 | Ingredients/unit conversions/stock items/balance/lot/ledger migrations | A | P02 | checks/nonnegative | BACKLOG | Chưa chạy |
 | P06-02 | Recipe version/snapshot/variant+topping & availability | A | 01 | derived quantity/historical unchanged | BACKLOG | Chưa chạy |
 | P06-03 | Reserve/consume/release/waste transaction and FEFO | A | 02,P04 | T24–25 | BACKLOG | Chưa chạy |

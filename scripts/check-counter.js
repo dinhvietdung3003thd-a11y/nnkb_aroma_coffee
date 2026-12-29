@@ -42,6 +42,16 @@ async function create(role) {
 }
 let socket;
 try {
+  const cashier = await create("CASHIER");
+  await call(
+    cashier,
+    "refunds/1/approve",
+    { version: 1, reason: "test" },
+    "POST",
+    403,
+  );
+  await call(cashier, "reconciliation-cases", undefined, "GET", 403);
+  console.log("Cashier cannot approve refunds or view reconciliation");
   const waiter = await create("WAITER"),
     bar = await create("BARISTA");
   await call(bar, "orders", undefined, "GET", 403);

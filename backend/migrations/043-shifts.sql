@@ -1,0 +1,20 @@
+CREATE TABLE shifts (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  employee_id BIGINT UNSIGNED NOT NULL,
+  starts_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  ends_at DATETIME(6),
+  opening_cash BIGINT NOT NULL CHECK(opening_cash>=0),
+  counted_cash BIGINT,
+  expected_cash BIGINT,
+  variance BIGINT,
+  status ENUM('OPEN','CLOSED','REVIEWED') NOT NULL DEFAULT 'OPEN',
+  active_employee BIGINT UNSIGNED GENERATED ALWAYS AS (IF(status='OPEN',employee_id,NULL)) STORED UNIQUE,
+  FOREIGN KEY(store_id,employee_id) REFERENCES users(store_id,id),
+  INDEX(store_id,starts_at),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

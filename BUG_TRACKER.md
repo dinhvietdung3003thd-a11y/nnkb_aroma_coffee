@@ -16,3 +16,9 @@ P0 chặn phát hành. P1 xử lý trước khi đóng phase. P2 phải có hạ
 ## P04 · Đã sửa
 
 - Driver trả chuỗi 0 cho biểu thức kiểm tra tồn. CHECK bảo vệ dữ liệu nhưng phản hồi sai mã lỗi. Đã ép kiểu và xác minh hai lần giữ cùng lượng tồn trả một 409.
+
+## P05 · Đã sửa
+
+- E2E từng chọn đơn đầu danh sách nên dễ nhầm khi có khách khác đặt món. Đã lọc theo mã đơn vừa tạo và chạy lại Chrome đạt.
+
+- Rà soát BR-04 phát hiện chưa chặn lập bill khi cửa hàng tắt trả trước. Đã kiểm tra cấu hình phía máy chủ và ẩn checkout đến khi phục vụ. Fixture kiểm tra 409 trước SERVED.
