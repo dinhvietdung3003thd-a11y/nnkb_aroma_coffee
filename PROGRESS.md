@@ -1,0 +1,132 @@
+# Aroma Coffee · V2.0
+
+| ID | Công việc | Chủ trì | Phụ thuộc | Nghiệm thu | Trạng thái | Thực hiện và kiểm thử |
+|---|---|---|---|---|---|---|
+| P00-01 | Audit repo Aroma cũ nếu có, liệt kê implemented/missing/broken | A | — | inventory code, test actual, gap map 22 module | DONE | Kiểm kê môi trường và đối chiếu 124 ID riêng biệt, 22 module đạt. Xem docs/testing/environment.md |
+| P00-02 | Git repo/branch protection/PR template, issue IDs, coding standards | A | 01 | CI stub, reviewer rule, README | DONE | PR #1, template, hướng dẫn, bảo vệ main đã xác minh qua GitHub API với check verify và 1 reviewer. |
+| P00-03 | Wireframe 3 surfaces, route/navigation, design token | B | 01 | Product, POS, KDS, QR checkout, mobile prototypes approved | DONE | Người dùng duyệt luồng quản trị, POS, KDS và QR. 5 phác thảo, SRS, token, Playwright 360, 768, 1280px đều đạt. |
+| P00-04 | ERD/migration base stores/settings, seed dev, data dictionary | A | 01 | migration fresh, DB constraints | DONE | 001 stores, 002 settings, checksum, ERD và seed. MySQL 8.4 fresh và lặp đạt, BIGINT, UQ, FK, CHECK đạt. |
+| P00-05 | React/Vite/Express/FastAPI skeleton, lint/tests | A+B+C | 02 | npm ci, pytest, health endpoints | DONE | React/Vite, Express và FastAPI. npm ci --ignore-scripts, lint, build, 3 test API và pytest health đạt. |
+| P00-06 | Compose MySQL/Redis/Nginx + optional ES/AI profiles | A | 04,05 | one command start/stop; no public DB | DONE | Docker 6/6 healthy gồm ES và AI. Nginx duy nhất bind 127.0.0.1:8080. DB test lại đạt. |
+| P00-07 | OpenAPI conventions, errors, logging/request ID, auth policy ADR | A | 05 | schema validation + sample endpoints | DONE | OpenAPI 3.0.3, ADR 002, request ID, lỗi và log. Vitest 4/4 gồm schema, 503, 413, 400 và 404. |
+| P00-08 | Threat model and payment/ES/AI provider feasibility spike | C | 01 | documented sandbox access, license/model choices, risks | DONE | Threat model và spike payOS, ES, AI. Đối chiếu tài liệu payOS, không sandbox riêng, chưa giao dịch. Xem docs/testing/threat-model.md. |
+| P00-09 | CI lint/build/test, dev seed; task board | C | 05,06 | CI green on sample commit | DONE | Workflow verify và board 124 task. GitHub Actions 52479413351 đạt, gồm clean install, build, 6 Vitest, 1 pytest, 6 Playwright, migration và seed. |
+| P01-01 | users/roles/permissions/user_roles/reset/refresh/audit migrations | A | P00 | FK/UQ + secure seed owner | BACKLOG | Chưa chạy |
+| P01-02 | register/login/logout/hash/refresh rotation | A | 01 | T01–02 | BACKLOG | Chưa chạy |
+| P01-03 | reset/change password, revoke session, rate limits | A | 02 | expired/reset reuse denied | BACKLOG | Chưa chạy |
+| P01-04 | permission middleware, store/object scope, last owner rule | A | 01 | T03/T45 | BACKLOG | Chưa chạy |
+| P01-05 | Login/register/reset/profile/session UI + guards | B | API contract | E2E forms validate, logout redirects | BACKLOG | Chưa chạy |
+| P01-06 | Staff user/role UI, admin nav by permission | B | 04 | owner only controls sensitive rights | BACKLOG | Chưa chạy |
+| P01-07 | Audit service/redaction, tests/security baseline | C | 02,04 | action logged, no secrets | BACKLOG | Chưa chạy |
+| P02-01 | Products/categories/variants/toppings/options/files migrations | A | P01 | all EDU fields, indexes, UQ | BACKLOG | Chưa chạy |
+| P02-02 | CRUD category/product + detail, version conflict, soft delete/restore | A | 01 | T04–06 API | BACKLOG | Chưa chạy |
+| P02-03 | MySQL normalized search, filters, pagination 10/15, sort | A | 02 | exact/diacritics/range | BACKLOG | Chưa chạy |
+| P02-04 | Bulk delete and duplicate, unique code, audit, idempotency | A | 02 | T06–07 atomic | BACKLOG | Chưa chạy |
+| P02-05 | Upload/storage, file permissions, sanitized image | C | 01 | invalid MIME rejected, shared key | BACKLOG | Chưa chạy |
+| P02-06 | Import XLSX/CSV/JSON/XML parser, template, preview/commit | C | 02 | T08/XXE limits | BACKLOG | Chưa chạy |
+| P02-07 | Export scope/async job formats, CSV safe | C | 03 | T09 roundtrip | BACKLOG | Chưa chạy |
+| P02-08 | Product table/search/filter/page/sort/checkbox | B | API contract | 10/15, bulk UX | BACKLOG | Chưa chạy |
+| P02-09 | Add/edit/detail/product trash/category/variant/topping forms | B | 02 | validation, image preview, restore | BACKLOG | Chưa chạy |
+| P02-10 | Duplicate/bulk import-export UI + progress/error rows | B | 04,06,07 | T07–09 E2E | BACKLOG | Chưa chạy |
+| P02-11 | Column preferences, shortcuts and help, accessibility | B | 08 | T10 | BACKLOG | Chưa chạy |
+| P02-12 | Full EDU-03..14 QA/checklist with fixture 26+ items | C | 01–11 | evidence screenshots/test report | BACKLOG | Chưa chạy |
+| P03-01 | ES settings/security, mapping alias, analyzer VN test | A | P02 | _analyze đầu vào có/không dấu | BACKLOG | Chưa chạy |
+| P03-02 | Transactional outbox + worker/DLQ + event version | A | 01 | rollback/no event, replay safe | BACKLOG | Chưa chạy |
+| P03-03 | Backfill/reindex alias scripts, import/category fanout | A | 02 | count/sample check, rebuild | BACKLOG | Chưa chạy |
+| P03-04 | Search repository BM25/exact/fuzzy/prefix/synonyms/range | C | 01 | query test matrix | BACKLOG | Chưa chạy |
+| P03-05 | Facets, suggestion, sort, hydration and MySQL fallback | C | 04 | T11–12 | BACKLOG | Chưa chạy |
+| P03-06 | Search UI autocomplete/debounce, filters/range/highlight | B | 04 | no stale responses, mobile | BACKLOG | Chưa chạy |
+| P03-07 | Global search Ctrl+K permission-scoped resource adapters | B+C | 05 | denied resource invisible | BACKLOG | Chưa chạy |
+| P03-08 | Benchmark lexical, index lag and outage/retry | C | 02–07 | metrics + test results | BACKLOG | Chưa chạy |
+| P04-01 | Areas/tables/sessions/orders/items/history migrations | A | P02 | one active session and FK | BACKLOG | Chưa chạy |
+| P04-02 | Session open/close/move/merge transactional service | A | 01 | T14, no orphan orders | BACKLOG | Chưa chạy |
+| P04-03 | Price calculator, options/toppings, snapshots and quote | A | P02 | T13 fixture | BACKLOG | Chưa chạy |
+| P04-04 | Order state machine item/order, confirm/cancel/add/complete | A | 01,03 | T15–16, version/idempotency | BACKLOG | Chưa chạy |
+| P04-05 | Socket auth rooms, outbox delivery, REST resync | C | P03,04 | T17 auth/reconnect | BACKLOG | Chưa chạy |
+| P04-06 | Floor map, table management, transfer UI | B | 02 | occupancy and session status | BACKLOG | Chưa chạy |
+| P04-07 | POS menu/cart/variant/options/note/search, order submit | B | 03,04 | tablet flow, no duplicate | BACKLOG | Chưa chạy |
+| P04-08 | Order list/detail and item updates | B | 04 | filter, reason/history | BACKLOG | Chưa chạy |
+| P04-09 | KDS station board/timer/start/ready/serve | B+C | 05 | realtime across 2 clients | BACKLOG | Chưa chạy |
+| P04-10 | QA order+KDS+race tests; inventory adapter contract | C | 01–09 | kitchen flow and T13–17 | BACKLOG | Chưa chạy |
+| P05-01 | Bills/payment attempts/transactions/allocations/refunds/webhook/invoice migrations | A | P04 | UQ references + invariant | BACKLOG | Chưa chạy |
+| P05-02 | Bill locking/split allocation totals and version | A | 01 | deterministic total/remainder | BACKLOG | Chưa chạy |
+| P05-03 | Payment provider interface, cash/manual, shift placeholder | A | 02 | cash/change, audit | BACKLOG | Chưa chạy |
+| P05-04 | payOS adapter create/status/cancel with official SDK/config | A | 02 | contract fixtures, timeout reconcile | BACKLOG | Chưa chạy |
+| P05-05 | QR checkout API, CREATING/PENDING/expiry/retry | A | 04 | exact due, no duplicate link | BACKLOG | Chưa chạy |
+| P05-06 | Signed webhook, event dedupe, txn + invoice + outbox | A | 05 | T18–22 | BACKLOG | Chưa chạy |
+| P05-07 | Reconciliation worker, over/under/late handling, refund | A+C | 06 | T21–23 and T48 | BACKLOG | Chưa chạy |
+| P05-08 | Checkout UI cash/QR/amount/expiry, socket status + poll | B | 03,05,06 | QR real staging or explicit sandbox | BACKLOG | Chưa chạy |
+| P05-09 | Invoice template 58/80mm, PDF/print, history | B+C | 06 | invoice once, reprint same | BACKLOG | Chưa chạy |
+| P05-10 | Reconcile/refund UI, permission approval/reason | B | 07 | cashier cannot approve refund | BACKLOG | Chưa chạy |
+| P05-11 | Payment contract/race/retry/provider outage QA | C | 01–10 | T18–23/T48, ledger equals verified amounts | BACKLOG | Chưa chạy |
+| P06-01 | Ingredients/unit conversions/stock items/balance/lot/ledger migrations | A | P02 | checks/nonnegative | BACKLOG | Chưa chạy |
+| P06-02 | Recipe version/snapshot/variant+topping & availability | A | 01 | derived quantity/historical unchanged | BACKLOG | Chưa chạy |
+| P06-03 | Reserve/consume/release/waste transaction and FEFO | A | 02,P04 | T24–25 | BACKLOG | Chưa chạy |
+| P06-04 | Stock receive/issue/adjust/count, audit/reconcile | A | 01 | T27 | BACKLOG | Chưa chạy |
+| P06-05 | Supplier/PO/receipt partial workflow/costing | A | 01 | T26 idempotent | BACKLOG | Chưa chạy |
+| P06-06 | Migrate temporary quantity to stock/recipe, activation guards | A | 02,03 | no dual source, seed mapping | BACKLOG | Chưa chạy |
+| P06-07 | Ingredients/recipe management UI, unit conversions/lot | B | 01,02 | form and cost preview | BACKLOG | Chưa chạy |
+| P06-08 | Inventory balances/ledger/stocktake/waste UI | B | 04 | validation and audit | BACKLOG | Chưa chạy |
+| P06-09 | Supplier/PO/receipt UI | C | 05 | partial receive | BACKLOG | Chưa chạy |
+| P06-10 | Integrate inventory alert/index fanout/POS disable | C | 03,P03 | out-of-stock variant and filter | BACKLOG | Chưa chạy |
+| P06-11 | Concurrency/stress and cost reconciliation tests | C | 01–10 | T24–27, ledger invariant | BACKLOG | Chưa chạy |
+| P07-01 | Customer/loyalty/tier/promotion/employee/shift schema | A | P05 | keys and policy | BACKLOG | Chưa chạy |
+| P07-02 | Points ledger/tier and refund reversal | C | 01,P05 | T28 | BACKLOG | Chưa chạy |
+| P07-03 | Promotion eligibility/calculation/usage reservation/stacking | A | 01,P04 | T29, snapshots | BACKLOG | Chưa chạy |
+| P07-04 | Shift open/cash movements/close/variance reconcile | A | 01,P05 | T30; integrate cashier required shift | BACKLOG | Chưa chạy |
+| P07-05 | Customer list/detail/tier/promo UI | B+C | 02,03 | masked PII, valid scopes | BACKLOG | Chưa chạy |
+| P07-06 | Employee/shift UI and permissions | B | 04 | role-based and closing cash | BACKLOG | Chưa chạy |
+| P07-07 | POS apply member/voucher, loyalty/race QA | B+C | 02–06 | discount and no duplicate earn | BACKLOG | Chưa chạy |
+| P08-01 | Public API active menu/detail/availability | A | P06 | no admin/PII fields | BACKLOG | Chưa chạy |
+| P08-02 | QR table session scoped token verify/expiry/rate limit | A | P04 | T31 | BACKLOG | Chưa chạy |
+| P08-03 | Guest order submit/accept/track/checkout scoped | A | 02,P05 | T46, staff approval | BACKLOG | Chưa chạy |
+| P08-04 | Reservation overlap/no-show/contact APIs | C | P04 | booking lock, spam limit | BACKLOG | Chưa chạy |
+| P08-05 | Home/menu/detail/mobile search/filter and cart UI | C | 01,P03 | mobile 360px responsive | BACKLOG | Chưa chạy |
+| P08-06 | QR scan landing/order status/checkout UI reuse | B+C | 02,03 | live tracking and pay | BACKLOG | Chưa chạy |
+| P08-07 | Customer account/history/loyalty/booking/contact | C | P01,P07,04 | self only, form validation | BACKLOG | Chưa chạy |
+| P08-08 | Guest security/end-to-end UAT | C | 01–07 | T31–32/T46 | BACKLOG | Chưa chạy |
+| P09-01 | Report query service metric definitions/date/filter | A | P05–07 | fixture BR-7.6 matches | BACKLOG | Chưa chạy |
+| P09-02 | Expense and profit/COGS/payment/shift/supplier reports | A | 01 | reconcile, no double count | BACKLOG | Chưa chạy |
+| P09-03 | Report export job, pagination, access controls | C | 01 | exact scope/user role | BACKLOG | Chưa chạy |
+| P09-04 | Dashboard KPI/charts/drilldown | B | 01 | reload and compare reports | BACKLOG | Chưa chạy |
+| P09-05 | Report screens and Excel export | B | 02,03 | date filters and empty state | BACKLOG | Chưa chạy |
+| P09-06 | Notification schema/outbox routing/dedupe | A+C | P03 | event scope and retry | BACKLOG | Chưa chạy |
+| P09-07 | Inbox/unread/socket/browser opt-in, critical email | B+C | 06 | T34 | BACKLOG | Chưa chạy |
+| P09-08 | Daily alerts low stock/expiry/reconcile/backup/shift | C | 06 | dedupe, threshold | BACKLOG | Chưa chạy |
+| P09-09 | Cross-report & notification QA | C | 01–08 | T33–34/T44 | BACKLOG | Chưa chạy |
+| P10-01 | AI provider adapter, budget/timeout/tool schema/flags | C | P00 | provider failure fallback | BACKLOG | Chưa chạy |
+| P10-02 | Embedding service/version/mapping, batch indexing | C | P03 | dimensions, reindex repeatable | BACKLOG | Chưa chạy |
+| P10-03 | Hybrid RRF (native or app), hard filters + hydration | A+C | 02 | ranking benchmark | BACKLOG | Chưa chạy |
+| P10-04 | Rule + LLM structured NL parser validated/resolve | C | 01,03 | example 30–50k filters | BACKLOG | Chưa chạy |
+| P10-05 | Chatbot prompt/tool orchestration, safe cart preview | C | 01,P08 | grounded product cards | BACKLOG | Chưa chạy |
+| P10-06 | Chat UI/feedback + natural search UI | B+C | 04,05 | price and availability current | BACKLOG | Chưa chạy |
+| P10-07 | Prompt injection, relevance and budget evaluation | C | 01–06 | T35/T39 + section 8.5 | BACKLOG | Chưa chạy |
+| P11-01 | Python OCR image/PDF preprocess/extract, private API | C | P00 | sanitized fixtures | BACKLOG | Chưa chạy |
+| P11-02 | Node OCR job queue/storage/extraction schema | C | 01,P10 | retry and status | BACKLOG | Chưa chạy |
+| P11-03 | Match supplier/ingredient, unit normalize, total/duplicate validation | A+C | 02,P06 | mismatch detected | BACKLOG | Chưa chạy |
+| P11-04 | OCR review UI editable fields/source image | B | 03 | confirm draft only | BACKLOG | Chưa chạy |
+| P11-05 | OCR draft-to-PO/receipt integration | A | 03 | no stock until receive | BACKLOG | Chưa chạy |
+| P11-06 | Business assistant report tools scoped/read-only | A+C | P09,P10 | known numeric answers | BACKLOG | Chưa chạy |
+| P11-07 | Business chat UI cited report/filter/drill-down | B+C | 06 | role access | BACKLOG | Chưa chạy |
+| P11-08 | OCR dataset/assistant evaluation & PII security | C | 01–07 | T36–37, metrics | BACKLOG | Chưa chạy |
+| P12-01 | Dataset export per variant/date, stockout/holiday flags | A | P09 | anonymized and no leakage | BACKLOG | Chưa chạy |
+| P12-02 | Python baseline/seasonal rolling backtest | C | 01 | MAE/RMSE/WAPE | BACKLOG | Chưa chạy |
+| P12-03 | Train optional ML model, compare/choose fallback | C | 02 | actual baseline comparison | BACKLOG | Chưa chạy |
+| P12-04 | Forecast job/version/metrics persistence/predict | C | 03 | reproducible artifact | BACKLOG | Chưa chạy |
+| P12-05 | Convert forecasts to ingredient recommendation | A+C | 04,P06 | deterministic recipe calculation | BACKLOG | Chưa chạy |
+| P12-06 | Forecast dashboard actual/prediction/horizon/limitations | B | 04,05 | no auto purchase | BACKLOG | Chưa chạy |
+| P12-07 | Insufficient data and synthetic demo evaluation | C | 01–06 | T38, labels honest | BACKLOG | Chưa chạy |
+| P13-01 | Regression all EDU/BR/test cases, fix bugs | A+B+C | all | T01–48 result matrix | BACKLOG | Chưa chạy |
+| P13-02 | Security review RBAC/CSRF/XSS/SQLi/upload/AI/secrets | A+C | 01 | no unresolved high exploitable issues | BACKLOG | Chưa chạy |
+| P13-03 | Load/DB EXPLAIN/ES benchmark/frontend Lighthouse | A+B | 01 | documented environment and metrics | BACKLOG | Chưa chạy |
+| P13-04 | Monitoring/alerting/structured logs/health/runbooks | A+C | P09 | alert drill | BACKLOG | Chưa chạy |
+| P13-05 | Backup scripts and isolated restore drill | A | 04 | measured RPO/RTO, T41 | BACKLOG | Chưa chạy |
+| P13-06 | Prod compose/HTTPS/staging CI/CD/releases/rollback | A | 02,04 | deploy smoke without secrets | BACKLOG | Chưa chạy |
+| P13-07 | UX/accessibility/mobile/tablet/print device UAT | B | 01 | role scenario signed off | BACKLOG | Chưa chạy |
+| P13-08 | Provider acceptance/legal/privacy/merchant go-live checklist | A | P05,02 | approvals or unresolved production blocker noted | BACKLOG | Chưa chạy |
+| P13-09 | Docs OpenAPI, ERD, admin/operator user guide and demo script | C | all | matching implementation | BACKLOG | Chưa chạy |
+| P13-10 | Pilot release and feedback triage | A+B+C | 01–09 | go/no-go review, rollback available | BACKLOG | Chưa chạy |
+
+## Review P00 · 29/12/2026
+
+Đạt tiêu chí kỹ thuật trên máy dev và runner Ubuntu sạch. [Lượt CI](https://github.com/dinhvietdung3003thd-a11y/nnkb_aroma_coffee/actions/runs/52479413351) cho 55de530 đã thành công. [PR #1](https://github.com/dinhvietdung3003thd-a11y/nnkb_aroma_coffee/pull/1) chờ review độc lập. Đã đối chiếu schema, luồng UI, log và bề mặt mạng với §3, §6, §10–13. Docker dev chỉ công bố Nginx. Kiểm tra lại MySQL sau khi nâng uuid đạt. Xem BUG_TRACKER.md cho sự cố trùng tên container, cảnh báo deprecation và rủi ro còn mở. Không phát hành production. Cho phép bắt đầu P01 trên nhánh kế thừa.

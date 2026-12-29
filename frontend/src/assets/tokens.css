@@ -1,0 +1,12 @@
+:root {
+  --espresso: #34241e;
+  --cream: #faf6ee;
+  --leaf: #245849;
+  --clay: #a14320;
+  --line: #dfd6c9;
+  --radius: 16px;
+  --space: 8px;
+  font-family: system-ui, sans-serif;
+  color: var(--espresso);
+  background: var(--cream);
+}
