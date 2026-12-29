@@ -62,6 +62,26 @@ export function searchRoutes(cfg) {
       );
       for (const row of rows) data.push({ type: "order", ...row });
     }
+    for (const [name, table, permission] of [
+      ["ingredient", "ingredients", "ingredient.manage"],
+      ["supplier", "suppliers", "supplier.manage"],
+    ]) {
+      if (!can(permission)) continue;
+      const rows = await query(
+        "SELECT id,code,name label FROM " +
+          table +
+          " WHERE store_id=$store AND status='ACTIVE' AND (LOCATE($q,name)>0 OR LOCATE($q,code)>0) LIMIT 5",
+        { store: req.store, q },
+      );
+      for (const row of rows) data.push({ type: name, ...row });
+    }
+    if (can("invoice.read")) {
+      const rows = await query(
+        "SELECT id,invoice_no code,status label FROM invoices WHERE store_id=$store AND LOCATE($q,invoice_no)>0 LIMIT 5",
+        { store: req.store, q },
+      );
+      for (const row of rows) data.push({ type: "invoice", ...row });
+    }
     if (can("employee.manage")) {
       const users = await query(
         "SELECT id,display_name label FROM users WHERE store_id=$store AND status='ACTIVE' AND LOCATE($q,display_name)>0 AND EXISTS(SELECT 1 FROM user_roles ur JOIN roles r ON ur.role_id=r.id WHERE ur.user_id=users.id AND r.code<>'CUSTOMER') LIMIT 5",

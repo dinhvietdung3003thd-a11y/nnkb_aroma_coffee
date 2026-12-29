@@ -42,5 +42,13 @@ jobs:
       - run: docker compose run --rm migrate node backend/tests/attempts.js
       - run: docker compose run --rm migrate node backend/tests/webhook.js
       - run: docker compose run --rm migrate node backend/tests/payment-race.js
+      - run: docker compose run --rm migrate node backend/tests/stock-schema.js
+      - run: docker compose run --rm migrate node backend/tests/recipe.js
+      - run: docker compose run --rm migrate node backend/tests/stock-migrate.js
+      - run: docker compose run --rm migrate node backend/tests/stock.js
+      - run: docker compose run --rm migrate node backend/tests/po.js
+      - run: docker compose run --rm migrate node backend/tests/stock-race.js
+      - run: docker compose run --rm migrate node backend/tests/monitor.js
+      - run: node --env-file=.env scripts/check-stock.js
       - if: always()
         run: docker compose down

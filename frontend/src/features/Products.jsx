@@ -574,9 +574,14 @@ export default function Products() {
                       options={choices(category ? statuses.slice(1) : statuses)}
                     />
                   ) : k === "trackingMode" ? (
-                    <Select options={choices(["STOCK", "RECIPE"])} />
+                    <Select
+                      disabled={!!row}
+                      options={choices(["STOCK", "RECIPE"])}
+                    />
                   ) : k === "price" || k === "sortOrder" ? (
                     <InputNumber min={0} precision={0} />
+                  ) : k === "quantity" ? (
+                    <Input disabled={!!row} />
                   ) : k === "description" ? (
                     <Input.TextArea maxLength={2000} />
                   ) : (

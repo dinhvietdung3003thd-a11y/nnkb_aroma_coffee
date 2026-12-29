@@ -1,3 +1,4 @@
+import { guard, provision } from "../inventory/catalog.js";
 import { publish } from "../search/events.js";
 import { query, one, transaction } from "../auth/repository.js";
 import { requireValue as check } from "../auth/validator.js";
@@ -80,6 +81,7 @@ export async function search(store, f) {
     const rows = await query(
       "SELECT " +
         productFields +
+        ",EXISTS(SELECT 1 FROM product_variants pv WHERE pv.product_id=products.id AND pv.status='ACTIVE' AND pv.available_qty>0) sellable" +
         where +
         " ORDER BY " +
         order +
@@ -145,6 +147,7 @@ export async function save(ctx, t, type, id, patch) {
   if (isProduct && typeof input.price === "string")
     input.price = Number(input.price);
   const data = schema.parse(input);
+  if (isProduct) await guard(t, ctx, before, data);
   if (data.pathImage)
     found(
       await one(
@@ -198,6 +201,18 @@ export async function save(ctx, t, type, id, patch) {
     );
     id = (await one("SELECT CAST(LAST_INSERT_ID() AS CHAR) id", {}, t)).id;
   }
+  if (
+    isProduct &&
+    !ctx.catalogBootstrap &&
+    (!before || (data.status === "ACTIVE" && before.status !== "ACTIVE"))
+  )
+    await provision(
+      t,
+      ctx,
+      { ...data, productId: id },
+      before ? "0" : data.quantity,
+      data.status === "ACTIVE",
+    );
   const after = await read();
   await record(ctx, t, type, id, before ? "update" : "create", before, after);
   return isProduct ? dto(after) : after;

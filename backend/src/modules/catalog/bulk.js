@@ -1,3 +1,4 @@
+import { provision } from "../inventory/catalog.js";
 import { randomUUID, createHash } from "node:crypto";
 import { z } from "zod";
 import { query, one, transaction } from "../auth/repository.js";
@@ -103,6 +104,7 @@ async function copy(ctx, t, item, warnings) {
     )
   )
     warnings.push({ id: item.productId, code: "INACTIVE_REFERENCE" });
+  await provision(t, ctx, draft);
   return draft.productId;
 }
 export function installBulk(router, access) {

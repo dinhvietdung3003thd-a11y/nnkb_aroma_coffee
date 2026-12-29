@@ -29,3 +29,7 @@ P03 giữ tombstone inactive và dùng external_gte trong Elasticsearch. Snapsho
 - Tách bill, yêu cầu, tiền thực thu, phân bổ và hóa đơn. Hủy nhóm bill chưa thu cùng lúc để giữ tổng. Làm tròn bằng số nguyên theo thứ tự ID dòng.
 - Bắt buộc người duyệt hoàn khác người yêu cầu. Dùng tham chiếu chứng từ khi chi hoàn thủ công. Ca mở có khóa theo nhân viên ngay từ P05.
 - SDK payOS tắt mặc định, không retry tạo link sau timeout. Chỉ polling theo mã đã cấp. Chữ ký thử nghiệm và giao dịch QA chỉ trong bộ kiểm thử.
+
+## P06 · Kho và mua hàng
+
+- P06 thay cơ chế tạm P04 bằng sổ kho và lô. Lượng bán mặc định là cache tính lại sau biến động. Định lượng và giá vốn seed chỉ dùng khi phát triển. Hệ số hao hụt là tỷ lệ cộng vào lượng chuẩn. Kích hoạt phiên bản mới không sửa công thức cũ.

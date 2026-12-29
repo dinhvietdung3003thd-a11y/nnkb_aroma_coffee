@@ -1,5 +1,5 @@
 import { mutable } from "./mutable.js";
-import { inventory } from "./inventory.js";
+import { reserve, finish } from "../inventory/ledger.js";
 import { requireValue as check } from "../auth/validator.js";
 import { randomUUID } from "node:crypto";
 import { query, one } from "../auth/repository.js";
@@ -87,6 +87,7 @@ export async function editPending(t, ctx, id, item, data) {
   return recalc(t, ctx, o);
 }
 async function append(t, ctx, order, items, status) {
+  const appended = [];
   for (const item of items) {
     await query(
       "INSERT INTO order_items(store_id,order_id,product_id,variant_id,qty,unit_price_vnd,status,station,note,product_snapshot_json) VALUES($store,$order,$productId,$variantId,$qty,$unitPrice,$status,$station,$note,$snapshot)",
@@ -100,6 +101,7 @@ async function append(t, ctx, order, items, status) {
       t,
     );
     const id = await lastId(t);
+    appended.push({ id, snapshot: item });
     for (const topping of item.toppings)
       await query(
         "INSERT INTO order_item_toppings(store_id,order_item_id,topping_id,qty,unit_price_vnd,snapshot_json) VALUES($store,$id,$toppingId,$qty,$price,$snapshot)",
@@ -108,6 +110,7 @@ async function append(t, ctx, order, items, status) {
       );
     await history(t, ctx, order, id, null, status);
   }
+  if (status === "QUEUED") await reserve(t, ctx, appended);
 }
 export async function create(t, ctx, data) {
   const { store, actor } = ctx;
@@ -185,8 +188,7 @@ export async function action(t, ctx, id, op, data) {
     conflict(
       data.expectedTotal === undefined || more.total === data.expectedTotal,
     );
-    if (o.status !== "PENDING")
-      await inventory(t, ctx.store, more.items, "reserve");
+
     await append(
       t,
       ctx,
@@ -204,7 +206,7 @@ export async function action(t, ctx, id, op, data) {
     if (op === "confirm") {
       conflict(o.status === "PENDING");
       const snapshots = active.map((r) => r.snapshot);
-      await inventory(t, ctx.store, snapshots, "reserve");
+
       const latest = await quote(
         ctx.store,
         snapshots.map(
@@ -221,6 +223,7 @@ export async function action(t, ctx, id, op, data) {
           }),
         ),
         t,
+        true,
       );
       const updated = latest.items.some(
         (v, i) =>
@@ -241,6 +244,7 @@ export async function action(t, ctx, id, op, data) {
           "Giá đã đổi. Vui lòng xem lại giá trước khi gửi.",
         );
       }
+      await reserve(t, ctx, active);
       if (updated) {
         for (const [i, item] of latest.items.entries()) {
           const key = active[i].id;
@@ -268,11 +272,12 @@ export async function action(t, ctx, id, op, data) {
       }
     } else {
       conflict(active.every((r) => ["PENDING", "QUEUED"].includes(r.status)));
-      await inventory(
+      await finish(
         t,
-        ctx.store,
-        active.filter((r) => r.status === "QUEUED").map((r) => r.snapshot),
-        "release",
+        ctx,
+        active.filter((r) => r.status === "QUEUED"),
+        "RELEASE",
+        data.reason,
       );
     }
     for (const row of rows.filter((r) => r.status !== "CANCELLED")) {
@@ -306,17 +311,20 @@ export async function transition(t, ctx, item, op, data, orderId) {
     start: [["QUEUED"], "PREPARING"],
     ready: [["PREPARING"], "READY"],
     serve: [["READY"], "SERVED"],
-    cancel: [["PENDING", "QUEUED"], "CANCELLED"],
+    cancel: [["PENDING", "QUEUED", "PREPARING", "READY"], "CANCELLED"],
   }[op];
   conflict(row.version === data.version && allowed.includes(row.status));
   if (op === "cancel") await mutable(t, o);
   if (row.status === "QUEUED")
-    await inventory(
+    await finish(
       t,
-      store,
-      [row.snapshot],
-      op === "start" ? "consume" : "release",
+      ctx,
+      [{ id: item }],
+      op === "start" ? "CONSUME" : "RELEASE",
+      data.reason,
     );
+  else if (op === "cancel" && row.status !== "PENDING")
+    await finish(t, ctx, [{ id: item }], "WASTE", data.reason);
   await query(
     "UPDATE order_items SET status=$status,version=version+1 WHERE id=$item",
     { status, item },

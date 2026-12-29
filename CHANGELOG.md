@@ -19,3 +19,7 @@
 ## P05 · Bill và thanh toán
 
 - Migrations 034–046, thu tiền theo ca, chia bill, payOS, ghi sổ, đối soát, hoàn tiền, PDF 58 và 80 mm. Chi tiết tại docs/testing/P05.md.
+
+## P06 · Kho và mua hàng
+
+- Kho theo lô, định lượng phiên bản, FEFO, giá vốn, nhà cung cấp và nhận hàng từng phần.

@@ -1,3 +1,4 @@
+import { availability, D } from "../inventory/recipe.js";
 import { z } from "zod";
 import { one, query } from "../auth/repository.js";
 import { id, requireValue as check } from "../auth/validator.js";
@@ -33,7 +34,7 @@ export function money(value) {
   valid(Number.isSafeInteger(value) && value >= 0);
   return value;
 }
-export async function quote(store, lines, t) {
+export async function quote(store, lines, t, confirming = false) {
   let subtotal = 0;
   const result = [],
     counts = new Map();
@@ -46,8 +47,7 @@ export async function quote(store, lines, t) {
       t,
     );
     valid(p);
-    counts.set(bind.p, (counts.get(bind.p) || 0) + item.qty);
-    valid(counts.get(bind.p) <= Number(p.quantity));
+
     const groups = await query(
       "SELECT * FROM product_option_groups WHERE product_id=$p",
       bind,
@@ -94,6 +94,14 @@ export async function quote(store, lines, t) {
       }
     }
     valid(toppings.length === item.toppings.length);
+    const key = JSON.stringify([bind.v, toppings]);
+    counts.set(key, (counts.get(key) ?? 0) + item.qty);
+    if (!confirming)
+      valid(
+        new D(await availability(t, store, bind.v, toppings)).gte(
+          counts.get(key),
+        ),
+      );
     subtotal = money(subtotal + money(price * item.qty));
     result.push({
       ...item,

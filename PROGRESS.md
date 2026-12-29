@@ -59,17 +59,17 @@
 | P05-09 | Invoice template 58/80mm, PDF/print, history | B+C | 06 | invoice once, reprint same | DONE | PDFKit nhúng DejaVu Sans, 58/80 mm, lịch sử và in lại. MySQL cash.js so từng byte PDF in lại đạt, Chrome nhận PDF sau thanh toán đạt. |
 | P05-10 | Reconcile/refund UI, permission approval/reason | B | 07 | cashier cannot approve refund | DONE | Tabs giao dịch, đối soát, yêu cầu và duyệt hoàn, ghi lý do. Playwright 360/768 mở được, API thu ngân không được duyệt hoặc xem đối soát đạt 403. |
 | P05-11 | Payment contract/race/retry/provider outage QA | C | 01–10 | T18–23/T48, ledger equals verified amounts | DONE | T18–23/T48 đã chạy qua MySQL và hợp đồng SDK offline. Race cash/QR, timeout, replay, đối soát, hoàn, in lại và kiểm tra quyền đạt. Xem docs/testing/P05.md. Chưa live. |
-| P06-01 | Ingredients/unit conversions/stock items/balance/lot/ledger migrations | A | P02 | checks/nonnegative | BACKLOG | Chưa chạy |
-| P06-02 | Recipe version/snapshot/variant+topping & availability | A | 01 | derived quantity/historical unchanged | BACKLOG | Chưa chạy |
-| P06-03 | Reserve/consume/release/waste transaction and FEFO | A | 02,P04 | T24–25 | BACKLOG | Chưa chạy |
-| P06-04 | Stock receive/issue/adjust/count, audit/reconcile | A | 01 | T27 | BACKLOG | Chưa chạy |
-| P06-05 | Supplier/PO/receipt partial workflow/costing | A | 01 | T26 idempotent | BACKLOG | Chưa chạy |
-| P06-06 | Migrate temporary quantity to stock/recipe, activation guards | A | 02,03 | no dual source, seed mapping | BACKLOG | Chưa chạy |
-| P06-07 | Ingredients/recipe management UI, unit conversions/lot | B | 01,02 | form and cost preview | BACKLOG | Chưa chạy |
-| P06-08 | Inventory balances/ledger/stocktake/waste UI | B | 04 | validation and audit | BACKLOG | Chưa chạy |
-| P06-09 | Supplier/PO/receipt UI | C | 05 | partial receive | BACKLOG | Chưa chạy |
-| P06-10 | Integrate inventory alert/index fanout/POS disable | C | 03,P03 | out-of-stock variant and filter | BACKLOG | Chưa chạy |
-| P06-11 | Concurrency/stress and cost reconciliation tests | C | 01–10 | T24–27, ledger invariant | BACKLOG | Chưa chạy |
+| P06-01 | Ingredients/unit conversions/stock items/balance/lot/ledger migrations | A | P02 | checks/nonnegative | DONE | 047–063 áp dụng MySQL. stock-schema.js rollback đạt ràng buộc đúng một nguồn, tồn không âm và reserved không vượt on_hand. Trước chuyển đổi có 12 dòng QUEUED, tổng giữ 12. |
+| P06-02 | Recipe version/snapshot/variant+topping & availability | A | 01 | derived quantity/historical unchanged | DONE | Công thức phiên bản và định lượng cộng gộp variant/topping bằng Decimal. MySQL recipe.js đạt 1kg = 1000g, không trộn ml, 5 phần và snapshot cũ giữ nguyên. |
+| P06-03 | Reserve/consume/release/waste transaction and FEFO | A | 02,P04 | T24–25 | DONE | T24 transaction tranh tồn trên MySQL đạt đúng một 409 và một giữ thành công. T25 FEFO, release, consume và waste đạt. T15–16 hồi quy đạt. |
+| P06-04 | Stock receive/issue/adjust/count, audit/reconcile | A | 01 | T27 | DONE | Nhập, xuất, điều chỉnh, kiểm kê, cảnh báo định kỳ và đối soát. T27 MySQL đạt FEFO, lô hết hạn, chênh lệch. check-stock HTTP và monitor đạt. |
+| P06-05 | Supplier/PO/receipt partial workflow/costing | A | 01 | T26 idempotent | DONE | T26 MySQL nhận 40 và 60, giá vốn bình quân 13. check-stock API nhà cung cấp, PO hai đợt, replay cùng khóa, quy đổi và sổ khớp. |
+| P06-06 | Migrate temporary quantity to stock/recipe, activation guards | A | 02,03 | no dual source, seed mapping | DONE | Chuyển tồn hàng đóng gói và map 25 đồ uống, 5 bánh, 2 topping. Seed lặp sau migrate đạt, giữ đủ 12 QUEUED, sổ khớp. Quantity do kho cập nhật và chặn chỉnh tay. |
+| P06-07 | Ingredients/recipe management UI, unit conversions/lot | B | 01,02 | form and cost preview | DONE | Danh sách, tạo sửa nguyên liệu, quy đổi, gắn recipe theo size và topping, xem giá vốn bản nháp. Chrome 360/768/1280 tạo nguyên liệu đạt. MySQL recipe.js đạt. |
+| P06-08 | Inventory balances/ledger/stocktake/waste UI | B | 04 | validation and audit | DONE | Nhập, xuất, waste, điều chỉnh, kiểm kê có phiên bản và sổ. Chrome 360/768/1280 tạo nguyên liệu, nhập 2kg hiển thị 2000g đạt. MySQL T27 đạt. |
+| P06-09 | Supplier/PO/receipt UI | C | 05 | partial receive | DONE | Nhà cung cấp, liên kết, tạo sửa PO, đặt, nhập từng phần và xác nhận. Chrome 3 kích thước mở tab đạt. MySQL T26 đạt. |
+| P06-10 | Integrate inventory alert/index fanout/POS disable | C | 03,P03 | out-of-stock variant and filter | DONE | Cache khả dụng theo size, fanout outbox, POS loại size hết, SQL và ES theo variant, quét cảnh báo và hết hạn. Monitor chống trùng và bộ lọc SP030 khi giữ hết đạt. |
+| P06-11 | Concurrency/stress and cost reconciliation tests | C | 01–10 | T24–27, ledger invariant | DONE | T24–27 và 8 giao dịch tranh tồn, không lệch balance/lot/ledger. 9 Chrome đạt. HTTP check-stock, lint, 11 Vitest, pytest và build đạt. Xem docs/testing/P06.md. |
 | P07-01 | Customer/loyalty/tier/promotion/employee/shift schema | A | P05 | keys and policy | BACKLOG | Chưa chạy |
 | P07-02 | Points ledger/tier and refund reversal | C | 01,P05 | T28 | BACKLOG | Chưa chạy |
 | P07-03 | Promotion eligibility/calculation/usage reservation/stacking | A | 01,P04 | T29, snapshots | BACKLOG | Chưa chạy |

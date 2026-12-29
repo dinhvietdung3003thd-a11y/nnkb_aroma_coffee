@@ -14,7 +14,7 @@ export async function checkout() {
     requestId: randomUUID(),
   };
   const variant = await one(
-    "SELECT p.id productId,v.id variantId FROM products p JOIN product_variants v ON p.id=v.product_id WHERE p.code LIKE 'SP0%' AND p.status='ACTIVE' AND v.status='ACTIVE' ORDER BY p.quantity-p.reserved_quantity DESC,p.id DESC LIMIT 1",
+    "SELECT p.id productId,v.id variantId FROM products p JOIN product_variants v ON p.id=v.product_id WHERE p.code LIKE 'SP0%' AND v.available_qty>0 AND p.status='ACTIVE' AND v.status='ACTIVE' ORDER BY p.quantity-p.reserved_quantity DESC,p.id DESC LIMIT 1",
   );
   const { order, bill } = await transaction(async (t) => {
     const order = await create(t, ctx, {

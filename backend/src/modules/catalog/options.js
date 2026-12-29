@@ -1,3 +1,5 @@
+import { provision } from "../inventory/catalog.js";
+import { refresh } from "../inventory/recipe.js";
 import { z } from "zod";
 import { query, one, transaction } from "../auth/repository.js";
 import { id } from "../auth/validator.js";
@@ -27,7 +29,7 @@ export function installOptions(router, access) {
     await detail(req.ctx.store, p);
     const bind = { store: req.ctx.store, p };
     const rows = await query(
-      "SELECT id,sku,label,price_vnd price,is_default isDefault,status,version FROM product_variants WHERE store_id=$store AND product_id=$p ORDER BY id",
+      "SELECT id,sku,label,available_qty available,price_vnd price,is_default isDefault,status,version FROM product_variants WHERE store_id=$store AND product_id=$p ORDER BY is_default DESC,id",
       bind,
     );
     res.ok(
@@ -153,6 +155,22 @@ export function installOptions(router, access) {
               ? (await one("SELECT CAST(LAST_INSERT_ID() AS CHAR) id", {}, t))
                   .id
               : key;
+            if (isVariant) {
+              const row = await detail(store, p, t);
+              if (row.trackingMode === "STOCK")
+                await provision(t, req.ctx, row);
+              else {
+                if (data.status === "ACTIVE" && row.status === "ACTIVE")
+                  conflict(
+                    await one(
+                      "SELECT id FROM recipes WHERE product_variant_id=$result AND status='ACTIVE'",
+                      { result },
+                      t,
+                    ),
+                  );
+                await refresh(t, store, p);
+              }
+            }
             await record(req.ctx, t, table, result, method, old, data);
             return result;
           });
