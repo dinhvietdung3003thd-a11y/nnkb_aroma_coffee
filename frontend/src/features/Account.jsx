@@ -1,3 +1,4 @@
+import { GlobalSearch } from "./Search";
 import { lazy, Suspense } from "react";
 const Products = lazy(() => import("./Products"));
 import { useState } from "react";
@@ -187,6 +188,7 @@ export function Account() {
         {user ? (
           <>
             <p>{user.displayName}</p>
+            {user.permissions.includes("search.global") && <GlobalSearch />}
             <nav>
               {visible.map((k) => (
                 <NavLink
@@ -266,7 +268,7 @@ export function Account() {
           )}
           {page === "products" && (
             <Suspense fallback={<Spin />}>
-              <Products />
+              <Products key={location.search} />
             </Suspense>
           )}
           {page === "sessions" && <Sessions exit={exit} fail={fail} />}

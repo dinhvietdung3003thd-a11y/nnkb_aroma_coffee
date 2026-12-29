@@ -28,3 +28,7 @@ P02 kiểm tra schema bằng docker compose run --rm migrate node backend/tests/
 ## Quản trị danh mục
 
 Sau đăng nhập mở /admin/products. Seed dev lần đầu tạo 30 món, 6 danh mục. Chạy docker compose run --rm migrate node backend/tests/products.js để kiểm thử HTTP, import và bulk. Chỉ dùng DB dev vì bộ thử ghi dữ liệu. Chạy Playwright với --workers=1 để tránh chia sẻ cùng tài khoản owner khi đổi cột. Xem [báo cáo EDU](docs/testing/P02.md). Ảnh và tệp nằm trên volume storage. Backend, worker và migrate dùng chung image được build từ service migrate.
+
+## P03 · Tìm kiếm
+
+Dùng /menu cho tìm kiếm công khai. Ctrl+K trong tài khoản yêu cầu search.global. Mặc định SEARCH_ES=false, SQL vẫn chạy. Bật profile search và tạo alias theo [runbook](docs/testing/P03.md) rồi đặt SEARCH_ES=true và chạy lại docker compose --profile search up -d --wait. Để trở về MySQL đặt lại cờ false. Chỉ dùng cấu hình ES này trên dev. Kiểm tra outbox_events theo status, attempts, lease_until nếu đồng bộ bị chậm. Sửa nguyên nhân rồi reindex trước khi đưa DLQ vào hàng chờ lại.

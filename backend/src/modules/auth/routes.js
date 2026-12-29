@@ -69,16 +69,14 @@ export function authRoutes(cfg, { deliver } = {}) {
   );
   router.post("/forgot-password", limit, body(v.forgot), async (req, res) => {
     check(send, 503, "MAIL_UNAVAILABLE", "Chưa cấu hình gửi thư");
-    await auth
-      .forgot(req.ctx, req.data.email, send)
-      .catch(() =>
-        console.error(
-          JSON.stringify({
-            action: "reset.delivery.failed",
-            requestId: req.ctx.requestId,
-          }),
-        ),
-      );
+    await auth.forgot(req.ctx, req.data.email, send).catch(() =>
+      console.error(
+        JSON.stringify({
+          action: "reset.delivery.failed",
+          requestId: req.ctx.requestId,
+        }),
+      ),
+    );
     res.ok({ message: "Nếu tài khoản hợp lệ, hãy kiểm tra email." }, 202);
   });
   router.post("/reset-password", limit, body(v.reset), async (req, res) => {

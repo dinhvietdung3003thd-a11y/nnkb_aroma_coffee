@@ -1,0 +1,69 @@
+import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
+import { authService } from "../auth/service.js";
+import { one, query } from "../auth/repository.js";
+import { requireValue as check, ApiError } from "../auth/validator.js";
+import { criteria, searchProducts } from "./search.js";
+export function searchRoutes(cfg) {
+  const router = Router();
+  const auth = authService(cfg);
+  router.use(
+    rateLimit({
+      windowMs: 60000,
+      limit: 120,
+      handler: () => {
+        throw new ApiError(429, "RATE_LIMIT", "Thử lại sau");
+      },
+    }),
+  );
+  router.use(async (req, res, next) => {
+    const store = await one(
+      "SELECT id FROM stores WHERE code=$code AND status='ACTIVE'",
+      { code: cfg.STORE_CODE },
+    );
+    check(store, 404, "NOT_FOUND", "Không tìm thấy cửa hàng");
+    req.store = store.id;
+    next();
+  });
+  for (const path of ["/products", "/suggestions"])
+    router.get(path, async (req, res) => {
+      const f = criteria.parse(req.query);
+      if (path === "/suggestions") f.limit = Math.min(8, f.limit);
+      const { data, meta } = await searchProducts(req.store, f);
+      res.json({ data, meta: { ...meta, ...res.locals.meta } });
+    });
+  router.get("/global", async (req, res) => {
+    const ctx = await auth.authenticate(
+      { store: req.store },
+      req.get("authorization")?.match(/^Bearer (.+)$/)?.[1],
+    );
+    const can = (code) => ctx.user.permissions.includes(code);
+    check(can("search.global"), 403, "FORBIDDEN", "Không đủ quyền");
+    const { q } = criteria.parse({ q: req.query.q });
+    check(q.length >= 2, 422, "QUERY_TOO_SHORT", "Nhập ít nhất hai ký tự");
+    const data = [];
+    if (can("product.read")) {
+      const items = await searchProducts(
+        req.store,
+        criteria.parse({ q, limit: 8 }),
+      );
+      for (const item of items.data)
+        data.push({
+          type: "product",
+          id: item.productId,
+          label: item.productName,
+          code: item.code,
+        });
+    }
+    if (can("employee.manage")) {
+      const users = await query(
+        "SELECT id,display_name label FROM users WHERE store_id=$store AND status='ACTIVE' AND LOCATE($q,display_name)>0 AND EXISTS(SELECT 1 FROM user_roles ur JOIN roles r ON ur.role_id=r.id WHERE ur.user_id=users.id AND r.code<>'CUSTOMER') LIMIT 5",
+        { store: req.store, q },
+      );
+      for (const u of users)
+        data.push({ type: "staff", id: u.id, label: u.label });
+    }
+    res.json({ data, meta: res.locals.meta });
+  });
+  return router;
+}

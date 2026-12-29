@@ -1,0 +1,20 @@
+CREATE TABLE outbox_events (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ store_id BIGINT UNSIGNED NOT NULL,
+ event_id CHAR(36) CHARACTER SET ascii NOT NULL UNIQUE,
+ aggregate_type VARCHAR(64) NOT NULL,
+ aggregate_id BIGINT UNSIGNED NOT NULL,
+ version BIGINT UNSIGNED NOT NULL,
+ event_type VARCHAR(96) NOT NULL,
+ payload_json JSON NOT NULL,
+ status ENUM('PENDING','QUEUED','SENT','DLQ') NOT NULL DEFAULT 'PENDING',
+ attempts INT UNSIGNED NOT NULL DEFAULT 0,
+ next_retry_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+ lease_until DATETIME(6),
+ created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+ updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+ INDEX(status,next_retry_at,id),
+ INDEX(status,lease_until,id),
+ INDEX(store_id,aggregate_type,aggregate_id,version),
+ FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

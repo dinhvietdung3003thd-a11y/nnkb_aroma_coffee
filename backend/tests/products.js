@@ -1,4 +1,4 @@
-import {processExport} from "../src/modules/catalog/export.js"
+import { processExport } from "../src/modules/catalog/export.js";
 import sharp from "sharp";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
@@ -211,26 +211,58 @@ try {
     "Idempotency-Key": randomUUID(),
   });
   await api("products/" + ids[0], 404);
-  const optionsPath=path+'/variants'
-await api(optionsPath,201,{sku:code+'-S',label:'S',isDefault:true,price:33000,status:'ACTIVE'})
-const sizes=await api(optionsPath)
-assert.equal(sizes.data[0].label,'S')
-const tops=await api('toppings')
-const version=(await api(path)).data.version
-await api(path+'/toppings',204,{version,items:[{toppingId:tops.data[0].id,minQty:0,maxQty:2}]},'PUT')
-await api(path+'/options',204,{version:version+1,items:[{name:'Sugar',minSelect:0,maxSelect:1,options:['30%','50%']}]},'PUT')
-await api('preferences/product-columns',200,['price'],'PUT')
-assert.deepEqual((await api('preferences/product-columns')).data,['price'])
-await api('preferences/product-columns',200,['pathImage','productType','price','quantity','status'],'PUT')
-if(process.env.LARGE_FIXTURE==='true'){
-await query("INSERT INTO products(store_id,code,name,normalized_name,category_id,unit,price_vnd,tracking_mode) WITH RECURSIVE n AS (SELECT 1 i UNION ALL SELECT i+1 FROM n WHERE i<510) SELECT c.store_id,CONCAT($code,'B',i),'Test','test',c.id,'ly',25000,'STOCK' FROM n CROSS JOIN categories c WHERE c.id=$cat",{code,cat:category.id})
-const job=await api('products/export?scope=filtered&format=json&category='+category.id,202)
-await processExport()
-const result=await api('jobs/'+job.data.jobId+'/result')
-assert(result.length>510)
-console.log('Async scoped export passed')
-}
-console.log("Concurrent copies, replay, mismatch, atomic deletion passed");
+  const optionsPath = path + "/variants";
+  await api(optionsPath, 201, {
+    sku: code + "-S",
+    label: "S",
+    isDefault: true,
+    price: 33000,
+    status: "ACTIVE",
+  });
+  const sizes = await api(optionsPath);
+  assert.equal(sizes.data[0].label, "S");
+  const tops = await api("toppings");
+  const version = (await api(path)).data.version;
+  await api(
+    path + "/toppings",
+    204,
+    { version, items: [{ toppingId: tops.data[0].id, minQty: 0, maxQty: 2 }] },
+    "PUT",
+  );
+  await api(
+    path + "/options",
+    204,
+    {
+      version: version + 1,
+      items: [
+        { name: "Sugar", minSelect: 0, maxSelect: 1, options: ["30%", "50%"] },
+      ],
+    },
+    "PUT",
+  );
+  await api("preferences/product-columns", 200, ["price"], "PUT");
+  assert.deepEqual((await api("preferences/product-columns")).data, ["price"]);
+  await api(
+    "preferences/product-columns",
+    200,
+    ["pathImage", "productType", "price", "quantity", "status"],
+    "PUT",
+  );
+  if (process.env.LARGE_FIXTURE === "true") {
+    await query(
+      "INSERT INTO products(store_id,code,name,normalized_name,category_id,unit,price_vnd,tracking_mode) WITH RECURSIVE n AS (SELECT 1 i UNION ALL SELECT i+1 FROM n WHERE i<510) SELECT c.store_id,CONCAT($code,'B',i),'Test','test',c.id,'ly',25000,'STOCK' FROM n CROSS JOIN categories c WHERE c.id=$cat",
+      { code, cat: category.id },
+    );
+    const job = await api(
+      "products/export?scope=filtered&format=json&category=" + category.id,
+      202,
+    );
+    await processExport();
+    const result = await api("jobs/" + job.data.jobId + "/result");
+    assert(result.length > 510);
+    console.log("Async scoped export passed");
+  }
+  console.log("Concurrent copies, replay, mismatch, atomic deletion passed");
   console.log("T04–06 API, filters and Unicode search passed");
 } finally {
   server.close();

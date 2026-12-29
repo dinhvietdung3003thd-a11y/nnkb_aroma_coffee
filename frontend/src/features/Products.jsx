@@ -121,7 +121,11 @@ export default function Products() {
   const user = useSession((s) => s.user);
   const can = (p) => user.permissions.includes(p);
   const client = useQueryClient();
-  const [params, setParams] = useState({ page: 1, limit: 10 });
+  const [params, setParams] = useState({
+    page: 1,
+    limit: 10,
+    q: new URLSearchParams(location.search).get("q") || "",
+  });
   const [selected, select] = useState([]);
   const [mode, setMode] = useState("");
   const [row, setRow] = useState(null);
@@ -388,6 +392,7 @@ export default function Products() {
       <Space wrap>
         <Input.Search
           ref={search}
+          defaultValue={params.q}
           placeholder="Tìm tên, mã, mô tả"
           allowClear
           onSearch={(q) => filter({ q })}
