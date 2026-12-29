@@ -17,3 +17,4 @@ Dùng project Compose aroma-nnkb-v2 vì tên aroma-coffee đã tồn tại trên
 Khóa uuid 11.1.1 qua overrides để thay bản 8.3.2 bị npm audit cảnh báo trong Sequelize 6. Không hạ Sequelize về 3. Kiểm thử lại đường kết nối, seed và transaction sau khi nâng. Xem lại override khi cập nhật ORM.
 P01-01 Compose dev tắt binary log để tạo trigger mà không cấp SUPER cho app. Production cần tài khoản migration riêng có quyền phù hợp và giữ binlog để phục hồi.
 P02 dùng Sharp để chuẩn hóa ảnh. Đọc XLSX qua yauzl trong bộ nhớ có giới hạn, ghi bằng write-excel-file. Job export khóa bằng SKIP LOCKED. Ứng dụng và worker dùng chung image và volume. Không sử dụng ExcelJS vì cảnh báo phụ thuộc.
+P03 giữ tombstone inactive và dùng external_gte trong Elasticsearch. Snapshot lấy từ MySQL. Không đưa dữ liệu tài khoản lên ES.

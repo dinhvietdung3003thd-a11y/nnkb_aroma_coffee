@@ -1,3 +1,4 @@
+import { Search } from "./features/Search";
 import {
   BrowserRouter,
   Routes,
@@ -12,6 +13,7 @@ function Screen() {
   const location = useLocation();
   return (
     <Routes>
+      <Route path="/menu" element={<Search />} />
       <Route path="/admin/products" element={<Account key="catalog" />} />
       <Route path="/account/*" element={<Account key={location.pathname} />} />
       <Route path="/" element={<Status />} />
@@ -86,7 +88,7 @@ function Status() {
         </Button>
       </section>
       <footer>
-        Aroma Coffee / Môi trường phát triển ·{" "}
+        Aroma Coffee / Môi trường phát triển · <Link to="/menu">Tìm món</Link> ·{" "}
         <Link to="/account/login">Tài khoản</Link>
       </footer>
     </main>

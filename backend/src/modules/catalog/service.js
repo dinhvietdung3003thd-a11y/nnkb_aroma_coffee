@@ -1,3 +1,4 @@
+import { publish } from "../search/events.js";
 import { query, one, transaction } from "../auth/repository.js";
 import { requireValue as check } from "../auth/validator.js";
 import { fold, product, category } from "./validator.js";
@@ -98,6 +99,7 @@ export async function search(store, f) {
   });
 }
 export async function record(ctx, t, type, id, action, before, after) {
+  await publish(t, ctx.store, type, id);
   await query(
     "INSERT INTO audit_logs(store_id,actor_id,request_id,action,entity_type,entity_id,before_json,after_json) VALUES($store,$actor,$requestId,$action,$type,$id,$before,$after)",
     {

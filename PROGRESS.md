@@ -30,14 +30,14 @@
 | P02-10 | Duplicate/bulk import-export UI + progress/error rows | B | 04,06,07 | T07–09 E2E | DONE | Sao chép chọn dòng, preview lỗi, chặn nhập, tải XLSX qua Chrome đạt. API bulk đồng thời đạt. |
 | P02-11 | Column preferences, shortcuts and help, accessibility | B | 08 | T10 | DONE | Phím tắt, tooltip, cột tài khoản. E2E Alt+N/F/S, Esc, lưu cột và reload đạt. |
 | P02-12 | Full EDU-03..14 QA/checklist with fixture 26+ items | C | 01–11 | evidence screenshots/test report | DONE | Đối chiếu EDU-03–14 trong docs/testing/P02.md. 18 E2E, 11 Vitest, API MySQL và audit npm đạt. |
-| P03-01 | ES settings/security, mapping alias, analyzer VN test | A | P02 | _analyze đầu vào có/không dấu | BACKLOG | Chưa chạy |
-| P03-02 | Transactional outbox + worker/DLQ + event version | A | 01 | rollback/no event, replay safe | BACKLOG | Chưa chạy |
-| P03-03 | Backfill/reindex alias scripts, import/category fanout | A | 02 | count/sample check, rebuild | BACKLOG | Chưa chạy |
-| P03-04 | Search repository BM25/exact/fuzzy/prefix/synonyms/range | C | 01 | query test matrix | BACKLOG | Chưa chạy |
-| P03-05 | Facets, suggestion, sort, hydration and MySQL fallback | C | 04 | T11–12 | BACKLOG | Chưa chạy |
-| P03-06 | Search UI autocomplete/debounce, filters/range/highlight | B | 04 | no stale responses, mobile | BACKLOG | Chưa chạy |
-| P03-07 | Global search Ctrl+K permission-scoped resource adapters | B+C | 05 | denied resource invisible | BACKLOG | Chưa chạy |
-| P03-08 | Benchmark lexical, index lag and outage/retry | C | 02–07 | metrics + test results | BACKLOG | Chưa chạy |
+| P03-01 | ES settings/security, mapping alias, analyzer VN test | A | P02 | _analyze đầu vào có/không dấu | DONE | ES 8.17.0 client 8.17.1. Index QA có xác thực, _analyze trả ca phe sua da giống nhau cho hai chuỗi có và không dấu. |
+| P03-02 | Transactional outbox + worker/DLQ + event version | A | 01 | rollback/no event, replay safe | DONE | Migration 024–025, outbox, BullMQ, lease, retry và DLQ. Rollback, giao worker và sự kiện cũ 409 đạt. Một mẫu 466 ms. |
+| P03-03 | Backfill/reindex alias scripts, import/category fanout | A | 02 | count/sample check, rebuild | DONE | Hai lần backfill 840 document gồm tombstone, kiểm đếm và đổi alias, giữ lại index cũ. Fanout category/topping theo lô 100. |
+| P03-04 | Search repository BM25/exact/fuzzy/prefix/synonyms/range | C | 01 | query test matrix | DONE | BM25, exact code, synonym, fuzzy và prefix, nested price. Tìm coffee, matchaa, tra dao và SP001 đạt. |
+| P03-05 | Facets, suggestion, sort, hydration and MySQL fallback | C | 04 | T11–12 | DONE | Lọc, facets, sort, hydrate MySQL. Tắt kết nối ES trong process test trả degraded true và SP001. Giá variant 40.000 đúng. |
+| P03-06 | Search UI autocomplete/debounce, filters/range/highlight | B | 04 | no stale responses, mobile | DONE | Menu autocomplete 250 ms, lọc giá, sort và highlight text. E2E 3 viewport đạt. |
+| P03-07 | Global search Ctrl+K permission-scoped resource adapters | B+C | 05 | denied resource invisible | REVIEW | Ctrl+K sản phẩm và nhân viên có quyền, E2E 3 viewport đạt. Chưa có order, invoice, ingredient, supplier, customer hoặc báo cáo trước P04–09. |
+| P03-08 | Benchmark lexical, index lag and outage/retry | C | 02–07 | metrics + test results | DONE | 94 ca dev, 10k synthetic 50 đồng thời p95 ES 163 ms. p95 20 sự kiện tới SENT 552 ms. Kết nối lỗi, retry qua worker thật và stale version đạt. |
 | P04-01 | Areas/tables/sessions/orders/items/history migrations | A | P02 | one active session and FK | BACKLOG | Chưa chạy |
 | P04-02 | Session open/close/move/merge transactional service | A | 01 | T14, no orphan orders | BACKLOG | Chưa chạy |
 | P04-03 | Price calculator, options/toppings, snapshots and quote | A | P02 | T13 fixture | BACKLOG | Chưa chạy |
@@ -136,3 +136,5 @@
 Đã đối chiếu T01–03, phần owner cuối của T45 và kiểm tra quyền trên backend. Socket thu hồi phiên sẽ kiểm tra khi triển khai P04. Đã chạy lint, build, OpenAPI, 6 Vitest, 1 pytest, 12 Playwright, MySQL FK, audit, HTTP và SMTP test adapter. Chưa gửi mail thật. Cần theo dõi kích thước bundle Vite và xác minh luồng giao thư trên staging. Chưa triển khai nghiệp vụ P02–13.
 ## Review P02 · 29/12/2026
 Đạt các kiểm tra local trong docs/testing/P02.md. Chưa có phê duyệt production. Cần theo dõi cảnh báo bundle lớn và dung lượng lưu tệp. CI nhánh và review độc lập theo GitHub.
+## Review P03 · 29/12/2026
+Xem docs/testing/P03.md. Tìm sản phẩm, menu, Ctrl+K, worker và fallback đã chạy local. Adapter tìm kiếm các tài nguyên chưa có schema sẽ được nối theo phase tạo tài nguyên. Chưa đánh giá hybrid (P10).

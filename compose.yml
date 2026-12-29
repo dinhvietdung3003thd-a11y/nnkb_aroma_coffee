@@ -15,6 +15,12 @@ services:
         DB_PASSWORD: ${DB_PASSWORD}
         DB_PORT: 3306
         DB_HOST: mysql
+        ES_URL: ${ES_URL}
+        ES_INDEX_ALIAS: ${ES_INDEX_ALIAS}
+        ES_USERNAME: ${ES_USERNAME}
+        ES_PASSWORD: ${ES_PASSWORD}
+        SEARCH_ES: "${SEARCH_ES:-false}"
+        REDIS_PASSWORD: ${REDIS_PASSWORD}
     depends_on:
       mysql: {condition: service_healthy}
     command: ["sh","-c","node backend/migrations/run.js && node backend/seeders/dev.js"]
@@ -40,6 +46,17 @@ services:
     command: ["node","backend/src/workers/export.js"]
     depends_on:
       migrate: {condition: service_completed_successfully}
+  search-worker:
+    profiles: [search]
+    image: aroma-nnkb-v2-app:dev
+    pull_policy: never
+    environment: *app
+    command: ["node","backend/src/workers/search.js"]
+    restart: on-failure
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      elasticsearch: {condition: service_healthy}
+      redis: {condition: service_healthy}
   backend:
     volumes: [storage:/srv/storage]
     image: aroma-nnkb-v2-app:dev

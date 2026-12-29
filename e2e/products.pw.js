@@ -64,13 +64,11 @@ test("Product table, shortcuts, column persistence and draft copies", async ({
     .locator(".ant-select-item-option")
     .filter({ hasText: "json" })
     .click();
-  await dialog
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "invalid.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify([sample])),
-    });
+  await dialog.locator("input[type=file]").setInputFiles({
+    name: "invalid.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify([sample])),
+  });
   await expect(dialog.getByText("0/1 dòng hợp lệ")).toBeVisible();
   await expect(
     dialog.getByRole("button", { name: "Nhập dữ liệu" }),
