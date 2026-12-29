@@ -1,0 +1,8 @@
+# Thay đổi chưa phát hành
+
+- P00-01/02 Khởi tạo dự án và bảng theo dõi 124 task.
+
+- P00-03 Định tuyến và phác thảo 5 luồng.
+- P00-04 Migration kiểm checksum, store, settings và seed dev.
+- P00-05–07 Trang trạng thái, Express, FastAPI, Compose, OpenAPI và log có request ID.
+- P00-08–09 Threat model, runbook, CI và kiểm thử đa kích thước.

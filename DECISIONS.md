@@ -1,0 +1,17 @@
+# Quyết định kiến trúc
+
+## ADR 001 · P00
+
+Một cửa hàng, modular monolith. Node sở hữu transaction, MySQL là nguồn chuẩn. Python chỉ tính toán. Tách profile search và ai để bán hàng không phụ thuộc hai dịch vụ này.
+
+## ADR 002 · Auth
+
+Xem [quyết định về phiên, phân quyền, lỗi và logging](docs/adr/002-auth.md).
+
+## ADR 003 · Development
+
+Dùng project Compose aroma-nnkb-v2 vì tên aroma-coffee đã tồn tại trên máy. Nginx đóng gói luôn frontend tĩnh. Giữ MySQL, Redis, AI và Elasticsearch chỉ trong mạng Compose. Không chạy Compose dev làm production.
+
+## ADR 004 · Thư viện
+
+Khóa uuid 11.1.1 qua overrides để thay bản 8.3.2 bị npm audit cảnh báo trong Sequelize 6. Không hạ Sequelize về 3. Kiểm thử lại đường kết nối, seed và transaction sau khi nâng. Xem lại override khi cập nhật ORM.

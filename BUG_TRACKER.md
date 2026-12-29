@@ -1,0 +1,11 @@
+# Theo dõi lỗi
+
+P0 chặn phát hành. P1 xử lý trước khi đóng phase. P2 phải có hạn sửa.
+
+| ID | Mức | Trạng thái | Hiện tượng và xử lý |
+|---|---|---|---|
+| P00-B01 | P1 | Đã khôi phục cấu hình | Compose trùng tên làm tạo lại container mysql của project khác. Đã dùng Compose gốc để tạo lại MySQL 8.0 ở trạng thái created, kiểm tra mount aroma-coffee_mysql_data. Không đọc dữ liệu hoặc xác nhận nội dung. Volume tạm aroma-coffee_db còn giữ. Tách project mới, thêm bước kiểm tra tên. |
+| P00-B02 | P1 | Đã sửa | mysql2 trả kết quả GET_LOCK dạng chuỗi, chuyển sang số trước khi so sánh. Fresh và retry đạt. |
+| P00-B03 | P1 | Đã sửa | pytest không tìm thấy app từ root, thêm pytest.ini. |
+| P00-B04 | P1 | Đã sửa | uuid gián tiếp có cảnh báo moderate. Lockfile sạch và npm audit đạt 0. |
+| P00-B05 | P2 | Trước P01 exit | Starlette cảnh báo TestClient dùng httpx. ESLint 9 và dottie có cảnh báo deprecation. Kiểm tra tương thích khi nâng. |

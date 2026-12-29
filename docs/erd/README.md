@@ -1,0 +1,10 @@
+# Schema v2 · P00
+
+```mermaid
+erDiagram
+ STORES ||--o{ SYSTEM_SETTINGS : configures
+```
+
+stores.id là BIGINT unsigned trả về chuỗi. code duy nhất, name bắt buộc. timezone mặc định Asia/Ho_Chi_Minh, currency giới hạn VND, status ACTIVE hoặc INACTIVE. system_settings.store_id tham chiếu stores.id, cấm xóa khi còn tham chiếu. key duy nhất trong quán. value_json lưu cấu hình hoặc tham chiếu bí mật. checkout.prepay mặc định false. Cả hai có version dùng khi cập nhật, created_at và updated_at UTC chính xác microsecond.
+
+schema_migrations ghi tên, SHA-256 và thời điểm áp dụng. Một câu DDL mỗi file. Khi dừng giữa DDL và ghi checksum, so sánh SHOW CREATE TABLE với bản phát hành trước khi xác nhận lại lịch sử migration. Không chạy lại DDL mù. ERD dự kiến các phase sau ở MASTER_PLAN §10.

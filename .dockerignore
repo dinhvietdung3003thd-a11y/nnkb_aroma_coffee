@@ -1,0 +1,14 @@
+**
+!package*.json
+!backend
+!backend/**
+!frontend
+!frontend/**
+!ai-service
+!ai-service/**
+!infra
+!infra/**
+**/node_modules
+**/dist
+**/__pycache__
+**/.env*

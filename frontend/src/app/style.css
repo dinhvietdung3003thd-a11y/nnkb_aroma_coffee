@@ -1,0 +1,42 @@
+@import "tailwindcss/utilities";
+body {
+  margin: 0;
+}
+main {
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: clamp(24px, 7vw, 120px);
+  display: grid;
+  align-content: space-between;
+  gap: 3rem;
+  background: radial-gradient(ellipse at 90% 55%, #e3c5a34f, transparent 55%);
+}
+header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font: bold 26px Georgia;
+}
+small {
+  color: var(--clay);
+  letter-spacing: 0.16em;
+  font-weight: 700;
+}
+h1 {
+  font: normal clamp(40px, 7vw, 96px)/1.15 Georgia;
+  letter-spacing: -0.035em;
+  margin: 0.25em 0;
+}
+p,
+footer {
+  color: #655249;
+}
+p {
+  margin-bottom: 32px;
+  font-size: 18px;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  font-size: 14px;
+}
