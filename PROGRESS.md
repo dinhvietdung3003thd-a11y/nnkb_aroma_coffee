@@ -3,14 +3,14 @@
 | ID | Công việc | Chủ trì | Phụ thuộc | Nghiệm thu | Trạng thái | Thực hiện và kiểm thử |
 |---|---|---|---|---|---|---|
 | P00-01 | Audit repo Aroma cũ nếu có, liệt kê implemented/missing/broken | A | — | inventory code, test actual, gap map 22 module | DONE | Kiểm kê môi trường và đối chiếu 124 ID riêng biệt, 22 module đạt. Xem docs/testing/environment.md |
-| P00-02 | Git repo/branch protection/PR template, issue IDs, coding standards | A | 01 | CI stub, reviewer rule, README | REVIEW | Git feature/P00-02, PR, issue, README, workflow. Đã có URL, chờ bảo vệ main. |
-| P00-03 | Wireframe 3 surfaces, route/navigation, design token | B | 01 | Product, POS, KDS, QR checkout, mobile prototypes approved | REVIEW | 5 phác thảo, SRS, route và token. Playwright 360, 768, 1280px đều đạt, chờ duyệt UX. |
+| P00-02 | Git repo/branch protection/PR template, issue IDs, coding standards | A | 01 | CI stub, reviewer rule, README | DONE | PR #1, template, hướng dẫn, bảo vệ main đã xác minh qua GitHub API với check verify và 1 reviewer. |
+| P00-03 | Wireframe 3 surfaces, route/navigation, design token | B | 01 | Product, POS, KDS, QR checkout, mobile prototypes approved | DONE | Người dùng duyệt luồng quản trị, POS, KDS và QR. 5 phác thảo, SRS, token, Playwright 360, 768, 1280px đều đạt. |
 | P00-04 | ERD/migration base stores/settings, seed dev, data dictionary | A | 01 | migration fresh, DB constraints | DONE | 001 stores, 002 settings, checksum, ERD và seed. MySQL 8.4 fresh và lặp đạt, BIGINT, UQ, FK, CHECK đạt. |
 | P00-05 | React/Vite/Express/FastAPI skeleton, lint/tests | A+B+C | 02 | npm ci, pytest, health endpoints | DONE | React/Vite, Express và FastAPI. npm ci --ignore-scripts, lint, build, 3 test API và pytest health đạt. |
 | P00-06 | Compose MySQL/Redis/Nginx + optional ES/AI profiles | A | 04,05 | one command start/stop; no public DB | DONE | Docker 6/6 healthy gồm ES và AI. Nginx duy nhất bind 127.0.0.1:8080. DB test lại đạt. |
 | P00-07 | OpenAPI conventions, errors, logging/request ID, auth policy ADR | A | 05 | schema validation + sample endpoints | DONE | OpenAPI 3.0.3, ADR 002, request ID, lỗi và log. Vitest 4/4 gồm schema, 503, 413, 400 và 404. |
 | P00-08 | Threat model and payment/ES/AI provider feasibility spike | C | 01 | documented sandbox access, license/model choices, risks | DONE | Threat model và spike payOS, ES, AI. Đối chiếu tài liệu payOS, không sandbox riêng, chưa giao dịch. Xem docs/testing/threat-model.md. |
-| P00-09 | CI lint/build/test, dev seed; task board | C | 05,06 | CI green on sample commit | QA | Workflow verify và board 124 task. Local lint, build, 6 Vitest, 1 pytest, 6 Playwright và seed đạt. Chờ GitHub Actions. |
+| P00-09 | CI lint/build/test, dev seed; task board | C | 05,06 | CI green on sample commit | DONE | Workflow verify và board 124 task. GitHub Actions 52479413351 đạt, gồm clean install, build, 6 Vitest, 1 pytest, 6 Playwright, migration và seed. |
 | P01-01 | users/roles/permissions/user_roles/reset/refresh/audit migrations | A | P00 | FK/UQ + secure seed owner | BACKLOG | Chưa chạy |
 | P01-02 | register/login/logout/hash/refresh rotation | A | 01 | T01–02 | BACKLOG | Chưa chạy |
 | P01-03 | reset/change password, revoke session, rate limits | A | 02 | expired/reset reuse denied | BACKLOG | Chưa chạy |
@@ -126,3 +126,7 @@
 | P13-08 | Provider acceptance/legal/privacy/merchant go-live checklist | A | P05,02 | approvals or unresolved production blocker noted | BACKLOG | Chưa chạy |
 | P13-09 | Docs OpenAPI, ERD, admin/operator user guide and demo script | C | all | matching implementation | BACKLOG | Chưa chạy |
 | P13-10 | Pilot release and feedback triage | A+B+C | 01–09 | go/no-go review, rollback available | BACKLOG | Chưa chạy |
+
+## Review P00 · 29/12/2026
+
+Đạt tiêu chí kỹ thuật trên máy dev và runner Ubuntu sạch. [Lượt CI](https://github.com/dinhvietdung3003thd-a11y/nnkb_aroma_coffee/actions/runs/52479413351) cho 55de530 đã thành công. [PR #1](https://github.com/dinhvietdung3003thd-a11y/nnkb_aroma_coffee/pull/1) chờ review độc lập. Đã đối chiếu schema, luồng UI, log và bề mặt mạng với §3, §6, §10–13. Docker dev chỉ công bố Nginx. Kiểm tra lại MySQL sau khi nâng uuid đạt. Xem BUG_TRACKER.md cho sự cố trùng tên container, cảnh báo deprecation và rủi ro còn mở. Không phát hành production. Cho phép bắt đầu P01 trên nhánh kế thừa.

@@ -13,4 +13,4 @@ Yêu cầu chuẩn theo [MASTER_PLAN](../../MASTER_PLAN.md) §2, 4–7. Theo dõ
 | Nội bộ | /admin/{customers,loyalty,promotions,employees,roles,shifts,audit,settings,notifications,health} | Kiểm quyền từng đối tượng |
 | Phân tích | /admin/reports/{revenue,inventory,operations}, /admin/ai/{ocr,business,forecast} | OCR chỉ tạo nháp, báo cáo có nguồn, Ctrl+K toàn cục có phân quyền |
 
-Xem wireframes.html. Desktop 1280, tablet 768 và mobile 360. Điều hướng bằng tab, focus rõ, nút tối thiểu 44px. Mạng lỗi giữ giỏ và cho thử lại có idempotency. Không hiển thị thành công khi chưa có xác nhận. Chưa có phê duyệt UX.
+Xem wireframes.html. Desktop 1280, tablet 768 và mobile 360. Điều hướng bằng tab, focus rõ, nút tối thiểu 44px. Mạng lỗi giữ giỏ và cho thử lại có idempotency. Không hiển thị thành công khi chưa có xác nhận. Chủ dự án đã duyệt luồng P00-03 để triển khai.
