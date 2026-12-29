@@ -1,0 +1,19 @@
+CREATE TABLE categories (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  code VARCHAR(48) NOT NULL,
+  name VARCHAR(160) NOT NULL CHECK(CHAR_LENGTH(TRIM(name))>0),
+  slug VARCHAR(180) NOT NULL,
+  image_key VARCHAR(180) CHARACTER SET ascii,
+  sort_order INT NOT NULL DEFAULT 0,
+  status ENUM('ACTIVE','INACTIVE') NOT NULL DEFAULT 'ACTIVE',
+  deleted_at DATETIME(6),
+  UNIQUE(store_id,code), UNIQUE(store_id,slug),
+  INDEX(store_id,status,sort_order,id),
+  FOREIGN KEY(store_id,image_key) REFERENCES files(store_id,storage_key),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

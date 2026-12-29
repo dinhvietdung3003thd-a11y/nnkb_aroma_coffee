@@ -18,7 +18,7 @@
 | P01-05 | Login/register/reset/profile/session UI + guards | B | API contract | E2E forms validate, logout redirects | DONE | Login, đăng ký, forgot/reset, hồ sơ, đổi mật khẩu, thiết bị và guard. E2E đăng ký, đăng nhập, guard, phiên, logout trên 3 viewport đạt. SMTP thật chưa cấu hình. |
 | P01-06 | Staff user/role UI, admin nav by permission | B | 04 | owner only controls sensitive rights | DONE | UI owner quản trị nhân viên và vai trò. E2E owner thấy bảng quyền, danh sách tài khoản trên cả 3 viewport. API gán barista và khóa user đạt. |
 | P01-07 | Audit service/redaction, tests/security baseline | C | 02,04 | action logged, no secrets | DONE | Nhật ký append-only theo store, allowlist metadata, audit reuse, cấm sửa/xóa và không lộ email trong danh sách. MySQL API và trigger test đạt. |
-| P02-01 | Products/categories/variants/toppings/options/files migrations | A | P01 | all EDU fields, indexes, UQ | BACKLOG | Chưa chạy |
+| P02-01 | Products/categories/variants/toppings/options/files migrations | A | P01 | all EDU fields, indexes, UQ | DONE | Migration 014–022. Kiểm thử MySQL từ chối giá và tồn âm, mã trùng, hai size mặc định, xóa danh mục đang dùng. Nhiều size phụ và số thập phân đạt. |
 | P02-02 | CRUD category/product + detail, version conflict, soft delete/restore | A | 01 | T04–06 API | BACKLOG | Chưa chạy |
 | P02-03 | MySQL normalized search, filters, pagination 10/15, sort | A | 02 | exact/diacritics/range | BACKLOG | Chưa chạy |
 | P02-04 | Bulk delete and duplicate, unique code, audit, idempotency | A | 02 | T06–07 atomic | BACKLOG | Chưa chạy |

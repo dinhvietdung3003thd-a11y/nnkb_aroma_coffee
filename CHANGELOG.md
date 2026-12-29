@@ -8,3 +8,4 @@
 - P00-08–09 Threat model, runbook, CI và kiểm thử đa kích thước.
 - P01-01 Thêm tài khoản, phiên và phân quyền, khóa ngoại liên cửa hàng, nhật ký bất biến.
 - P01-02–07 Thêm API và UI auth, RBAC, rotation, reset qua SMTP, quản lý phiên, nhật ký và kiểm thử MySQL, Playwright.
+- P02-01 Thêm schema danh mục, tệp, sản phẩm, biến thể, topping, tùy chọn, import và idempotency.
