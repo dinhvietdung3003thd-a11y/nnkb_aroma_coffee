@@ -35,5 +35,12 @@ jobs:
       - run: docker compose restart backend && docker compose up -d --wait
       - run: npx playwright test --workers=1 --grep P04
       - run: node --env-file=.env scripts/check-counter.js
+      - run: docker compose run --rm migrate node backend/tests/payment-schema.js
+      - run: docker compose run --rm migrate node backend/tests/bills.js
+      - run: docker compose run --rm migrate node backend/tests/cash.js
+      - run: docker compose run --rm migrate node backend/tests/payos.js
+      - run: docker compose run --rm migrate node backend/tests/attempts.js
+      - run: docker compose run --rm migrate node backend/tests/webhook.js
+      - run: docker compose run --rm migrate node backend/tests/payment-race.js
       - if: always()
         run: docker compose down

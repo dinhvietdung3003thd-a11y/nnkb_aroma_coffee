@@ -72,11 +72,76 @@ test("P04 POS and KDS realtime + resync", async ({ page, browser }) => {
     });
     await button(page, "Đã phục vụ");
     await expect(ticket).toHaveCount(0);
+    const codeOfSale = await page
+      .locator(".ticket .tools b")
+      .first()
+      .innerText();
     await page.getByRole("link", { name: "Đơn hàng" }).click();
-    await page.locator(".summary").first().click();
+    await page.locator(".summary").filter({ hasText: codeOfSale }).click();
     await expect(page.getByText(marker)).toBeVisible();
     await page.locator("summary").click();
     await expect(page.getByText(/Món #.*Đã phục vụ/)).toBeVisible();
+    await button(page, "Lập bill");
+    await button(page, "Khóa bill");
+    const input = page.getByLabel("Khách đưa");
+    await expect(input).toBeVisible();
+    if (await page.getByText("Mở ca", { exact: true }).isVisible()) {
+      await page.getByLabel("Tiền đầu ca").fill("100000");
+      await button(page, "Mở ca");
+    }
+    if (page.viewportSize().width === 768) {
+      let simulated = false;
+      const fixture = {
+        attemptId: "999999999",
+        status: "PENDING",
+        qrPayload: "QA-ONLY-NOT-PAYABLE",
+        amountVnd: 35000,
+        description: "QA ONLY",
+      };
+      await page.route("**/api/v1/orders/*/bills", async (route) => {
+        const response = await route.fetch();
+        const payload = await response.json();
+        if (simulated) payload.data[0].attemptId = fixture.attemptId;
+        await route.fulfill({ response, json: payload });
+      });
+      await page.route("**/api/v1/bills/*/payment-attempts", (route) => {
+        simulated = true;
+        fixture.expiresAt = new Date(Date.now() + 3200).toISOString();
+        return route.fulfill({ json: { data: fixture } });
+      });
+      await page.route("**/api/v1/payment-attempts/999999999", (route) =>
+        route.fulfill({ json: { data: fixture } }),
+      );
+      await page.getByText("QR payOS", { exact: true }).click();
+      await button(page, "Tạo QR");
+      await expect(page.locator("canvas")).toBeVisible();
+      await expect(page.getByText(/Đã hết thời gian hiển thị/)).toBeVisible({
+        timeout: 6000,
+      });
+      await expect(page.locator("canvas")).toHaveCount(0);
+      simulated = false;
+      await page.getByRole("link", { name: "Bán hàng" }).click();
+      await page.getByRole("link", { name: "Đơn hàng" }).click();
+      await page.locator(".summary").filter({ hasText: codeOfSale }).click();
+    }
+    await input.fill("100000");
+    await button(page, "Xác nhận đã thu");
+    await expect(page.getByRole("dialog", { name: /Đã thu / })).toBeVisible();
+    await button(page, "OK");
+    const pdf = page.waitForResponse((r) => r.url().includes("/pdf?width="));
+    await button(page, "In / PDF");
+    expect((await (await pdf).body()).subarray(0, 4).toString()).toBe("%PDF");
+    await button(page, "Hoàn tất");
+    await expect(
+      page.locator(".ant-tag").filter({ hasText: "Hoàn tất" }),
+    ).toBeVisible();
+    await button(page, "← Quay lại");
+    for (const name of ["Hóa đơn", "Giao dịch", "Hoàn tiền", "Đối soát"]) {
+      await page.getByRole("tab", { name, exact: true }).click();
+      await expect(
+        page.getByRole("tabpanel").getByText("Sau", { exact: true }),
+      ).toBeVisible();
+    }
   } finally {
     await kitchen.close();
   }

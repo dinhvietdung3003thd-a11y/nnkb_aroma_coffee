@@ -1,3 +1,4 @@
+import { mutable } from "./mutable.js";
 import { query, one } from "../auth/repository.js";
 import { found, conflict, record } from "../catalog/service.js";
 import { emit, lastId, history } from "./events.js";
@@ -90,7 +91,7 @@ export async function change(t, ctx, id, action, data) {
     );
   }
   for (const o of orders) {
-    conflict(o.payment_status === "UNPAID");
+    await mutable(t, o);
     await query(
       "UPDATE orders SET table_session_id=$session,version=version+1 WHERE id=$order",
       { session: dest?.id ?? id, order: o.id },

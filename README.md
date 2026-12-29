@@ -36,3 +36,5 @@ Dùng /menu cho tìm kiếm công khai. Ctrl+K trong tài khoản yêu cầu sea
 ## POS và KDS
 
 Sau đăng nhập, truy cập [/pos](http://localhost:8080/pos), [/orders](http://localhost:8080/orders) hoặc [/kds](http://localhost:8080/kds) theo quyền. Kiểm thử P04 dùng MySQL phát triển và tạo đơn thực trong cơ sở dữ liệu này. Chỉ chạy trên bộ dữ liệu thử. Xem [bằng chứng P04](docs/testing/P04.md).
+
+Quy trình thu tiền, hoàn tiền, cấu hình payOS và giới hạn kiểm thử tại [P05](docs/testing/P05.md).

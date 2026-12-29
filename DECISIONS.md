@@ -23,3 +23,9 @@ P03 giữ tombstone inactive và dùng external_gte trong Elasticsearch. Snapsho
 
 - Dùng đơn vị bán trong products đến khi P06 có công thức và lô hàng. Giữ số lượng lúc xác nhận, trừ khi bắt đầu pha, trả phần giữ khi hủy trước pha. Chưa dùng cho vận hành thực.
 - Chạy một backend Socket.IO. Mọi sự kiện phát từ outbox sau commit, phiên và quyền kiểm tra lại trước khi phát. REST phục hồi khi kết nối lại. Bộ lọc ngày theo UTC+7.
+
+## P05 · Thanh toán
+
+- Tách bill, yêu cầu, tiền thực thu, phân bổ và hóa đơn. Hủy nhóm bill chưa thu cùng lúc để giữ tổng. Làm tròn bằng số nguyên theo thứ tự ID dòng.
+- Bắt buộc người duyệt hoàn khác người yêu cầu. Dùng tham chiếu chứng từ khi chi hoàn thủ công. Ca mở có khóa theo nhân viên ngay từ P05.
+- SDK payOS tắt mặc định, không retry tạo link sau timeout. Chỉ polling theo mã đã cấp. Chữ ký thử nghiệm và giao dịch QA chỉ trong bộ kiểm thử.

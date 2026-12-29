@@ -1,0 +1,19 @@
+CREATE TABLE webhook_events (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  provider VARCHAR(24) NOT NULL,
+  event_key CHAR(64) NOT NULL,
+  payload_hash CHAR(64) NOT NULL,
+  payload_encrypted MEDIUMBLOB,
+  signature_valid BOOLEAN NOT NULL,
+  attempt_id BIGINT UNSIGNED,
+  status ENUM('RECEIVED','APPLIED','IGNORED','UNMATCHED','REJECTED') NOT NULL,
+  received_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  UNIQUE(provider,event_key),
+  FOREIGN KEY(store_id,attempt_id) REFERENCES payment_attempts(store_id,id),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

@@ -1,0 +1,1 @@
+ALTER TABLE payment_attempts ADD COLUMN checked_on DATE, ADD INDEX daily_check(provider,checked_on,created_at), DROP COLUMN active_bill, ADD COLUMN active_bill BIGINT UNSIGNED GENERATED ALWAYS AS (IF(status IN ('CREATING','PENDING','PARTIAL'),bill_id,NULL)) STORED UNIQUE

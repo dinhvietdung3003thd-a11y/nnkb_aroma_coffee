@@ -1,3 +1,5 @@
+import { startReconciliation } from "./workers/reconcile.js";
+import { paymentRoutes } from "./modules/payments/routes.js";
 import { attach } from "./sockets/orders.js";
 import { orderRoutes } from "./modules/orders/routes.js";
 import { searchRoutes } from "./modules/search/routes.js";
@@ -8,18 +10,21 @@ import { authConfig } from "./config/auth.js";
 import { authRoutes } from "./modules/auth/routes.js";
 import { createApp } from "./app.js";
 import { db } from "./database/index.js";
+const stopReconciliation = startReconciliation(process.env);
 const server = createApp({
   routes: Router()
     .use("/auth", authRoutes(authConfig(process.env)))
     .use("/search", searchRoutes(authConfig(process.env)))
     .use(catalogRoutes(authConfig(process.env)))
     .use(orderRoutes(authConfig(process.env)))
+    .use(paymentRoutes(authConfig(process.env)))
     .use(adminRoutes(authConfig(process.env))),
   probe: () => db.query("SELECT id FROM stores LIMIT 1"),
 }).listen(3000);
 const stop = attach(server, authConfig(process.env));
 for (const signal of ["SIGTERM", "SIGINT"])
   process.once(signal, () => {
+    stopReconciliation();
     stop();
     server.close(() => db.close());
   });

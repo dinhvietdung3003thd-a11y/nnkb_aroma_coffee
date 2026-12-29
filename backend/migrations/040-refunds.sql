@@ -1,0 +1,23 @@
+CREATE TABLE refunds (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  original_transaction_id BIGINT UNSIGNED NOT NULL,
+  bill_id BIGINT UNSIGNED NOT NULL,
+  amount_vnd BIGINT NOT NULL CHECK(amount_vnd>0),
+  reason VARCHAR(500) NOT NULL,
+  requested_by BIGINT UNSIGNED NOT NULL,
+  approved_by BIGINT UNSIGNED,
+  status ENUM('REQUESTED','APPROVED','PENDING','COMPLETED','REJECTED','FAILED') NOT NULL,
+  provider_ref VARCHAR(191) UNIQUE,
+  idempotency_key CHAR(64) NOT NULL,
+  UNIQUE(store_id,idempotency_key),INDEX(bill_id,status),
+  FOREIGN KEY(store_id,requested_by) REFERENCES users(store_id,id),
+  FOREIGN KEY(store_id,approved_by) REFERENCES users(store_id,id),
+  FOREIGN KEY(store_id,original_transaction_id) REFERENCES payment_transactions(store_id,id),
+  FOREIGN KEY(store_id,bill_id) REFERENCES bills(store_id,id),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

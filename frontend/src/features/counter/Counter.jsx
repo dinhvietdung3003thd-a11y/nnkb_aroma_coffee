@@ -1,3 +1,6 @@
+import { Finance } from "./Finance";
+import { Tabs } from "antd";
+import { Checkout } from "./Checkout";
 import { api } from "../../services/auth";
 import { message } from "antd";
 import { useEffect, useState, useRef } from "react";
@@ -23,7 +26,7 @@ import {
   useWrite,
 } from "./shared";
 import "./counter.css";
-function Detail({ id, manage, add, close }) {
+function Detail({ cashier, id, manage, add, close }) {
   const { data: o, error } = useData("orders/" + id);
   const { busy, send } = useWrite();
   const [edit, setEdit] = useState(),
@@ -32,6 +35,7 @@ function Detail({ id, manage, add, close }) {
   if (!o)
     return error ? <Alert type="error" message={error.message} /> : <Spin />;
   const mutable =
+    !Number(o.billed) &&
     o.paymentStatus === "UNPAID" &&
     !["COMPLETED", "CANCELLED"].includes(o.status);
   async function confirmOrder() {
@@ -166,6 +170,9 @@ function Detail({ id, manage, add, close }) {
           </Button>
         )}
       </div>
+      {cashier && !["PENDING", "CANCELLED"].includes(o.status) && (
+        <Checkout order={o} />
+      )}
       <details>
         <summary>Lịch sử đơn</summary>
         {o.events.map((e, i) => (
@@ -441,13 +448,34 @@ export default function Counter({ page, user }) {
         <Sale table={table} back={() => choose()} show={show} />
       ) : id ? (
         <Detail
+          cashier={can("payment.create")}
           id={id}
           manage={can("order.cancel")}
           add={choose}
           close={() => select()}
         />
       ) : page === "orders" ? (
-        <Orders show={show} />
+        <Tabs
+          items={[
+            {
+              key: "sales",
+              label: "Danh sách",
+              children: <Orders show={show} />,
+            },
+            ...[
+              ["invoices", "Hóa đơn", "invoice.read"],
+              ["payments", "Giao dịch", "payment.reconcile"],
+              ["refunds", "Hoàn tiền", "payment.refund"],
+              ["reconciliation-cases", "Đối soát", "payment.reconcile"],
+            ]
+              .filter(([, , permission]) => can(permission))
+              .map(([key, label]) => ({
+                key,
+                label,
+                children: <Finance user={user} kind={key} />,
+              })),
+          ]}
+        />
       ) : (
         <Floor choose={choose} manage={can("table.manage")} />
       )}

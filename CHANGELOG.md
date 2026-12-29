@@ -15,3 +15,7 @@
 ## P04 · Bán hàng và pha chế
 
 - Sơ đồ bàn, phiên, giỏ hàng, duyệt giá, thêm và hủy món, lịch sử, tra cứu mã đơn, hai trạm KDS và WebSocket qua Nginx.
+
+## P05 · Bill và thanh toán
+
+- Migrations 034–046, thu tiền theo ca, chia bill, payOS, ghi sổ, đối soát, hoàn tiền, PDF 58 và 80 mm. Chi tiết tại docs/testing/P05.md.

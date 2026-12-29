@@ -1,0 +1,21 @@
+CREATE TABLE reconciliation_cases (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  attempt_id BIGINT UNSIGNED,
+  transaction_id BIGINT UNSIGNED,
+  reason VARCHAR(255) NOT NULL,
+  expected_vnd BIGINT,
+  actual_vnd BIGINT,
+  status ENUM('OPEN','RESOLVED') NOT NULL DEFAULT 'OPEN',
+  resolved_by BIGINT UNSIGNED,
+  resolution VARCHAR(500),
+  INDEX(store_id,status,created_at),
+  FOREIGN KEY(store_id,resolved_by) REFERENCES users(store_id,id),
+  FOREIGN KEY(store_id,attempt_id) REFERENCES payment_attempts(store_id,id),
+  FOREIGN KEY(store_id,transaction_id) REFERENCES payment_transactions(store_id,id),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

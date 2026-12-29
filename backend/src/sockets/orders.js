@@ -23,6 +23,7 @@ export function attach(server, cfg) {
     for (const [permission, room] of [
       ["order.read", "staff"],
       ["kitchen.read", "kds"],
+      ["payment.create", "payments"],
     ])
       if (user.permissions.includes(permission))
         rooms.push("store:" + store.id + ":" + room);
@@ -44,7 +45,7 @@ export function attach(server, cfg) {
     busy = true;
     try {
       const rows = await query(
-        "SELECT * FROM outbox_events WHERE status='PENDING' AND event_type IN ('table.updated','order.created','order.updated','item.status') ORDER BY id LIMIT 100",
+        "SELECT * FROM outbox_events WHERE status='PENDING' AND event_type IN ('table.updated','order.created','order.updated','item.status','payment.updated','invoice.issued') ORDER BY id LIMIT 100",
       );
       if (!rows.length && Date.now() - lastCheck < 15000) return;
       await Promise.all(
@@ -65,7 +66,9 @@ export function attach(server, cfg) {
           occurredAt: row.created_at,
           data: row.payload_json,
         };
-        target.to(room + "kds").emit(type, message);
+        if (["payment.updated", "invoice.issued"].includes(type))
+          io.to(room + "payments").emit(type, message);
+        else target.to(room + "kds").emit(type, message);
         await query("UPDATE outbox_events SET status='SENT' WHERE id=$id", {
           id: row.id,
         });
