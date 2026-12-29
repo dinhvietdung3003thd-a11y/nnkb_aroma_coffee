@@ -14,3 +14,4 @@ docker compose up -d --build --wait
 ```
 
 Chỉ tạo .env lần đầu. Kiểm tra tên project và cổng trước khi chạy theo [runbook](docs/runbooks/development.md). Mở [trang kiểm tra kết nối](http://localhost:8080). Dừng bằng docker compose down. Xem [SRS](docs/srs/README.md), [wireframe](docs/srs/wireframes.html), [ERD](docs/erd/README.md), [OpenAPI](docs/openapi/v1.json), [threat model](docs/testing/threat-model.md). Trang trạng thái là phần chạy được ở P00. Các luồng nghiệp vụ trong wireframe chỉ là thiết kế.
+Tài khoản dev owner@aroma.test dùng DEV_OWNER_PASSWORD trong .env lúc seed lần đầu. Không dùng mật khẩu này ở production.

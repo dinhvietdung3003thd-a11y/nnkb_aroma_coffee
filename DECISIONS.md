@@ -15,3 +15,4 @@ Dùng project Compose aroma-nnkb-v2 vì tên aroma-coffee đã tồn tại trên
 ## ADR 004 · Thư viện
 
 Khóa uuid 11.1.1 qua overrides để thay bản 8.3.2 bị npm audit cảnh báo trong Sequelize 6. Không hạ Sequelize về 3. Kiểm thử lại đường kết nối, seed và transaction sau khi nâng. Xem lại override khi cập nhật ORM.
+P01-01 Compose dev tắt binary log để tạo trigger mà không cấp SUPER cho app. Production cần tài khoản migration riêng có quyền phù hợp và giữ binlog để phục hồi.

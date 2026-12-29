@@ -6,3 +6,4 @@
 - P00-04 Migration kiểm checksum, store, settings và seed dev.
 - P00-05–07 Trang trạng thái, Express, FastAPI, Compose, OpenAPI và log có request ID.
 - P00-08–09 Threat model, runbook, CI và kiểm thử đa kích thước.
+- P01-01 Thêm tài khoản, phiên và phân quyền, khóa ngoại liên cửa hàng, nhật ký bất biến.

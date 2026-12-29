@@ -36,7 +36,8 @@ try {
       if (applied.get(name) !== hash) throw Error("Checksum mismatch " + name);
       continue;
     }
-    await sql(text);
+    // Static migration files may contain DDL unsupported by prepared statements.
+    await conn.promise().query(text);
     await sql("INSERT INTO schema_migrations(name,checksum) VALUES(?,?)", [
       name,
       hash,

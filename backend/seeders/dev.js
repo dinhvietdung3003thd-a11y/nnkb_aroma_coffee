@@ -1,6 +1,8 @@
+import { seedIdentity, devHash } from "./identity.js";
 import { db } from "../src/database/index.js";
 if (!["development", "test"].includes(process.env.NODE_ENV))
   throw Error("Development only");
+const hash = await devHash();
 try {
   await db.transaction(async (transaction) => {
     await db.query(
@@ -11,6 +13,7 @@ try {
       "INSERT INTO system_settings(store_id,`key`,value_json) SELECT id,'checkout',JSON_OBJECT('prepay',false) FROM stores WHERE code='AROMA' ON DUPLICATE KEY UPDATE version=system_settings.version",
       { transaction },
     );
+    await seedIdentity(transaction, hash);
   });
 } finally {
   await db.close();

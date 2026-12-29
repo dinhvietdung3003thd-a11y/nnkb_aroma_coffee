@@ -16,7 +16,7 @@ test("development initialization is unique and never overwrites credentials", ()
     .split(/\r?\n/)
     .map((line) => line.split("=")[1])
     .filter((value) => /^[a-f0-9]{64}$/.test(value));
-  expect(new Set(secrets).size).toBe(7);
+  expect(new Set(secrets).size).toBe(8);
   expect(init().status).not.toBe(0);
   expect(read()).toBe(original);
 });

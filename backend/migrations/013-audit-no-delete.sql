@@ -1,0 +1,2 @@
+CREATE TRIGGER audit_no_delete BEFORE DELETE ON audit_logs
+FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Append-only audit'

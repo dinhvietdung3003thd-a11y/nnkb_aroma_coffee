@@ -4,13 +4,15 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    environment: &app
-      NODE_ENV: development
-      DB_NAME: ${DB_NAME}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_PORT: 3306
-      DB_HOST: mysql
+    environment:
+      DEV_OWNER_PASSWORD: ${DEV_OWNER_PASSWORD:?}
+      <<: &app
+        NODE_ENV: development
+        DB_NAME: ${DB_NAME}
+        DB_USER: ${DB_USER}
+        DB_PASSWORD: ${DB_PASSWORD}
+        DB_PORT: 3306
+        DB_HOST: mysql
     depends_on:
       mysql: {condition: service_healthy}
     command: ["sh","-c","node backend/migrations/run.js && node backend/seeders/dev.js"]
@@ -21,7 +23,7 @@ services:
       MYSQL_USER: ${DB_USER:?}
       MYSQL_PASSWORD: ${DB_PASSWORD:?}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
-    command: ["--character-set-server=utf8mb4","--collation-server=utf8mb4_0900_ai_ci","--default-time-zone=+00:00","--sql-mode=STRICT_TRANS_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ONLY_FULL_GROUP_BY,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"]
+    command: ["--skip-log-bin","--character-set-server=utf8mb4","--collation-server=utf8mb4_0900_ai_ci","--default-time-zone=+00:00","--sql-mode=STRICT_TRANS_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ONLY_FULL_GROUP_BY,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"]
     volumes: [db:/var/lib/mysql]
     healthcheck:
       test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h127.0.0.1 -u"$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1"']
@@ -86,3 +88,4 @@ volumes:
   db:
   cache:
   search:
+

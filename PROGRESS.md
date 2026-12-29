@@ -11,7 +11,7 @@
 | P00-07 | OpenAPI conventions, errors, logging/request ID, auth policy ADR | A | 05 | schema validation + sample endpoints | DONE | OpenAPI 3.0.3, ADR 002, request ID, lỗi và log. Vitest 4/4 gồm schema, 503, 413, 400 và 404. |
 | P00-08 | Threat model and payment/ES/AI provider feasibility spike | C | 01 | documented sandbox access, license/model choices, risks | DONE | Threat model và spike payOS, ES, AI. Đối chiếu tài liệu payOS, không sandbox riêng, chưa giao dịch. Xem docs/testing/threat-model.md. |
 | P00-09 | CI lint/build/test, dev seed; task board | C | 05,06 | CI green on sample commit | DONE | Workflow verify và board 124 task. GitHub Actions 52479413351 đạt, gồm clean install, build, 6 Vitest, 1 pytest, 6 Playwright, migration và seed. |
-| P01-01 | users/roles/permissions/user_roles/reset/refresh/audit migrations | A | P00 | FK/UQ + secure seed owner | BACKLOG | Chưa chạy |
+| P01-01 | users/roles/permissions/user_roles/reset/refresh/audit migrations | A | P00 | FK/UQ + secure seed owner | DONE | 003–013, owner bcrypt, 6 role và audit. MySQL 8.4 xác minh khóa chéo store, hash, trigger chống sửa/xóa đạt. |
 | P01-02 | register/login/logout/hash/refresh rotation | A | 01 | T01–02 | BACKLOG | Chưa chạy |
 | P01-03 | reset/change password, revoke session, rate limits | A | 02 | expired/reset reuse denied | BACKLOG | Chưa chạy |
 | P01-04 | permission middleware, store/object scope, last owner rule | A | 01 | T03/T45 | BACKLOG | Chưa chạy |
