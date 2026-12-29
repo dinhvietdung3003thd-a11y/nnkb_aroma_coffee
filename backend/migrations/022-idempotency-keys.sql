@@ -1,0 +1,18 @@
+CREATE TABLE idempotency_keys (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  actor_scope VARCHAR(128) NOT NULL,
+  operation VARCHAR(100) NOT NULL,
+  key_hash CHAR(64) CHARACTER SET ascii NOT NULL,
+  request_hash CHAR(64) CHARACTER SET ascii NOT NULL,
+  response_json JSON,
+  status ENUM('PENDING','COMMITTED') NOT NULL,
+  expires_at DATETIME(6) NOT NULL,
+  UNIQUE(store_id,actor_scope,operation,key_hash),
+  INDEX(expires_at),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

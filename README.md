@@ -23,3 +23,8 @@ Mở http://localhost:8080/account/login bằng đúng hostname trong APP_BASE_U
 Cấu hình SMTP_URL và SMTP_FROM rồi tạo lại container backend để dùng đặt lại mật khẩu qua email. Thiếu SMTP, API trả 503. Link có hiệu lực 15 phút và dùng một lần. Trong kiểm thử, thư chỉ được chuyển tới hàm nhận trong bộ nhớ.
 
 Chạy docker compose run --rm migrate node backend/tests/identity.js và docker compose run --rm migrate node backend/tests/auth.js trên DB test sau seed. Kiểm thử tạo tài khoản ngẫu nhiên có đuôi example.test. Không chạy trên DB thật. Xem các đường dẫn API trong docs/openapi/v1.json.
+P02 kiểm tra schema bằng docker compose run --rm migrate node backend/tests/catalog-schema.js trên dev. Cột quantity tạm có audit trước chuyển ledger ở P06.
+
+## Quản trị danh mục
+
+Sau đăng nhập mở /admin/products. Seed dev lần đầu tạo 30 món, 6 danh mục. Chạy docker compose run --rm migrate node backend/tests/products.js để kiểm thử HTTP, import và bulk. Chỉ dùng DB dev vì bộ thử ghi dữ liệu. Chạy Playwright với --workers=1 để tránh chia sẻ cùng tài khoản owner khi đổi cột. Xem [báo cáo EDU](docs/testing/P02.md). Ảnh và tệp nằm trên volume storage. Backend, worker và migrate dùng chung image được build từ service migrate.

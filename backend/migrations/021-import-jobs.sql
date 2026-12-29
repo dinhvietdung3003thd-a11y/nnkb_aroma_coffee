@@ -1,0 +1,20 @@
+CREATE TABLE import_jobs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  actor_id BIGINT UNSIGNED NOT NULL,
+  file_id BIGINT UNSIGNED NOT NULL,
+  format ENUM('XLSX','CSV','JSON','XML') NOT NULL,
+  mode ENUM('CREATE','UPSERT') NOT NULL,
+  status ENUM('PENDING','VALID','INVALID','COMMITTED','FAILED') NOT NULL,
+  validation_json JSON,
+  checksum CHAR(64) NOT NULL,
+  committed_at DATETIME(6),
+  INDEX(store_id,status,created_at),
+  FOREIGN KEY(store_id,actor_id) REFERENCES users(store_id,id),
+  FOREIGN KEY(store_id,file_id) REFERENCES files(store_id,id),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

@@ -11,3 +11,4 @@ P0 chặn phát hành. P1 xử lý trước khi đóng phase. P2 phải có hạ
 | P00-B05 | P2 | Trước P01 exit | Starlette cảnh báo TestClient dùng httpx. ESLint 9 và dottie có cảnh báo deprecation. Kiểm tra tương thích khi nâng. |
 | P01-B01 | P1 | Đã sửa | Trigger không chạy qua prepared statement, thiếu quyền khi có binlog. Dùng query cho DDL tĩnh, tách cấu hình dev. Kiểm tra lại đạt. |
 | P01-B02 | P2 | Đã sửa | Playwright điền vào form cũ khi chuyển trang, thêm điều kiện chờ tiêu đề đăng nhập. 12/12 đạt. |
+| P02-B01 | P1 | Đã sửa | Esc mất focus sau chọn tệp, tìm kiếm tên gốc sau nhiều lần copy. Bắt Esc đúng trạng thái và ưu tiên khớp tên. E2E đạt. |

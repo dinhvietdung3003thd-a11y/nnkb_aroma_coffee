@@ -12,15 +12,18 @@ export function clearSession() {
   localStorage.removeItem("aroma.csrf");
   useSession.setState({ user: null, ready: true });
 }
-async function send(path, method, data) {
+async function send(path, method, data, headers = {}) {
   return fetch("/api/v1/" + path, {
     method,
     headers: {
-      "Content-Type": "application/json",
+      ...(data instanceof FormData
+        ? {}
+        : { "Content-Type": "application/json" }),
+      ...headers,
       ...(token ? { Authorization: "Bearer " + token } : {}),
       "X-CSRF-Token": csrf() ?? "",
     },
-    body: JSON.stringify(data),
+    body: data instanceof FormData ? data : JSON.stringify(data),
     signal: AbortSignal.timeout(10000),
   });
 }
@@ -45,20 +48,21 @@ function refresh() {
     });
   return pending;
 }
-export async function api(path, method = "GET", data) {
-  let res = await send(path, method, data);
+export async function api(path, method = "GET", data, options = {}) {
+  let res = await send(path, method, data, options.headers);
   if (
     res.status === 401 &&
     token &&
     !["auth/login", "auth/logout", "auth/change-password"].includes(path) &&
     (await refresh())
   )
-    res = await send(path, method, data);
+    res = await send(path, method, data, options.headers);
   if (res.status === 204) return null;
+  if (res.ok && options.blob && res.status !== 202) return res.blob();
   const payload = await res.json();
   if (!res.ok)
     throw Error(payload.error?.message || "Không thể hoàn thành yêu cầu");
-  return payload.data;
+  return options.full ? payload : payload.data;
 }
 export async function loadUser() {
   const user = await api("auth/me");

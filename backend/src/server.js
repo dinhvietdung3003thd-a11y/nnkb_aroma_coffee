@@ -1,3 +1,4 @@
+import { catalogRoutes } from "./modules/catalog/routes.js";
 import { adminRoutes } from "./modules/auth/admin.js";
 import { Router } from "express";
 import { authConfig } from "./config/auth.js";
@@ -7,6 +8,7 @@ import { db } from "./database/index.js";
 const server = createApp({
   routes: Router()
     .use("/auth", authRoutes(authConfig(process.env)))
+    .use(catalogRoutes(authConfig(process.env)))
     .use(adminRoutes(authConfig(process.env))),
   probe: () => db.query("SELECT id FROM stores LIMIT 1"),
 }).listen(3000);

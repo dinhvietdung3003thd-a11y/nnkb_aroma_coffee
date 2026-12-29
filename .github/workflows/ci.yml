@@ -24,7 +24,9 @@ jobs:
       - run: docker compose run --rm migrate node backend/tests/database.js
       - run: docker compose run --rm migrate node backend/tests/identity.js
       - run: docker compose run --rm migrate node backend/tests/auth.js
+      - run: docker compose run --rm migrate node backend/tests/catalog-schema.js
+      - run: docker compose run --rm migrate node backend/tests/products.js
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - run: npx playwright test --workers=1
       - if: always()
         run: docker compose down
