@@ -12,6 +12,7 @@ function Screen() {
   const location = useLocation();
   return (
     <Routes>
+      <Route path="/admin/products" element={<Account key="catalog" />} />
       <Route path="/account/*" element={<Account key={location.pathname} />} />
       <Route path="/" element={<Status />} />
     </Routes>

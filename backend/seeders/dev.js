@@ -1,3 +1,4 @@
+import { seedCatalog } from "./catalog.js";
 import { seedIdentity, devHash } from "./identity.js";
 import { db } from "../src/database/index.js";
 if (!["development", "test"].includes(process.env.NODE_ENV))
@@ -14,6 +15,7 @@ try {
       { transaction },
     );
     await seedIdentity(transaction, hash);
+    await seedCatalog(transaction);
   });
 } finally {
   await db.close();

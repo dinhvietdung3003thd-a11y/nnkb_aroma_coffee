@@ -19,17 +19,17 @@
 | P01-06 | Staff user/role UI, admin nav by permission | B | 04 | owner only controls sensitive rights | DONE | UI owner quản trị nhân viên và vai trò. E2E owner thấy bảng quyền, danh sách tài khoản trên cả 3 viewport. API gán barista và khóa user đạt. |
 | P01-07 | Audit service/redaction, tests/security baseline | C | 02,04 | action logged, no secrets | DONE | Nhật ký append-only theo store, allowlist metadata, audit reuse, cấm sửa/xóa và không lộ email trong danh sách. MySQL API và trigger test đạt. |
 | P02-01 | Products/categories/variants/toppings/options/files migrations | A | P01 | all EDU fields, indexes, UQ | DONE | Migration 014–022. Kiểm thử MySQL từ chối giá và tồn âm, mã trùng, hai size mặc định, xóa danh mục đang dùng. Nhiều size phụ và số thập phân đạt. |
-| P02-02 | CRUD category/product + detail, version conflict, soft delete/restore | A | 01 | T04–06 API | BACKLOG | Chưa chạy |
-| P02-03 | MySQL normalized search, filters, pagination 10/15, sort | A | 02 | exact/diacritics/range | BACKLOG | Chưa chạy |
-| P02-04 | Bulk delete and duplicate, unique code, audit, idempotency | A | 02 | T06–07 atomic | BACKLOG | Chưa chạy |
-| P02-05 | Upload/storage, file permissions, sanitized image | C | 01 | invalid MIME rejected, shared key | BACKLOG | Chưa chạy |
-| P02-06 | Import XLSX/CSV/JSON/XML parser, template, preview/commit | C | 02 | T08/XXE limits | BACKLOG | Chưa chạy |
-| P02-07 | Export scope/async job formats, CSV safe | C | 03 | T09 roundtrip | BACKLOG | Chưa chạy |
-| P02-08 | Product table/search/filter/page/sort/checkbox | B | API contract | 10/15, bulk UX | BACKLOG | Chưa chạy |
-| P02-09 | Add/edit/detail/product trash/category/variant/topping forms | B | 02 | validation, image preview, restore | BACKLOG | Chưa chạy |
-| P02-10 | Duplicate/bulk import-export UI + progress/error rows | B | 04,06,07 | T07–09 E2E | BACKLOG | Chưa chạy |
-| P02-11 | Column preferences, shortcuts and help, accessibility | B | 08 | T10 | BACKLOG | Chưa chạy |
-| P02-12 | Full EDU-03..14 QA/checklist with fixture 26+ items | C | 01–11 | evidence screenshots/test report | BACKLOG | Chưa chạy |
+| P02-02 | CRUD category/product + detail, version conflict, soft delete/restore | A | 01 | T04–06 API | DONE | API danh mục và sản phẩm, DTO, version, xóa mềm và khôi phục. MySQL HTTP T04–06 kiểm tra trùng mã, stale, xóa và phục hồi đạt. |
+| P02-03 | MySQL normalized search, filters, pagination 10/15, sort | A | 02 | exact/diacritics/range | DONE | Tìm tên, mã, mô tả và lọc giá. 26 món phân trang 10/10/6 và 15/11, dấu và không dấu, khoảng 30–50k và từ chối limit 20 đạt. |
+| P02-04 | Bulk delete and duplicate, unique code, audit, idempotency | A | 02 | T06–07 atomic | DONE | T07 đồng thời hai khóa sinh 6 ID, cùng khóa replay, khác body 409, rollback bulk-delete nếu thiếu ID. Draft quantity 0. |
+| P02-05 | Upload/storage, file permissions, sanitized image | C | 01 | invalid MIME rejected, shared key | DONE | MIME kiểm tra bằng Sharp, WebP, quota, volume riêng. Test multipart ảnh thật, tệp sai và chặn xóa ảnh dùng chung đạt. |
+| P02-06 | Import XLSX/CSV/JSON/XML parser, template, preview/commit | C | 02 | T08/XXE limits | DONE | 4 định dạng và preview/commit có quyền. Unit roundtrip 4 loại, XML DTD bị chặn. API rollback khi có lỗi và commit lặp chỉ tạo một sản phẩm đạt. |
+| P02-07 | Export scope/async job formats, CSV safe | C | 03 | T09 roundtrip | DONE | 4 định dạng, scope filtered và selected đạt, xuất nền fixture trên 510 sản phẩm qua worker và tải đúng job đạt. Ngưỡng 500, tối đa 50.000. |
+| P02-08 | Product table/search/filter/page/sort/checkbox | B | API contract | 10/15, bulk UX | DONE | Bảng, tìm kiếm, sắp xếp và checkbox. Playwright 3 viewport đạt, API 10/15 không lặp ID. |
+| P02-09 | Add/edit/detail/product trash/category/variant/topping forms | B | 02 | validation, image preview, restore | DONE | CRUD, detail, category, size, topping, options, ảnh và khôi phục. E2E vòng đời món và API options đạt. |
+| P02-10 | Duplicate/bulk import-export UI + progress/error rows | B | 04,06,07 | T07–09 E2E | DONE | Sao chép chọn dòng, preview lỗi, chặn nhập, tải XLSX qua Chrome đạt. API bulk đồng thời đạt. |
+| P02-11 | Column preferences, shortcuts and help, accessibility | B | 08 | T10 | DONE | Phím tắt, tooltip, cột tài khoản. E2E Alt+N/F/S, Esc, lưu cột và reload đạt. |
+| P02-12 | Full EDU-03..14 QA/checklist with fixture 26+ items | C | 01–11 | evidence screenshots/test report | DONE | Đối chiếu EDU-03–14 trong docs/testing/P02.md. 18 E2E, 11 Vitest, API MySQL và audit npm đạt. |
 | P03-01 | ES settings/security, mapping alias, analyzer VN test | A | P02 | _analyze đầu vào có/không dấu | BACKLOG | Chưa chạy |
 | P03-02 | Transactional outbox + worker/DLQ + event version | A | 01 | rollback/no event, replay safe | BACKLOG | Chưa chạy |
 | P03-03 | Backfill/reindex alias scripts, import/category fanout | A | 02 | count/sample check, rebuild | BACKLOG | Chưa chạy |
@@ -134,3 +134,5 @@
 ## Review P01 · 29/12/2026
 
 Đã đối chiếu T01–03, phần owner cuối của T45 và kiểm tra quyền trên backend. Socket thu hồi phiên sẽ kiểm tra khi triển khai P04. Đã chạy lint, build, OpenAPI, 6 Vitest, 1 pytest, 12 Playwright, MySQL FK, audit, HTTP và SMTP test adapter. Chưa gửi mail thật. Cần theo dõi kích thước bundle Vite và xác minh luồng giao thư trên staging. Chưa triển khai nghiệp vụ P02–13.
+## Review P02 · 29/12/2026
+Đạt các kiểm tra local trong docs/testing/P02.md. Chưa có phê duyệt production. Cần theo dõi cảnh báo bundle lớn và dung lượng lưu tệp. CI nhánh và review độc lập theo GitHub.

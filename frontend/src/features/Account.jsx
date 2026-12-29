@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+const Products = lazy(() => import("./Products"));
 import { useState } from "react";
 import { Form, Input, Button, Alert, Popconfirm, Spin } from "antd";
 import {
@@ -25,6 +27,7 @@ const pages = {
   profile: ["Hồ sơ", "displayName"],
   change: ["Đổi mật khẩu", "currentPassword", "password"],
   sessions: ["Thiết bị đăng nhập"],
+  products: ["Sản phẩm"],
   users: ["Nhân viên và tài khoản"],
   roles: ["Vai trò và quyền"],
   audit: ["Nhật ký"],
@@ -117,6 +120,7 @@ export function Account() {
         "profile",
         "sessions",
         "change",
+        ...(user.permissions.includes("product.read") ? ["products"] : []),
         ...(user.permissions.includes("role.manage") ? ["users", "roles"] : []),
         ...(user.permissions.includes("audit.read") ? ["audit"] : []),
       ]
@@ -185,7 +189,10 @@ export function Account() {
             <p>{user.displayName}</p>
             <nav>
               {visible.map((k) => (
-                <NavLink key={k} to={"/account/" + k}>
+                <NavLink
+                  key={k}
+                  to={k === "products" ? "/admin/products" : "/account/" + k}
+                >
                   {pages[k][0]}
                 </NavLink>
               ))}
@@ -222,7 +229,13 @@ export function Account() {
       </aside>
       <div className="pane">
         <section>
-          <small>{user ? "QUẢN LÝ TÀI KHOẢN" : "AROMA • THÀNH VIÊN"}</small>
+          <small>
+            {page === "products"
+              ? "QUẢN TRỊ / THỰC ĐƠN"
+              : user
+                ? "QUẢN LÝ TÀI KHOẢN"
+                : "AROMA • THÀNH VIÊN"}
+          </small>
           <h1>{title}</h1>
           {error && <Alert type="error" role="alert" message={error} />}
           {notice && <Alert type="success" message={notice} />}
@@ -250,6 +263,11 @@ export function Account() {
                   </Link>
                 ))}
             </nav>
+          )}
+          {page === "products" && (
+            <Suspense fallback={<Spin />}>
+              <Products />
+            </Suspense>
           )}
           {page === "sessions" && <Sessions exit={exit} fail={fail} />}
           {["users", "roles", "audit"].includes(page) && (

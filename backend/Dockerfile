@@ -5,5 +5,6 @@ COPY backend/package.json backend/
 COPY frontend/package.json frontend/
 RUN npm ci --workspace backend --omit=dev --ignore-scripts --no-audit
 COPY backend backend
+RUN mkdir /srv/storage && chown node:node /srv/storage
 USER node
 CMD ["node","backend/src/server.js"]

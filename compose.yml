@@ -4,6 +4,8 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+    image: aroma-nnkb-v2-app:dev
+    pull_policy: never
     environment:
       DEV_OWNER_PASSWORD: ${DEV_OWNER_PASSWORD:?}
       <<: &app
@@ -30,10 +32,18 @@ services:
       interval: 4s
       timeout: 3s
       retries: 30
+  worker:
+    image: aroma-nnkb-v2-app:dev
+    pull_policy: never
+    environment: *app
+    volumes: [storage:/srv/storage]
+    command: ["node","backend/src/workers/export.js"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
   backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
+    volumes: [storage:/srv/storage]
+    image: aroma-nnkb-v2-app:dev
+    pull_policy: never
     environment:
       <<: *app
       APP_BASE_URL: ${APP_BASE_URL}
@@ -93,6 +103,7 @@ services:
       interval: 5s
 volumes:
   db:
+  storage:
   cache:
   search:
 
