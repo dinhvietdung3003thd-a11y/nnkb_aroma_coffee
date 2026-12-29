@@ -1,3 +1,22 @@
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  useLocation,
+} from "react-router-dom";
+import { Account } from "./features/Account";
+import { start } from "./services/auth";
+start().catch(() => {});
+function Screen() {
+  const location = useLocation();
+  return (
+    <Routes>
+      <Route path="/account/*" element={<Account key={location.pathname} />} />
+      <Route path="/" element={<Status />} />
+    </Routes>
+  );
+}
 import { createRoot } from "react-dom/client";
 import {
   QueryClient,
@@ -65,7 +84,10 @@ function Status() {
           Kiểm tra lại
         </Button>
       </section>
-      <footer>Aroma Coffee / Môi trường phát triển</footer>
+      <footer>
+        Aroma Coffee / Môi trường phát triển ·{" "}
+        <Link to="/account/login">Tài khoản</Link>
+      </footer>
     </main>
   );
 }
@@ -80,7 +102,9 @@ createRoot(document.getElementById("root")).render(
         },
       }}
     >
-      <Status />
+      <BrowserRouter>
+        <Screen />
+      </BrowserRouter>
     </ConfigProvider>
   </QueryClientProvider>,
 );

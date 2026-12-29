@@ -1,8 +1,10 @@
+import { ApiError } from "./modules/auth/validator.js";
 import express from "express";
 import helmet from "helmet";
 import { randomUUID } from "node:crypto";
-export function createApp({ probe, log = console.info }) {
+export function createApp({ probe, routes, log = console.info }) {
   const app = express();
+  app.set("trust proxy", 1);
   app.disable("x-powered-by");
   app.use(helmet());
   app.use((req, res, next) => {
@@ -45,10 +47,17 @@ export function createApp({ probe, log = console.info }) {
     }
     res.json({ data: { status: "ready" }, meta: res.locals.meta });
   });
+  if (routes) app.use("/api/v1", routes);
   app.use((_, res) =>
     failure(res, 404, "NOT_FOUND", "Không tìm thấy tài nguyên"),
   );
   app.use((err, req, res, next) => {
+    if (err.name === "ZodError")
+      return failure(res, 422, "VALIDATION_ERROR", "Dữ liệu không hợp lệ");
+    if (err instanceof ApiError)
+      return failure(res, err.status, err.code, err.message);
+    if (err.name === "SequelizeUniqueConstraintError")
+      return failure(res, 409, "DUPLICATE", "Dữ liệu đã tồn tại");
     if (res.headersSent) return next(err);
     if (err.type === "entity.too.large")
       return failure(res, 413, "TOO_LARGE", "Dữ liệu quá lớn");
