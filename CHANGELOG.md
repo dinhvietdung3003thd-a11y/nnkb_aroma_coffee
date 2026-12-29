@@ -7,3 +7,4 @@
 - P00-05–07 Trang trạng thái, Express, FastAPI, Compose, OpenAPI và log có request ID.
 - P00-08–09 Threat model, runbook, CI và kiểm thử đa kích thước.
 - P01-01 Thêm tài khoản, phiên và phân quyền, khóa ngoại liên cửa hàng, nhật ký bất biến.
+- P01-02–07 Thêm API và UI auth, RBAC, rotation, reset qua SMTP, quản lý phiên, nhật ký và kiểm thử MySQL, Playwright.

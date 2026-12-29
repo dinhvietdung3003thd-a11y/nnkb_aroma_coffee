@@ -1,6 +1,13 @@
+import { adminRoutes } from "./modules/auth/admin.js";
+import { Router } from "express";
+import { authConfig } from "./config/auth.js";
+import { authRoutes } from "./modules/auth/routes.js";
 import { createApp } from "./app.js";
 import { db } from "./database/index.js";
 const server = createApp({
+  routes: Router()
+    .use("/auth", authRoutes(authConfig(process.env)))
+    .use(adminRoutes(authConfig(process.env))),
   probe: () => db.query("SELECT id FROM stores LIMIT 1"),
 }).listen(3000);
 for (const signal of ["SIGTERM", "SIGINT"])

@@ -12,12 +12,12 @@
 | P00-08 | Threat model and payment/ES/AI provider feasibility spike | C | 01 | documented sandbox access, license/model choices, risks | DONE | Threat model và spike payOS, ES, AI. Đối chiếu tài liệu payOS, không sandbox riêng, chưa giao dịch. Xem docs/testing/threat-model.md. |
 | P00-09 | CI lint/build/test, dev seed; task board | C | 05,06 | CI green on sample commit | DONE | Workflow verify và board 124 task. GitHub Actions 52479413351 đạt, gồm clean install, build, 6 Vitest, 1 pytest, 6 Playwright, migration và seed. |
 | P01-01 | users/roles/permissions/user_roles/reset/refresh/audit migrations | A | P00 | FK/UQ + secure seed owner | DONE | 003–013, owner bcrypt, 6 role và audit. MySQL 8.4 xác minh khóa chéo store, hash, trigger chống sửa/xóa đạt. |
-| P01-02 | register/login/logout/hash/refresh rotation | A | 01 | T01–02 | BACKLOG | Chưa chạy |
-| P01-03 | reset/change password, revoke session, rate limits | A | 02 | expired/reset reuse denied | BACKLOG | Chưa chạy |
-| P01-04 | permission middleware, store/object scope, last owner rule | A | 01 | T03/T45 | BACKLOG | Chưa chạy |
-| P01-05 | Login/register/reset/profile/session UI + guards | B | API contract | E2E forms validate, logout redirects | BACKLOG | Chưa chạy |
-| P01-06 | Staff user/role UI, admin nav by permission | B | 04 | owner only controls sensitive rights | BACKLOG | Chưa chạy |
-| P01-07 | Audit service/redaction, tests/security baseline | C | 02,04 | action logged, no secrets | BACKLOG | Chưa chạy |
+| P01-02 | register/login/logout/hash/refresh rotation | A | 01 | T01–02 | DONE | Đăng ký chỉ CUSTOMER, bcrypt, JWT, cookie, logout, CSRF và rotation. MySQL HTTP test gồm reuse thu hồi family đạt. |
+| P01-03 | reset/change password, revoke session, rate limits | A | 02 | expired/reset reuse denied | DONE | Kiểm thử MySQL và mock mail đạt cho reset hết hạn, reuse, đổi mật khẩu và 429 sau 20 yêu cầu. |
+| P01-04 | permission middleware, store/object scope, last owner rule | A | 01 | T03/T45 | DONE | Middleware kiểm tra JWT, phiên, quyền và scope. API khách bị 403, khóa và hạ owner cuối 409, đọc role và quyền đạt. |
+| P01-05 | Login/register/reset/profile/session UI + guards | B | API contract | E2E forms validate, logout redirects | DONE | Login, đăng ký, forgot/reset, hồ sơ, đổi mật khẩu, thiết bị và guard. E2E đăng ký, đăng nhập, guard, phiên, logout trên 3 viewport đạt. SMTP thật chưa cấu hình. |
+| P01-06 | Staff user/role UI, admin nav by permission | B | 04 | owner only controls sensitive rights | DONE | UI owner quản trị nhân viên và vai trò. E2E owner thấy bảng quyền, danh sách tài khoản trên cả 3 viewport. API gán barista và khóa user đạt. |
+| P01-07 | Audit service/redaction, tests/security baseline | C | 02,04 | action logged, no secrets | DONE | Nhật ký append-only theo store, allowlist metadata, audit reuse, cấm sửa/xóa và không lộ email trong danh sách. MySQL API và trigger test đạt. |
 | P02-01 | Products/categories/variants/toppings/options/files migrations | A | P01 | all EDU fields, indexes, UQ | BACKLOG | Chưa chạy |
 | P02-02 | CRUD category/product + detail, version conflict, soft delete/restore | A | 01 | T04–06 API | BACKLOG | Chưa chạy |
 | P02-03 | MySQL normalized search, filters, pagination 10/15, sort | A | 02 | exact/diacritics/range | BACKLOG | Chưa chạy |
@@ -130,3 +130,7 @@
 ## Review P00 · 29/12/2026
 
 Đạt tiêu chí kỹ thuật trên máy dev và runner Ubuntu sạch. [Lượt CI](https://github.com/dinhvietdung3003thd-a11y/nnkb_aroma_coffee/actions/runs/52479413351) cho 55de530 đã thành công. [PR #1](https://github.com/dinhvietdung3003thd-a11y/nnkb_aroma_coffee/pull/1) chờ review độc lập. Đã đối chiếu schema, luồng UI, log và bề mặt mạng với §3, §6, §10–13. Docker dev chỉ công bố Nginx. Kiểm tra lại MySQL sau khi nâng uuid đạt. Xem BUG_TRACKER.md cho sự cố trùng tên container, cảnh báo deprecation và rủi ro còn mở. Không phát hành production. Cho phép bắt đầu P01 trên nhánh kế thừa.
+
+## Review P01 · 29/12/2026
+
+Đã đối chiếu T01–03, phần owner cuối của T45 và kiểm tra quyền trên backend. Socket thu hồi phiên sẽ kiểm tra khi triển khai P04. Đã chạy lint, build, OpenAPI, 6 Vitest, 1 pytest, 12 Playwright, MySQL FK, audit, HTTP và SMTP test adapter. Chưa gửi mail thật. Cần theo dõi kích thước bundle Vite và xác minh luồng giao thư trên staging. Chưa triển khai nghiệp vụ P02–13.

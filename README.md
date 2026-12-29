@@ -15,3 +15,11 @@ docker compose up -d --build --wait
 
 Chỉ tạo .env lần đầu. Kiểm tra tên project và cổng trước khi chạy theo [runbook](docs/runbooks/development.md). Mở [trang kiểm tra kết nối](http://localhost:8080). Dừng bằng docker compose down. Xem [SRS](docs/srs/README.md), [wireframe](docs/srs/wireframes.html), [ERD](docs/erd/README.md), [OpenAPI](docs/openapi/v1.json), [threat model](docs/testing/threat-model.md). Trang trạng thái là phần chạy được ở P00. Các luồng nghiệp vụ trong wireframe chỉ là thiết kế.
 Tài khoản dev owner@aroma.test dùng DEV_OWNER_PASSWORD trong .env lúc seed lần đầu. Không dùng mật khẩu này ở production.
+
+## Tài khoản P01
+
+Mở http://localhost:8080/account/login bằng đúng hostname trong APP_BASE_URL để trình duyệt gửi Origin hợp lệ. Mật khẩu từ 12 ký tự, tối đa 72 byte UTF-8. Khi nâng từ P00, thêm DEV_OWNER_PASSWORD ngẫu nhiên vào .env trước lần seed P01 đầu tiên. Không lưu file này vào Git. Owner quản lý vai trò và người dùng. Đăng ký công khai chỉ cấp CUSTOMER.
+
+Cấu hình SMTP_URL và SMTP_FROM rồi tạo lại container backend để dùng đặt lại mật khẩu qua email. Thiếu SMTP, API trả 503. Link có hiệu lực 15 phút và dùng một lần. Trong kiểm thử, thư chỉ được chuyển tới hàm nhận trong bộ nhớ.
+
+Chạy docker compose run --rm migrate node backend/tests/identity.js và docker compose run --rm migrate node backend/tests/auth.js trên DB test sau seed. Kiểm thử tạo tài khoản ngẫu nhiên có đuôi example.test. Không chạy trên DB thật. Xem các đường dẫn API trong docs/openapi/v1.json.
