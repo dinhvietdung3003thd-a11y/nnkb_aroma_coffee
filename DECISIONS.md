@@ -18,3 +18,8 @@ Khóa uuid 11.1.1 qua overrides để thay bản 8.3.2 bị npm audit cảnh bá
 P01-01 Compose dev tắt binary log để tạo trigger mà không cấp SUPER cho app. Production cần tài khoản migration riêng có quyền phù hợp và giữ binlog để phục hồi.
 P02 dùng Sharp để chuẩn hóa ảnh. Đọc XLSX qua yauzl trong bộ nhớ có giới hạn, ghi bằng write-excel-file. Job export khóa bằng SKIP LOCKED. Ứng dụng và worker dùng chung image và volume. Không sử dụng ExcelJS vì cảnh báo phụ thuộc.
 P03 giữ tombstone inactive và dùng external_gte trong Elasticsearch. Snapshot lấy từ MySQL. Không đưa dữ liệu tài khoản lên ES.
+
+## P04 · Tồn trong giai đoạn chuyển tiếp
+
+- Dùng đơn vị bán trong products đến khi P06 có công thức và lô hàng. Giữ số lượng lúc xác nhận, trừ khi bắt đầu pha, trả phần giữ khi hủy trước pha. Chưa dùng cho vận hành thực.
+- Chạy một backend Socket.IO. Mọi sự kiện phát từ outbox sau commit, phiên và quyền kiểm tra lại trước khi phát. REST phục hồi khi kết nối lại. Bộ lọc ngày theo UTC+7.

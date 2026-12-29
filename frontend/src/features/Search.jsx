@@ -79,7 +79,11 @@ export function GlobalSearch() {
         {q === text.trim() &&
           results.data?.map((r) => (
             <p key={r.type + r.id}>
-              {r.type === "product" ? (
+              {r.type === "order" ? (
+                <Link onClick={() => setOpen(false)} to={"/orders?id=" + r.id}>
+                  Đơn {r.code} · {r.label}
+                </Link>
+              ) : r.type === "product" ? (
                 <Link
                   onClick={() => setOpen(false)}
                   to={"/admin/products?q=" + encodeURIComponent(r.code)}

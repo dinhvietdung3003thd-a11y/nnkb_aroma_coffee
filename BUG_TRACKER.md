@@ -12,3 +12,7 @@ P0 chặn phát hành. P1 xử lý trước khi đóng phase. P2 phải có hạ
 | P01-B01 | P1 | Đã sửa | Trigger không chạy qua prepared statement, thiếu quyền khi có binlog. Dùng query cho DDL tĩnh, tách cấu hình dev. Kiểm tra lại đạt. |
 | P01-B02 | P2 | Đã sửa | Playwright điền vào form cũ khi chuyển trang, thêm điều kiện chờ tiêu đề đăng nhập. 12/12 đạt. |
 | P02-B01 | P1 | Đã sửa | Esc mất focus sau chọn tệp, tìm kiếm tên gốc sau nhiều lần copy. Bắt Esc đúng trạng thái và ưu tiên khớp tên. E2E đạt. |
+
+## P04 · Đã sửa
+
+- Driver trả chuỗi 0 cho biểu thức kiểm tra tồn. CHECK bảo vệ dữ liệu nhưng phản hồi sai mã lỗi. Đã ép kiểu và xác minh hai lần giữ cùng lượng tồn trả một 409.

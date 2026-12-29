@@ -32,3 +32,7 @@ Sau đăng nhập mở /admin/products. Seed dev lần đầu tạo 30 món, 6 d
 ## P03 · Tìm kiếm
 
 Dùng /menu cho tìm kiếm công khai. Ctrl+K trong tài khoản yêu cầu search.global. Mặc định SEARCH_ES=false, SQL vẫn chạy. Bật profile search và tạo alias theo [runbook](docs/testing/P03.md) rồi đặt SEARCH_ES=true và chạy lại docker compose --profile search up -d --wait. Để trở về MySQL đặt lại cờ false. Chỉ dùng cấu hình ES này trên dev. Kiểm tra outbox_events theo status, attempts, lease_until nếu đồng bộ bị chậm. Sửa nguyên nhân rồi reindex trước khi đưa DLQ vào hàng chờ lại.
+
+## POS và KDS
+
+Sau đăng nhập, truy cập [/pos](http://localhost:8080/pos), [/orders](http://localhost:8080/orders) hoặc [/kds](http://localhost:8080/kds) theo quyền. Kiểm thử P04 dùng MySQL phát triển và tạo đơn thực trong cơ sở dữ liệu này. Chỉ chạy trên bộ dữ liệu thử. Xem [bằng chứng P04](docs/testing/P04.md).

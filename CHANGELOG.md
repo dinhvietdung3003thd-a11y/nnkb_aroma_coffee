@@ -11,3 +11,7 @@
 - P02-01 Thêm schema danh mục, tệp, sản phẩm, biến thể, topping, tùy chọn, import và idempotency.
 - P02-02–12 Quản trị sản phẩm, cột, phím tắt, nhập xuất bốn định dạng, worker và kiểm tra EDU.
 - P03 Tìm kiếm tiếng Việt, mapping, alias, outbox, BullMQ, hydrate, fallback, menu và tìm kiếm nội bộ.
+
+## P04 · Bán hàng và pha chế
+
+- Sơ đồ bàn, phiên, giỏ hàng, duyệt giá, thêm và hủy món, lịch sử, tra cứu mã đơn, hai trạm KDS và WebSocket qua Nginx.

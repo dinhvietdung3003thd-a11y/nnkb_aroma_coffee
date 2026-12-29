@@ -1,3 +1,5 @@
+import { attach } from "./sockets/orders.js";
+import { orderRoutes } from "./modules/orders/routes.js";
 import { searchRoutes } from "./modules/search/routes.js";
 import { catalogRoutes } from "./modules/catalog/routes.js";
 import { adminRoutes } from "./modules/auth/admin.js";
@@ -11,8 +13,13 @@ const server = createApp({
     .use("/auth", authRoutes(authConfig(process.env)))
     .use("/search", searchRoutes(authConfig(process.env)))
     .use(catalogRoutes(authConfig(process.env)))
+    .use(orderRoutes(authConfig(process.env)))
     .use(adminRoutes(authConfig(process.env))),
   probe: () => db.query("SELECT id FROM stores LIMIT 1"),
 }).listen(3000);
+const stop = attach(server, authConfig(process.env));
 for (const signal of ["SIGTERM", "SIGINT"])
-  process.once(signal, () => server.close(() => db.close()));
+  process.once(signal, () => {
+    stop();
+    server.close(() => db.close());
+  });

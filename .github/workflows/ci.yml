@@ -26,7 +26,14 @@ jobs:
       - run: docker compose run --rm migrate node backend/tests/auth.js
       - run: docker compose run --rm migrate node backend/tests/catalog-schema.js
       - run: docker compose run --rm migrate node backend/tests/products.js
+      - run: docker compose run --rm migrate node backend/tests/quote.js
+      - run: docker compose run --rm migrate node backend/tests/floor.js
+      - run: docker compose run --rm migrate node backend/tests/orders.js
+      - run: docker compose run --rm migrate node backend/tests/reservation.js
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --workers=1
+      - run: npx playwright test --workers=1 --grep-invert P04
+      - run: docker compose restart backend && docker compose up -d --wait
+      - run: npx playwright test --workers=1 --grep P04
+      - run: node --env-file=.env scripts/check-counter.js
       - if: always()
         run: docker compose down

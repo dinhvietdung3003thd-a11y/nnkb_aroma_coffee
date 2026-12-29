@@ -55,6 +55,13 @@ export function searchRoutes(cfg) {
           code: item.code,
         });
     }
+    if (can("order.read")) {
+      const rows = await query(
+        "SELECT id,code,status label FROM orders WHERE store_id=$store AND LOCATE($q,code)>0 ORDER BY id DESC LIMIT 5",
+        { store: req.store, q },
+      );
+      for (const row of rows) data.push({ type: "order", ...row });
+    }
     if (can("employee.manage")) {
       const users = await query(
         "SELECT id,display_name label FROM users WHERE store_id=$store AND status='ACTIVE' AND LOCATE($q,display_name)>0 AND EXISTS(SELECT 1 FROM user_roles ur JOIN roles r ON ur.role_id=r.id WHERE ur.user_id=users.id AND r.code<>'CUSTOMER') LIMIT 5",

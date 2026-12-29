@@ -38,16 +38,16 @@
 | P03-06 | Search UI autocomplete/debounce, filters/range/highlight | B | 04 | no stale responses, mobile | DONE | Menu autocomplete 250 ms, lọc giá, sort và highlight text. E2E 3 viewport đạt. |
 | P03-07 | Global search Ctrl+K permission-scoped resource adapters | B+C | 05 | denied resource invisible | REVIEW | Ctrl+K sản phẩm và nhân viên có quyền, E2E 3 viewport đạt. Chưa có order, invoice, ingredient, supplier, customer hoặc báo cáo trước P04–09. |
 | P03-08 | Benchmark lexical, index lag and outage/retry | C | 02–07 | metrics + test results | DONE | 94 ca dev, 10k synthetic 50 đồng thời p95 ES 163 ms. p95 20 sự kiện tới SENT 552 ms. Kết nối lỗi, retry qua worker thật và stale version đạt. |
-| P04-01 | Areas/tables/sessions/orders/items/history migrations | A | P02 | one active session and FK | BACKLOG | Chưa chạy |
-| P04-02 | Session open/close/move/merge transactional service | A | 01 | T14, no orphan orders | BACKLOG | Chưa chạy |
-| P04-03 | Price calculator, options/toppings, snapshots and quote | A | P02 | T13 fixture | BACKLOG | Chưa chạy |
-| P04-04 | Order state machine item/order, confirm/cancel/add/complete | A | 01,03 | T15–16, version/idempotency | BACKLOG | Chưa chạy |
-| P04-05 | Socket auth rooms, outbox delivery, REST resync | C | P03,04 | T17 auth/reconnect | BACKLOG | Chưa chạy |
-| P04-06 | Floor map, table management, transfer UI | B | 02 | occupancy and session status | BACKLOG | Chưa chạy |
-| P04-07 | POS menu/cart/variant/options/note/search, order submit | B | 03,04 | tablet flow, no duplicate | BACKLOG | Chưa chạy |
-| P04-08 | Order list/detail and item updates | B | 04 | filter, reason/history | BACKLOG | Chưa chạy |
-| P04-09 | KDS station board/timer/start/ready/serve | B+C | 05 | realtime across 2 clients | BACKLOG | Chưa chạy |
-| P04-10 | QA order+KDS+race tests; inventory adapter contract | C | 01–09 | kitchen flow and T13–17 | BACKLOG | Chưa chạy |
+| P04-01 | Areas/tables/sessions/orders/items/history migrations | A | P02 | one active session and FK | DONE | 026–032, 2 khu, 20 bàn, khóa duy nhất phiên đang mở. MySQL migrate và seed đạt. |
+| P04-02 | Session open/close/move/merge transactional service | A | 01 | T14, no orphan orders | DONE | Khóa theo thứ tự, chuyển ghép đóng, audit, outbox. T14 chạy song song một thành công một 409. Chuyển ghép đóng đạt. |
+| P04-03 | Price calculator, options/toppings, snapshots and quote | A | P02 | T13 fixture | DONE | Quote và snapshot từ MySQL. T13 đạt với size, topping, tùy chọn, số lượng sai và giá giả mạo. |
+| P04-04 | Order state machine item/order, confirm/cancel/add/complete | A | 01,03 | T15–16, version/idempotency | DONE | API đơn, sửa dòng chờ, lý do và lịch sử. MySQL T15 đồng thời cùng khóa, T16 sai bước, thêm món khi READY và chặn hoàn tất chưa trả đạt. |
+| P04-05 | Socket auth rooms, outbox delivery, REST resync | C | P03,04 | T17 auth/reconnect | DONE | WebSocket qua Nginx kiểm tra origin, JWT, quyền, outbox, đồng bộ REST. Playwright 768 hai client T17 đạt. |
+| P04-06 | Floor map, table management, transfer UI | B | 02 | occupancy and session status | DONE | Sơ đồ, CRUD khu, quản lý và ghép chuyển bàn. Playwright mở/đóng và cập nhật trạng thái 768 đạt, MySQL T14 đạt. |
+| P04-07 | POS menu/cart/variant/options/note/search, order submit | B | 03,04 | tablet flow, no duplicate | DONE | POS, size, topping, ghi chú, quote, thêm món và khóa chống trùng. Playwright 768 tạo đơn từ SP001 đạt, T15 đạt. |
+| P04-08 | Order list/detail and item updates | B | 04 | filter, reason/history | DONE | Lọc đơn, lịch sử, lý do hủy, sửa món. Playwright 768 đọc lại lịch sử và MySQL sửa dòng đạt. |
+| P04-09 | KDS station board/timer/start/ready/serve | B+C | 05 | realtime across 2 clients | DONE | Trạm pha và bếp, đồng hồ, báo âm, thao tác theo quyền. Hai trình duyệt 768 đạt T17 kể cả chủ động đóng WebSocket rồi đồng bộ lại. |
+| P04-10 | QA order+KDS+race tests; inventory adapter contract | C | 01–09 | kitchen flow and T13–17 | DONE | T13–17, 6 Playwright, waiter và barista thật qua API, chặn chéo quyền và thu hồi socket đạt. Adapter tồn đơn vị bán khóa hàng, rollback giá và race giữ tồn đạt. Chi tiết docs/testing/P04.md. |
 | P05-01 | Bills/payment attempts/transactions/allocations/refunds/webhook/invoice migrations | A | P04 | UQ references + invariant | BACKLOG | Chưa chạy |
 | P05-02 | Bill locking/split allocation totals and version | A | 01 | deterministic total/remainder | BACKLOG | Chưa chạy |
 | P05-03 | Payment provider interface, cash/manual, shift placeholder | A | 02 | cash/change, audit | BACKLOG | Chưa chạy |
