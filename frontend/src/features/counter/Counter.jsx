@@ -170,9 +170,9 @@ function Detail({ cashier, id, manage, add, close }) {
           </Button>
         )}
       </div>
-      {cashier && !["PENDING", "CANCELLED"].includes(o.status) && (
-        <Checkout order={o} />
-      )}
+      {cashier &&
+        (o.prepay === true || o.status === "SERVED" || Number(o.billed) > 0) &&
+        !["PENDING", "CANCELLED"].includes(o.status) && <Checkout order={o} />}
       <details>
         <summary>Lịch sử đơn</summary>
         {o.events.map((e, i) => (

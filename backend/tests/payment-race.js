@@ -7,7 +7,6 @@ import { checkout } from "./checkout-fixture.js";
 import { openShift, settle } from "../src/modules/payments/counter.js";
 import { sync } from "../src/modules/payments/evidence.js";
 import { changeBill } from "../src/modules/payments/bills.js";
-import { action } from "../src/modules/orders/service.js";
 try {
   const { ctx, bill, order, start } = await checkout();
   const shift =
@@ -40,10 +39,6 @@ try {
     await transaction(async (t) => {
       await changeBill(t, ctx, bill.id, "void", {
         version: 2,
-        reason: "QA race",
-      });
-      await action(t, ctx, order.id, "cancel", {
-        version: 5,
         reason: "QA race",
       });
     });

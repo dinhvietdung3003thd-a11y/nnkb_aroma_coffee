@@ -1,6 +1,7 @@
+import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { one, transaction } from "../src/modules/auth/repository.js";
-import { create, action } from "../src/modules/orders/service.js";
+import { create, action, transition } from "../src/modules/orders/service.js";
 import { items } from "../src/modules/orders/quote.js";
 import { split, changeBill } from "../src/modules/payments/bills.js";
 import { begin } from "../src/modules/payments/attempts.js";
@@ -21,8 +22,20 @@ export async function checkout() {
       items: items.parse([{ ...variant, qty: 1, note: "QA checkout" }]),
     });
     await action(t, ctx, order.id, "confirm", { version: 1 });
+    const setting = await one(
+      "SELECT value_json policy FROM system_settings WHERE store_id=$store AND `key`='checkout'",
+      ctx,
+      t,
+    );
+    if (!setting.policy.prepay)
+      await assert.rejects(
+        split(t, ctx, order.id, { version: 2, amounts: [order.total] }),
+        { status: 409 },
+      );
+    for (const [i, op] of ["start", "ready", "serve"].entries())
+      await transition(t, ctx, order.items[0].id, op, { version: i + 2 });
     const [bill] = await split(t, ctx, order.id, {
-      version: 2,
+      version: 5,
       amounts: [order.total],
     });
     await changeBill(t, ctx, bill.id, "lock", { version: 1 });

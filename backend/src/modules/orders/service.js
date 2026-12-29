@@ -18,7 +18,7 @@ export const locked = async (t, ctx, id) => {
 export async function details(ctx, id, t) {
   const bind = { store: ctx.store, id };
   const row = await one(
-    "SELECT EXISTS(SELECT 1 FROM bills WHERE order_id=orders.id AND status<>'VOID') billed,id,code,type,table_session_id tableSessionId,status,payment_status paymentStatus,version,subtotal_vnd subtotal,discount_vnd discount,total_vnd total,created_at createdAt FROM orders WHERE id=$id AND store_id=$store",
+    "SELECT (SELECT value_json->'$.prepay' FROM system_settings WHERE store_id=$store AND `key`='checkout') prepay,EXISTS(SELECT 1 FROM bills WHERE order_id=orders.id AND status<>'VOID') billed,id,code,type,table_session_id tableSessionId,status,payment_status paymentStatus,version,subtotal_vnd subtotal,discount_vnd discount,total_vnd total,created_at createdAt FROM orders WHERE id=$id AND store_id=$store",
     bind,
     t,
   );

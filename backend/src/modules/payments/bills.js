@@ -110,6 +110,19 @@ export async function touch(t, ctx, o) {
 }
 export async function split(t, ctx, key, data) {
   const o = await locked(t, ctx, key);
+  if (o.status !== "SERVED") {
+    const policy = await one(
+      "SELECT value_json policy FROM system_settings WHERE store_id=$store AND `key`='checkout' FOR SHARE",
+      { store: ctx.store },
+      t,
+    );
+    check(
+      policy?.policy.prepay === true,
+      409,
+      "PREPAY_DISABLED",
+      "Chỉ thu tiền sau khi phục vụ",
+    );
+  }
   conflict(
     o.version === data.version &&
       o.payment_status === "UNPAID" &&

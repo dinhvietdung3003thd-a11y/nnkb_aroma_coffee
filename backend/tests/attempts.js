@@ -5,7 +5,6 @@ import { db } from "../src/database/index.js";
 import { checkout } from "./checkout-fixture.js";
 import { transaction, one, query } from "../src/modules/auth/repository.js";
 import { changeBill } from "../src/modules/payments/bills.js";
-import { action } from "../src/modules/orders/service.js";
 try {
   for (const timeout of [false, true]) {
     const { order, bill, ctx, start, body, provider } = await checkout();
@@ -70,7 +69,6 @@ try {
         t,
       );
       await changeBill(t, ctx, bill.id, "void", { version: 2, reason: "QA" });
-      await action(t, ctx, order.id, "cancel", { version: 5, reason: "QA" });
     });
   }
   console.log(
