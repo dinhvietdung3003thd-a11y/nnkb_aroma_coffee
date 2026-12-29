@@ -1,3 +1,4 @@
+import {seedFloor} from './floor.js'
 import { seedCatalog } from "./catalog.js";
 import { seedIdentity, devHash } from "./identity.js";
 import { db } from "../src/database/index.js";
@@ -15,7 +16,7 @@ try {
       { transaction },
     );
     await seedIdentity(transaction, hash);
-    await seedCatalog(transaction);
+    await seedCatalog(transaction); await seedFloor(transaction);
   });
 } finally {
   await db.close();

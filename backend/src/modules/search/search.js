@@ -119,7 +119,11 @@ async function mysql(store, f) {
     where.push("JSON_CONTAINS(p.tags,JSON_QUOTE($tag))");
   }
   if (f.available)
-    where.push(f.available === "true" ? "p.quantity>0" : "p.quantity=0");
+    where.push(
+      f.available === "true"
+        ? "p.quantity>p.reserved_quantity"
+        : "p.quantity<=p.reserved_quantity",
+    );
   if (f.category) {
     where.push("p.category_id=$category");
     bind.category = f.category;

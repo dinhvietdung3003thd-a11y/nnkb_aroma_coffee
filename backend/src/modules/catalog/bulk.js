@@ -12,7 +12,20 @@ const selection = z.strictObject({
     .max(100)
     .refine((ids) => new Set(ids).size === ids.length),
 });
-export async function once(ctx, operation, key, body, work) {
+export async function once(...args) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await executeOnce(...args);
+    } catch (error) {
+      if (error.original?.code !== "ER_LOCK_DEADLOCK" || attempt >= 2)
+        throw error;
+      await new Promise((resolve) =>
+        setTimeout(resolve, 25 * 2 ** attempt + Math.random() * 30),
+      );
+    }
+  }
+}
+async function executeOnce(ctx, operation, key, body, work) {
   const bind = {
     store: ctx.store,
     actor: "user:" + ctx.actor,

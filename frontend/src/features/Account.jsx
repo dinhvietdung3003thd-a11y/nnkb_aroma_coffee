@@ -1,5 +1,6 @@
 import { GlobalSearch } from "./Search";
 import { lazy, Suspense } from "react";
+const Counter = lazy(() => import("./counter/Counter"));
 const Products = lazy(() => import("./Products"));
 import { useState } from "react";
 import { Form, Input, Button, Alert, Popconfirm, Spin } from "antd";
@@ -21,6 +22,9 @@ import {
 import Admin from "./Admin";
 import "./account.css";
 const pages = {
+  pos: ["Bán hàng"],
+  orders: ["Đơn hàng"],
+  kds: ["Pha chế"],
   login: ["Đăng nhập", "email", "password"],
   register: ["Tạo tài khoản", "displayName", "email", "password"],
   forgot: ["Quên mật khẩu", "email"],
@@ -121,6 +125,8 @@ export function Account() {
         "profile",
         "sessions",
         "change",
+        ...(user.permissions.includes("order.read") ? ["pos", "orders"] : []),
+        ...(user.permissions.includes("kitchen.read") ? ["kds"] : []),
         ...(user.permissions.includes("product.read") ? ["products"] : []),
         ...(user.permissions.includes("role.manage") ? ["users", "roles"] : []),
         ...(user.permissions.includes("audit.read") ? ["audit"] : []),
@@ -193,7 +199,13 @@ export function Account() {
               {visible.map((k) => (
                 <NavLink
                   key={k}
-                  to={k === "products" ? "/admin/products" : "/account/" + k}
+                  to={
+                    ["pos", "orders", "kds"].includes(k)
+                      ? "/" + k
+                      : k === "products"
+                        ? "/admin/products"
+                        : "/account/" + k
+                  }
                 >
                   {pages[k][0]}
                 </NavLink>
@@ -232,11 +244,13 @@ export function Account() {
       <div className="pane">
         <section>
           <small>
-            {page === "products"
-              ? "QUẢN TRỊ / THỰC ĐƠN"
-              : user
-                ? "QUẢN LÝ TÀI KHOẢN"
-                : "AROMA • THÀNH VIÊN"}
+            {["pos", "orders", "kds"].includes(page)
+              ? "AROMA / VẬN HÀNH"
+              : page === "products"
+                ? "QUẢN TRỊ / THỰC ĐƠN"
+                : user
+                  ? "QUẢN LÝ TÀI KHOẢN"
+                  : "AROMA • THÀNH VIÊN"}
           </small>
           <h1>{title}</h1>
           {error && <Alert type="error" role="alert" message={error} />}
@@ -265,6 +279,11 @@ export function Account() {
                   </Link>
                 ))}
             </nav>
+          )}
+          {["pos", "orders", "kds"].includes(page) && (
+            <Suspense fallback={<Spin />}>
+              <Counter key={location.search} page={page} user={user} />
+            </Suspense>
           )}
           {page === "products" && (
             <Suspense fallback={<Spin />}>

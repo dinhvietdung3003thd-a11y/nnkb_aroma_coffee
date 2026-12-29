@@ -19,8 +19,7 @@ import {
   conflict,
 } from "./service.js";
 
-export function catalogRoutes(cfg) {
-  const router = Router();
+export function staffAccess(cfg) {
   const auth = authService(cfg);
   function access(permission) {
     return async (req, res, next) => {
@@ -46,6 +45,11 @@ export function catalogRoutes(cfg) {
       next();
     };
   }
+  return access;
+}
+export function catalogRoutes(cfg) {
+  const router = Router();
+  const access = staffAccess(cfg);
   router.get(
     "/preferences/product-columns",
     access("product.read"),

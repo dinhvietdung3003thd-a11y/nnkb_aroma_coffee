@@ -79,3 +79,5 @@ export async function login(values) {
   accept(await api("auth/login", "POST", values));
   await loadUser();
 }
+
+export const accessToken = () => token;

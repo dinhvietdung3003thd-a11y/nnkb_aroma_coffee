@@ -13,6 +13,9 @@ function Screen() {
   const location = useLocation();
   return (
     <Routes>
+      {["pos", "orders", "kds"].map((p) => (
+        <Route key={p} path={"/" + p} element={<Account key={p} />} />
+      ))}
       <Route path="/menu" element={<Search />} />
       <Route path="/admin/products" element={<Account key="catalog" />} />
       <Route path="/account/*" element={<Account key={location.pathname} />} />
