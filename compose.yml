@@ -76,6 +76,7 @@ services:
       PAYOS_CANCEL_URL: ${PAYOS_CANCEL_URL:-}
       PAYOS_WEBHOOK_STORAGE_KEY: ${PAYOS_WEBHOOK_STORAGE_KEY:-}
       SMTP_URL: ${SMTP_URL:-}
+      CONTACT_NOTIFY_TO: ${CONTACT_NOTIFY_TO:-}
       SMTP_FROM: ${SMTP_FROM:-}
     depends_on:
       migrate: {condition: service_completed_successfully}

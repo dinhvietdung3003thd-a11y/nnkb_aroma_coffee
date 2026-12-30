@@ -14,10 +14,11 @@ const schema = z.strictObject({
   method: z.literal("PAYOS"),
   allocationVnd: z.number().int().positive().optional(),
 });
-export async function attempt(ctx, key) {
+export async function attempt(ctx, key, t) {
   const row = await one(
     "SELECT id attemptId,bill_id billId,amount_vnd amountVnd,provider_order_code code,version,status,expires_at expiresAt,qr_ref qrPayload,checkout_url checkoutUrl FROM payment_attempts WHERE store_id=$store AND id=$key AND provider='PAYOS'",
     { store: ctx.store, key },
+    t,
   );
   found(row);
   if (
@@ -36,7 +37,13 @@ export async function attempt(ctx, key) {
 export async function reserve(t, ctx, key, data, retry) {
   const { order, bill } = await lockBill(t, ctx, key);
   const due = await payable(t, order, bill, data.billVersion);
-  const shift = (await active(t, ctx)).id;
+  const shift =
+    ctx.jti &&
+    !ctx.actor &&
+    ctx.session === order.table_session_id &&
+    order.public_token_hash
+      ? null
+      : (await active(t, ctx)).id;
   const amount = data.allocationVnd ?? due;
   conflict(amount <= due);
   const bind = {
@@ -63,6 +70,9 @@ export async function begin(provider, ctx, key, body, retry) {
   const { id } = await once(ctx, "payos.create", retry, { key, data }, (t) =>
     reserve(t, ctx, key, data, retry),
   );
+  return dispatch(provider, ctx, key, id);
+}
+export async function dispatch(provider, ctx, key, id) {
   const claim = await transaction(async (t) => {
     const row = await one(
       "SELECT * FROM payment_attempts WHERE id=$id FOR UPDATE",

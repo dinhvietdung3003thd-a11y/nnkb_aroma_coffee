@@ -1,3 +1,5 @@
+import { bookingRoutes, bookingWorker } from "./modules/public/booking.js";
+import { publicRoutes } from "./modules/public/routes.js";
 import { peopleRoutes } from "./modules/people/routes.js";
 import { monitor } from "./workers/stock.js";
 import { inventoryRoutes } from "./modules/inventory/routes.js";
@@ -14,22 +16,26 @@ import { authRoutes } from "./modules/auth/routes.js";
 import { createApp } from "./app.js";
 import { db } from "./database/index.js";
 const stopReconciliation = startReconciliation(process.env);
+const stopBookings = bookingWorker();
 const stopStock = monitor();
 const server = createApp({
   routes: Router()
     .use("/auth", authRoutes(authConfig(process.env)))
+    .use("/public", publicRoutes(authConfig(process.env)))
     .use("/search", searchRoutes(authConfig(process.env)))
     .use(catalogRoutes(authConfig(process.env)))
     .use(orderRoutes(authConfig(process.env)))
     .use(paymentRoutes(authConfig(process.env)))
     .use(inventoryRoutes(authConfig(process.env)))
     .use(peopleRoutes(authConfig(process.env)))
+    .use(bookingRoutes(authConfig(process.env)))
     .use(adminRoutes(authConfig(process.env))),
   probe: () => db.query("SELECT id FROM stores LIMIT 1"),
 }).listen(3000);
 const stop = attach(server, authConfig(process.env));
 for (const signal of ["SIGTERM", "SIGINT"])
   process.once(signal, () => {
+    stopBookings();
     stopStock();
     stopReconciliation();
     stop();

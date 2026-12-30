@@ -212,6 +212,10 @@ export function Account() {
             <p>{user.displayName}</p>
             {user.permissions.includes("search.global") && <GlobalSearch />}
             <nav>
+              {user.permissions.includes("order.own") &&
+                !user.permissions.includes("order.read") && (
+                  <NavLink to="/member">Điểm và đơn hàng</NavLink>
+                )}
               {visible.map((k) => (
                 <NavLink
                   key={k}

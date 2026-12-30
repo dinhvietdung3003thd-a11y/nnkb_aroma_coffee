@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { pathToFileURL } from "node:url";
 test("Live status and retry", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/status");
   await expect(page.getByRole("heading")).toHaveText("Kết nối ổn định");
   await page.route("**/api/v1/readyz", (route) =>
     route.fulfill({ status: 503 }),

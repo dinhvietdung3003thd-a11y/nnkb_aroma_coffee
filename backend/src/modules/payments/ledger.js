@@ -6,7 +6,9 @@ import { lastId, emit } from "../orders/events.js";
 import { touch } from "./bills.js";
 export const fingerprint = (ctx, key, provider) =>
   createHash("sha256")
-    .update(JSON.stringify([ctx.store, ctx.actor, key.trim(), provider]))
+    .update(
+      JSON.stringify([ctx.store, ctx.jti ?? ctx.actor, key.trim(), provider]),
+    )
     .digest("hex");
 export async function outstanding(t, bill) {
   const allocations = await query(

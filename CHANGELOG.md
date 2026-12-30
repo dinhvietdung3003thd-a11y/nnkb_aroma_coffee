@@ -27,3 +27,7 @@
 ## P07 · 30/12/2026
 
 Thêm thành viên, hạng, ưu đãi tại POS, hồ sơ nhân viên, lịch làm, chấm công, sổ quỹ và duyệt chốt ca. Thêm migration 066–076 và kiểm thử quyền.
+
+## P08 · 30/12/2026
+
+Trang chủ mới, menu, giỏ, xác nhận QR tại bàn, trạng thái đơn, hóa đơn theo phiên, tài khoản thành viên, đặt bàn và liên hệ. Màn hình kỹ thuật chuyển sang /status. Thêm migration 077 và 078.

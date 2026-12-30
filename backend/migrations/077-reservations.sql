@@ -1,0 +1,23 @@
+CREATE TABLE reservations (
+id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+store_id BIGINT UNSIGNED NOT NULL,
+created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+version INT UNSIGNED NOT NULL DEFAULT 1,
+table_id BIGINT UNSIGNED NOT NULL,
+customer_id BIGINT UNSIGNED,
+guest_name VARCHAR(100) NOT NULL,
+phone VARCHAR(16) NOT NULL,
+start_at DATETIME NOT NULL,
+end_at DATETIME NOT NULL,
+party_size SMALLINT UNSIGNED NOT NULL CHECK(party_size>0),
+status ENUM('PENDING','CONFIRMED','ARRIVED','CANCELLED','EXPIRED','NO_SHOW') NOT NULL DEFAULT 'PENDING',
+CHECK(start_at<end_at),
+INDEX(table_id,status,start_at,end_at),
+INDEX(store_id,status,start_at),
+INDEX(store_id,customer_id,start_at),
+FOREIGN KEY(store_id,table_id) REFERENCES tables(store_id,id),
+FOREIGN KEY(store_id,customer_id) REFERENCES customers(store_id,id),
+UNIQUE(store_id,id),
+FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

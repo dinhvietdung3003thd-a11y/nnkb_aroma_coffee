@@ -606,6 +606,109 @@ function Register({ user, can }) {
   );
 }
 
+function Inbox({ booking }) {
+  const path = booking ? "reservations" : "contacts",
+    state = useData(path);
+  const { send, busy } = useWrite();
+  const [selected, show] = useState();
+  const detail = useData("reservations/" + selected, booking && !!selected);
+  const label = {
+    PENDING: "Chờ duyệt",
+    CONFIRMED: "Đã xác nhận",
+    ARRIVED: "Đã đến",
+    CANCELLED: "Đã hủy",
+    EXPIRED: "Hết hạn",
+    NO_SHOW: "Không đến",
+    NEW: "Mới",
+    IN_PROGRESS: "Đang xử lý",
+    RESOLVED: "Đã phản hồi",
+    SPAM: "Thư rác",
+  };
+  return (
+    <>
+      <Grid
+        state={state}
+        columns={[
+          ...(booking
+            ? [
+                ["guestName", "Khách"],
+                ["tableCode", "Bàn"],
+                ["partySize", "Số khách"],
+                ["startAt", "Giờ đến", date],
+                ["endAt", "Giờ về", date],
+              ]
+            : [
+                ["name", "Khách"],
+                ["createdAt", "Ngày gửi", date],
+              ]),
+          ["status", "Trạng thái", (x) => label[x]],
+        ]}
+        actions={(r) => <Button onClick={() => show(r.id)}>Xem</Button>}
+      />
+      {selected && (
+        <Drawer
+          open
+          title={booking ? "Yêu cầu đặt bàn" : "Liên hệ"}
+          onClose={() => show()}
+        >
+          {state.data
+            ?.filter((x) => x.id === selected)
+            .map((r) => (
+              <div key={r.id}>
+                <strong>{r.guestName ?? r.name}</strong>
+                <p>{booking ? detail.data?.phone : r.emailOrPhone}</p>
+                <p style={{ overflowWrap: "anywhere" }}>{r.body}</p>
+                <div className="tools">
+                  {(booking
+                    ? r.status === "PENDING"
+                      ? ["CONFIRMED"]
+                      : r.status === "CONFIRMED"
+                        ? ["ARRIVED"]
+                        : []
+                    : ["IN_PROGRESS", "RESOLVED", "SPAM"]
+                  ).map((status) => (
+                    <Button
+                      key={status}
+                      loading={busy}
+                      onClick={() =>
+                        send(
+                          path + "/" + r.id,
+                          { version: r.version, status },
+                          "PATCH",
+                          () => show(),
+                        )
+                      }
+                    >
+                      {label[status]}
+                    </Button>
+                  ))}
+                </div>
+                {booking && ["CONFIRMED", "PENDING"].includes(r.status) && (
+                  <Form
+                    layout="vertical"
+                    onFinish={(v) =>
+                      send(
+                        path + "/" + r.id + "/cancel",
+                        { version: r.version, ...v },
+                        "POST",
+                        () => show(),
+                      )
+                    }
+                  >
+                    {field("reason", "Lý do hủy")}
+                    <Button danger loading={busy} htmlType="submit">
+                      Hủy đặt bàn
+                    </Button>
+                  </Form>
+                )}
+              </div>
+            ))}
+        </Drawer>
+      )}
+    </>
+  );
+}
+
 export default function People({ user }) {
   const can = (p) => user.permissions.includes(p);
   const items = [
@@ -615,6 +718,8 @@ export default function People({ user }) {
     ["employee.manage", "Nhân viên", <Staff />],
     ["auth.self", "Lịch làm", <Schedule user={user} can={can} />],
     ["shift.open", "Quỹ tiền mặt", <Register user={user} can={can} />],
+    ["reservation.manage", "Đặt bàn", <Inbox booking />],
+    ["reservation.manage", "Liên hệ", <Inbox />],
   ];
   return (
     <div className="counter">

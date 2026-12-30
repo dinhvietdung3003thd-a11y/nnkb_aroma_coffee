@@ -215,6 +215,12 @@ export function peopleRoutes(cfg) {
     ),
   );
   read("customers/:id/loyalty", "customer.read", (c, k) => balance(c.store, k));
+  read("me/orders", "order.own", (c) =>
+    query(
+      "SELECT o.code,o.status,o.payment_status paymentStatus,o.total_vnd total,o.created_at createdAt FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.store_id=$store AND c.user_id=$actor ORDER BY o.id DESC LIMIT 100",
+      c,
+    ),
+  );
   read("me/loyalty", "order.own", async (c) => {
     const row = await one(
       "SELECT id FROM customers WHERE store_id=$store AND user_id=$actor",

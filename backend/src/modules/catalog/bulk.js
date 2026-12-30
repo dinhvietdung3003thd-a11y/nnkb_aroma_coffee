@@ -29,7 +29,7 @@ export async function once(...args) {
 async function executeOnce(ctx, operation, key, body, work) {
   const bind = {
     store: ctx.store,
-    actor: "user:" + ctx.actor,
+    actor: ctx.jti ? "guest:" + ctx.jti : "user:" + ctx.actor,
     operation,
     key: digest(z.string().trim().min(8).max(128).parse(key)),
     hash: digest(JSON.stringify(body)),

@@ -204,6 +204,7 @@ export async function searchProducts(store, f, elastic = enabled) {
     if (!variants.length) continue;
     data.push({
       productId: key,
+      hasImage: Boolean(row.image),
       productName: d.name,
       code: d.code,
       category: d.category_name,
