@@ -1,0 +1,20 @@
+CREATE TABLE loyalty_transactions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  order_id BIGINT UNSIGNED,
+  refund_id BIGINT UNSIGNED,
+  actor_id BIGINT UNSIGNED,
+  points_delta BIGINT NOT NULL,spend_delta BIGINT NOT NULL DEFAULT 0,
+  type ENUM('EARN','REVERSE','ADJUST') NOT NULL,event_key VARCHAR(128) NOT NULL,reason VARCHAR(500) NOT NULL,
+  UNIQUE(store_id,event_key),INDEX(customer_id,created_at),
+  FOREIGN KEY(store_id,customer_id) REFERENCES customers(store_id,id),
+  FOREIGN KEY(store_id,order_id) REFERENCES orders(store_id,id),
+  FOREIGN KEY(store_id,refund_id) REFERENCES refunds(store_id,id),
+  FOREIGN KEY(store_id,actor_id) REFERENCES users(store_id,id),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

@@ -90,30 +90,41 @@ function Editor({
     </Modal>
   );
 }
-function Grid({ state, columns, actions }) {
+function Grid({
+  state,
+  columns,
+  actions,
+  filterable = true,
+  emptyText = "Chưa có dữ liệu",
+}) {
   const [term, filter] = useState(
     new URLSearchParams(location.search).get("q") ?? "",
   );
   if (state.error) return <Alert type="error" message={state.error.message} />;
   if (!state.data) return <Spin />;
-  const rows = state.data.filter((r) =>
-    Object.values(r)
-      .join(" ")
-      .toLocaleLowerCase("vi")
-      .includes(term.toLocaleLowerCase("vi")),
-  );
+  const rows = !filterable
+    ? state.data
+    : state.data.filter((r) =>
+        Object.values(r)
+          .join(" ")
+          .toLocaleLowerCase("vi")
+          .includes(term.toLocaleLowerCase("vi")),
+      );
   return (
     <>
-      <div className="tools">
-        <Input
-          value={term}
-          placeholder="Lọc trong danh sách"
-          allowClear
-          onChange={(e) => filter(e.target.value)}
-        />
-        <Tag>{rows.length} dòng</Tag>
-      </div>
+      {filterable && (
+        <div className="tools">
+          <Input
+            value={term}
+            placeholder="Lọc trong danh sách"
+            allowClear
+            onChange={(e) => filter(e.target.value)}
+          />
+          <Tag>{rows.length} dòng</Tag>
+        </div>
+      )}
       <Table
+        locale={{ emptyText }}
         rowKey="id"
         size="middle"
         dataSource={rows}
@@ -806,3 +817,5 @@ export default function Inventory({ user }) {
     </div>
   );
 }
+
+export { Grid, Editor, field, select };

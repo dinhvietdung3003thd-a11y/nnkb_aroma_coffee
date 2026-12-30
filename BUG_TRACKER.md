@@ -28,3 +28,7 @@ P0 chặn phát hành. P1 xử lý trước khi đóng phase. P2 phải có hạ
 - Đã sửa tên cột người kiểm kê và phê duyệt, đồng thời bảo đảm xác nhận tranh tồn nhận 409. Đã chạy lại T24–27.
 
 - GitHub CI cuối bộ Playwright cũ không đăng nhập được sau khi thêm ba lượt kiểm thử kho. Đã tách P06 sang nhóm sau khi khởi động lại API trên runner CI để tránh vượt giới hạn đăng nhập. Giữ nguyên giới hạn ứng dụng.
+
+## 30/12/2026 · P06 và P07
+
+Đã sửa lỗi hiện form mở ca khi trạng thái ca còn đang tải. CI 52669625782 đạt. Đã sửa lỗi thiếu useWrite khi mở lịch và ánh xạ productId cho bộ lọc khuyến mãi. Giới hạn còn mở là quy trình thanh toán yêu cầu số tiền dương, chưa phát hành bill miễn phí khi giảm hết giá trị đơn.

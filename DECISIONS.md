@@ -33,3 +33,7 @@ P03 giữ tombstone inactive và dùng external_gte trong Elasticsearch. Snapsho
 ## P06 · Kho và mua hàng
 
 - P06 thay cơ chế tạm P04 bằng sổ kho và lô. Lượng bán mặc định là cache tính lại sau biến động. Định lượng và giá vốn seed chỉ dùng khi phát triển. Hệ số hao hụt là tỷ lệ cộng vào lượng chuẩn. Kích hoạt phiên bản mới không sửa công thức cũ.
+
+## P07 · 30/12/2026
+
+Seed dev dùng ngưỡng 0, 1, 3, 10 triệu đồng và 10.000 đồng mỗi điểm. Có thể đổi tại Hạng thành viên. Giữ lượt 15 phút trước khóa bill. Dùng múi giờ Việt Nam cho giờ vàng và lịch. Ca gắn tài khoản thu ngân đã có hồ sơ nhân viên. Người duyệt phải khác người mở ca.

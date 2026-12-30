@@ -32,7 +32,7 @@ function Shift({ send, busy }) {
     </Form>
   );
 }
-function Split({ order, send, busy, close }) {
+function Split({ benefits, order, send, busy, close }) {
   const [mode, change] = useState("amount"),
     [count, setCount] = useState(2);
   const lines = order.items.filter((i) => i.status !== "CANCELLED");
@@ -48,6 +48,7 @@ function Split({ order, send, busy, close }) {
       "orders/" + order.id + "/bills/split",
       {
         version: order.version,
+        ...benefits,
         [mode === "amount" ? "amounts" : "groups"]: parts,
       },
       "POST",
@@ -317,7 +318,7 @@ function Payment({ bill, shift }) {
                   htmlType="submit"
                   loading={busy}
                   type="primary"
-                  disabled={!shift && method !== "payment-attempts"}
+                  disabled={!shift}
                 >
                   {method === "payment-attempts" ? "Tạo QR" : "Xác nhận đã thu"}
                 </Button>
@@ -334,29 +335,22 @@ export function Checkout({ order }) {
   const { data: bills, error } = useData(path);
   const shifts = useData("shifts");
   const { send, busy } = useWrite();
-  const [split, set] = useState(false);
+
   const [reason, explain] = useState("");
-  if (!bills || !shifts.data) return error?.message ?? shifts.error?.message ?? null;
+  if (!bills || !shifts.data)
+    return error?.message ?? shifts.error?.message ?? null;
   return (
     <div className="ticket">
       <small>THANH TOÁN</small>
       {!shifts.data?.length && <Shift send={send} busy={busy} />}
       {!bills.length ? (
-        <div className="tools">
-          <Button
-            type="primary"
-            loading={busy}
-            onClick={() =>
-              send(path + "/split", {
-                version: order.version,
-                amounts: [order.total],
-              })
-            }
-          >
-            Lập bill
-          </Button>
-          <Button onClick={() => set(true)}>Chia bill</Button>
-        </div>
+        <Prepare
+          key={order.id + "-" + order.version}
+          order={order}
+          path={path}
+          send={send}
+          busy={busy}
+        />
       ) : (
         bills.map((b) => (
           <Payment key={b.id} bill={b} shift={shifts.data?.[0]?.id} />
@@ -383,9 +377,126 @@ export function Checkout({ order }) {
             <Button danger>Hủy nhóm bill</Button>
           </Popconfirm>
         )}
-      {split && (
-        <Split order={order} send={send} busy={busy} close={() => set(false)} />
-      )}
     </div>
+  );
+}
+
+function Prepare({ order, path, send, busy }) {
+  const [split, set] = useState(false),
+    [q, find] = useState(""),
+    [customerId, pick] = useState(),
+    [input, type] = useState(""),
+    [quote, show] = useState(),
+    [loading, wait] = useState(false);
+  const customers = useData(
+    "customers?q=" + encodeURIComponent(q),
+    q.trim().length >= 2,
+  );
+  const codes = input
+    .trim()
+    .toUpperCase()
+    .split(/[,\s]+/)
+    .filter(Boolean);
+  const benefits = { customerId, codes, expectedTotal: quote?.total };
+  const total = quote?.total ?? order.total;
+  const blocked = busy || loading || !!(codes.length && !quote);
+  async function preview() {
+    wait(true);
+    try {
+      show(
+        await api("promotions/validate", "POST", {
+          orderId: order.id,
+          version: order.version,
+          customerId,
+          codes,
+        }),
+      );
+    } catch (e) {
+      message.error(e.message);
+      show();
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <>
+      <div className="tools">
+        <Select
+          style={{ width: "100%" }}
+          allowClear
+          showSearch
+          placeholder="Tìm thành viên theo tên, mã hoặc điện thoại"
+          aria-label="Thành viên"
+          filterOption={false}
+          onSearch={find}
+          disabled={loading || busy}
+          onChange={(v) => {
+            pick(v);
+            show();
+          }}
+          loading={customers.isFetching}
+          notFoundContent={
+            customers.error?.message ??
+            (q.length < 2 ? "Nhập ít nhất hai ký tự" : "Không tìm thấy khách")
+          }
+          options={customers.data?.map((c) => ({
+            value: c.id,
+            label: [c.name, c.phone, c.tier].filter(Boolean).join(" · "),
+          }))}
+        />
+        <Input.Search
+          placeholder="Mã ưu đãi, cách nhau bằng dấu phẩy"
+          enterButton="Áp dụng"
+          value={input}
+          loading={loading}
+          disabled={busy || loading}
+          allowClear
+          onChange={(e) => {
+            type(e.target.value);
+            show();
+          }}
+          onSearch={preview}
+        />
+      </div>
+      {quote && (
+        <Alert
+          type="success"
+          message={
+            "Giảm " + currency(quote.discount) + " · Còn thu " + currency(total)
+          }
+          description={quote.discounts
+            .map((d) => d.code + " " + currency(d.discount))
+            .join(", ")}
+        />
+      )}
+      <div className="tools">
+        <Button
+          type="primary"
+          disabled={blocked}
+          loading={busy}
+          onClick={() =>
+            send(path + "/split", {
+              version: order.version,
+              ...benefits,
+              amounts: [total],
+            })
+          }
+        >
+          Lập bill
+        </Button>
+        <Button disabled={blocked} onClick={() => set(true)}>
+          Chia bill
+        </Button>
+      </div>
+      {split && (
+        <Split
+          order={{ ...order, total }}
+          benefits={benefits}
+          send={send}
+          busy={busy}
+          close={() => set(false)}
+        />
+      )}
+    </>
   );
 }

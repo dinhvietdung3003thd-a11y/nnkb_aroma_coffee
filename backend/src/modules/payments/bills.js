@@ -1,3 +1,4 @@
+import { selection, price, freeze, release } from "../people/promo.js";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { query, one } from "../auth/repository.js";
@@ -7,9 +8,13 @@ import { locked } from "../orders/service.js";
 import { emit, lastId } from "../orders/events.js";
 const amount = z.number().int().positive();
 export const revision = z.strictObject({ version: amount });
+const benefits = revision.extend({
+  ...selection,
+  expectedTotal: amount.optional(),
+});
 export const splitInput = z.union([
-  revision.extend({ amounts: z.array(amount).min(1).max(50) }),
-  revision.extend({
+  benefits.extend({ amounts: z.array(amount).min(1).max(50) }),
+  benefits.extend({
     groups: z
       .array(
         z
@@ -135,12 +140,13 @@ export async function split(t, ctx, key, data) {
     t,
   );
   conflict(current.every((b) => b.status === "OPEN"));
+  const quote = await price(t, ctx, o, data, true);
   const lines = await query(
     "SELECT id,qty,unit_price_vnd,discount_vnd FROM order_items WHERE order_id=$key AND status<>'CANCELLED' ORDER BY id FOR UPDATE",
     bind,
     t,
   );
-  const parts = allocate(lines, Number(o.total_vnd), data);
+  const parts = allocate(lines, quote.total, data);
   for (const bill of current)
     await query(
       "UPDATE bills SET status='VOID',version=version+1 WHERE id=$id",
@@ -189,6 +195,7 @@ export async function changeBill(t, ctx, key, op, data) {
   );
   if (op === "lock") {
     conflict(bill.status === "OPEN");
+    await freeze(t, order.id);
     await query(
       "UPDATE bills SET status='LOCKED',locked_at=UTC_TIMESTAMP(6),version=version+1 WHERE id=$key",
       { key },
@@ -219,6 +226,7 @@ export async function changeBill(t, ctx, key, op, data) {
       );
     }
   }
+  if (op === "void") await release(t, order.id);
   await touch(t, ctx, order);
   await record(ctx, t, "bill", key, op, { status: bill.status }, data);
   return list(ctx, order.id, t);

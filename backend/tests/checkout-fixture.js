@@ -1,3 +1,4 @@
+import { openShift } from "../src/modules/payments/counter.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { one, transaction } from "../src/modules/auth/repository.js";
@@ -5,7 +6,7 @@ import { create, action, transition } from "../src/modules/orders/service.js";
 import { items } from "../src/modules/orders/quote.js";
 import { split, changeBill } from "../src/modules/payments/bills.js";
 import { begin } from "../src/modules/payments/attempts.js";
-export async function checkout() {
+export async function checkout({ servedOnly = false } = {}) {
   if (process.env.NODE_ENV !== "development") throw Error("Development only");
   const ctx = {
     ...(await one(
@@ -13,6 +14,8 @@ export async function checkout() {
     )),
     requestId: randomUUID(),
   };
+  if (!(await one("SELECT id FROM shifts WHERE active_employee=$actor", ctx)))
+    await transaction((t) => openShift(t, ctx, { openingCash: 0 }));
   const variant = await one(
     "SELECT p.id productId,v.id variantId FROM products p JOIN product_variants v ON p.id=v.product_id WHERE p.code LIKE 'SP0%' AND v.available_qty>0 AND p.status='ACTIVE' AND v.status='ACTIVE' ORDER BY p.quantity-p.reserved_quantity DESC,p.id DESC LIMIT 1",
   );
@@ -34,6 +37,7 @@ export async function checkout() {
       );
     for (const [i, op] of ["start", "ready", "serve"].entries())
       await transition(t, ctx, order.items[0].id, op, { version: i + 2 });
+    if (servedOnly) return { order: { ...order, version: 5 } };
     const [bill] = await split(t, ctx, order.id, {
       version: 5,
       amounts: [order.total],
@@ -41,6 +45,7 @@ export async function checkout() {
     await changeBill(t, ctx, bill.id, "lock", { version: 1 });
     return { order, bill };
   });
+  if (servedOnly) return { order };
   const body = { billVersion: 2, method: "PAYOS" };
   const provider = {
     createPayment: async ({ orderCode }) => ({

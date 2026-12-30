@@ -1,3 +1,4 @@
+import { earn } from "../people/loyalty.js";
 import { mutable } from "./mutable.js";
 import { reserve, finish } from "../inventory/ledger.js";
 import { requireValue as check } from "../auth/validator.js";
@@ -165,7 +166,7 @@ async function recalc(t, ctx, o, reason = null, complete = false) {
   if (status !== o.status)
     await history(t, ctx, o.id, null, o.status, status, reason);
   await query(
-    "UPDATE orders SET status=$status,version=version+1,total_vnd=$total,subtotal_vnd=$total WHERE id=$id",
+    "UPDATE orders SET status=$status,version=version+1,total_vnd=$total-discount_vnd,subtotal_vnd=$total WHERE id=$id",
     { status, id: o.id, total },
     t,
   );
@@ -180,7 +181,9 @@ export async function action(t, ctx, id, op, data) {
   );
   if (op === "complete") {
     conflict(o.status === "SERVED" && o.payment_status === "PAID");
-    return recalc(t, ctx, o, null, true);
+    const result = await recalc(t, ctx, o, null, true);
+    await earn(t, ctx, { ...o, status: "COMPLETED" });
+    return result;
   }
   await mutable(t, o);
   if (op === "items") {

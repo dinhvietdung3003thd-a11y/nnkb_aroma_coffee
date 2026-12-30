@@ -1,3 +1,4 @@
+import { people } from "./people.js";
 import { seedInventory } from "./inventory.js";
 import { seedFloor } from "./floor.js";
 import { seedCatalog } from "./catalog.js";
@@ -17,6 +18,7 @@ try {
       { transaction },
     );
     await seedIdentity(transaction, hash);
+    await people(transaction);
     await seedCatalog(transaction);
     await seedFloor(transaction);
     await seedInventory(transaction);

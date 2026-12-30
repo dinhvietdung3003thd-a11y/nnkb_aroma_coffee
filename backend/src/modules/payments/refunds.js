@@ -1,3 +1,4 @@
+import { reverse } from "../people/loyalty.js";
 import { z } from "zod";
 import { record, found, conflict } from "../catalog/service.js";
 import { id, requireValue as check } from "../auth/validator.js";
@@ -154,6 +155,7 @@ export async function progress(t, ctx, key, data, op) {
       t,
     );
   }
+  if (state === "COMPLETED") await reverse(t, ctx, order, key);
   await status(t, ctx, order, bill, state);
   await record(
     ctx,

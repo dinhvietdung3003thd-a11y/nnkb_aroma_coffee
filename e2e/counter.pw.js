@@ -28,6 +28,9 @@ test("P04 POS and KDS realtime + resync", async ({ page, browser }) => {
       connection = ws;
       ws.connectToServer();
     });
+    const signed = page.waitForResponse(
+      (r) => r.url().endsWith("/auth/login") && r.request().method() === "POST",
+    );
     await Promise.all([login(page), login(kitchen)]);
     await page.getByRole("link", { name: "Bán hàng" }).click();
     await kitchen.getByRole("link", { name: "Pha chế" }).click();
@@ -81,6 +84,41 @@ test("P04 POS and KDS realtime + resync", async ({ page, browser }) => {
     await expect(page.getByText(marker)).toBeVisible();
     await page.locator("summary").click();
     await expect(page.getByText(/Món #.*Đã phục vụ/)).toBeVisible();
+    if (page.viewportSize().width === 1280) {
+      const token = (await (await signed).json()).data.accessToken;
+      const create = async (path, data) => {
+        const r = await page.request.post("/api/v1/" + path, {
+          data,
+          headers: {
+            Authorization: "Bearer " + token,
+            "Idempotency-Key": randomUUID(),
+            Origin: new URL(page.url()).origin,
+          },
+        });
+        expect(r.ok(), path + " " + r.status()).toBe(true);
+        return (await r.json()).data;
+      };
+      const name = "QA" + marker.toUpperCase();
+      await create("customers", { name });
+      await create("promotions", {
+        code: name,
+        type: "FIXED",
+        status: "ACTIVE",
+        value: 1000,
+        maxUsage: 1,
+        startsAt: new Date(Date.now() - 60000).toISOString(),
+        endsAt: new Date(Date.now() + 120000).toISOString(),
+        rules: { membersOnly: true },
+      });
+      await page.getByRole("combobox", { name: "Thành viên" }).fill(name);
+      await page
+        .locator(".ant-select-item-option-content")
+        .filter({ hasText: name })
+        .click();
+      await page.getByPlaceholder(/Mã ưu đãi/).fill(name);
+      await button(page, "Áp dụng");
+      await expect(page.getByText(/Giảm 1.000 .*Còn thu/)).toBeVisible();
+    }
     await button(page, "Lập bill");
     await button(page, "Khóa bill");
     const input = page.getByLabel("Khách đưa");

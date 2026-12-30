@@ -120,6 +120,7 @@ async function apply(t, ctx, state, linkId, raw) {
     amount,
     at,
     actor: null,
+    shift: state?.attempt.shift_id ?? null,
     status: state ? "VERIFIED" : "UNMATCHED",
   });
   if (!state)

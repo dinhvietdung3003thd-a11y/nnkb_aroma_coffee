@@ -1,3 +1,7 @@
+import { cashMovement, close, review } from "../src/modules/people/shift.js";
+import { member, enroll, earn } from "../src/modules/people/loyalty.js";
+import { action, locked } from "../src/modules/orders/service.js";
+import { query } from "../src/modules/auth/repository.js";
 import { receipt } from "../src/modules/payments/invoices.js";
 import { requestRefund, progress } from "../src/modules/payments/refunds.js";
 import { randomUUID } from "node:crypto";
@@ -21,6 +25,12 @@ try {
     ctx,
     t,
   );
+  const customer = await enroll(t, ctx, "QA points");
+  await query(
+    "UPDATE orders SET customer_id=$customer WHERE id=$id",
+    { customer, id },
+    t,
+  );
   const total = Number(total_vnd);
   const [bill] = await split(t, ctx, id, { version, amounts: [total] });
   await changeBill(t, ctx, bill.id, "lock", { version: 1 });
@@ -30,9 +40,26 @@ try {
     pay({ billVersion: 2, shiftId: "999999999", tenderedVnd: total }),
     { status: 409 },
   );
-  const shift =
-    (await one("SELECT id FROM shifts WHERE active_employee=$actor", ctx, t)) ??
-    (await openShift(t, ctx, { openingCash: 100000 }));
+  await query(
+    "UPDATE shifts SET status='CLOSED' WHERE active_employee=$actor",
+    ctx,
+    t,
+  );
+  const shift = await openShift(t, ctx, { openingCash: 100000 });
+  await cashMovement(
+    t,
+    ctx,
+    shift.id,
+    { version: 1, type: "IN", amount: 15000, reason: "Test" },
+    randomUUID(),
+  );
+  await cashMovement(
+    t,
+    ctx,
+    shift.id,
+    { version: 2, type: "OUT", amount: 5000, reason: "Test" },
+    randomUUID(),
+  );
   const base = { billVersion: 2, shiftId: shift.id };
   await assert.rejects(pay({ ...base, tenderedVnd: total - 1 }), {
     status: 422,
@@ -91,6 +118,14 @@ try {
     assert.equal(pdf.subarray(0, 4).toString(), "%PDF");
     assert.deepEqual(pdf, await render());
   }
+  const points = async () =>
+    Number((await member(t, ctx.store, customer)).points);
+  assert.equal(await points(), 0);
+  await action(t, ctx, id, "complete", {
+    version: (await locked(t, ctx, id)).version,
+  });
+  await earn(t, ctx, await locked(t, ctx, id));
+  assert.equal(await points(), Math.floor(total / 10000));
   const manager = {
     ...ctx,
     actor: (
@@ -142,6 +177,30 @@ try {
       )
     ).state,
     "PARTIALLY_REFUNDED",
+  );
+  assert.equal(await points(), Math.floor((total - 10000) / 10000));
+  console.log(
+    "T28 duplicate earn, completed paid gate and refund reversal passed",
+  );
+  const report = await close(t, ctx, shift.id, {
+    version: 3,
+    countedCash: 109000,
+    reason: "QA",
+  });
+  assert.deepEqual(report, { expected: "110000", variance: "-1000" });
+  await assert.rejects(
+    cashMovement(
+      t,
+      ctx,
+      shift.id,
+      { version: 4, type: "IN", amount: 10, reason: "QA" },
+      randomUUID(),
+    ),
+    { status: 409 },
+  );
+  await review(t, manager, shift.id, { version: 4, reason: "QA checked" });
+  console.log(
+    "T30 expected cash, variance, closed register and independent review passed",
   );
   console.log(
     "Refund approval separation, original payment cap and replay passed",
