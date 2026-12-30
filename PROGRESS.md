@@ -81,10 +81,10 @@
 | P08-02 | QR table session scoped token verify/expiry/rate limit | A | P04 | T31 | DONE | Mã bàn 8 số mỗi 5 phút, JWT guest giới hạn tối đa 2 giờ và hạn phiên, kiểm tra trạng thái DB và giới hạn thử mã. T31 qua HTTP chặn QR tĩnh, PIN sai, quyền nội bộ và mã/token sau đóng bàn. |
 | P08-03 | Guest order submit/accept/track/checkout scoped | A | 02,P05 | T46, staff approval | DONE | API gửi đơn guest, nhân viên xác nhận trước pha, tracking, payOS và trạng thái theo token. T46 MySQL với adapter test đạt, 2 lần checkout chỉ tạo 1 liên kết, khách cùng bàn khác nhận 404, sau đóng nhận 401. |
 | P08-04 | Reservation overlap/no-show/contact APIs | C | P04 | booking lock, spam limit | DONE | 077–078, API đặt bàn, tự xếp, xác nhận, hủy, liên hệ và xử lý. check-booking.js tranh cùng bàn chỉ 1 thành công. booking.js kiểm tra job hết hạn, no-show ghi audit đúng một lần, giới hạn spam và SMTP test đạt. |
-| P08-05 | Home/menu/detail/mobile search/filter and cart UI | C | 01,P03 | mobile 360px responsive | BACKLOG | Chưa chạy |
-| P08-06 | QR scan landing/order status/checkout UI reuse | B+C | 02,03 | live tracking and pay | BACKLOG | Chưa chạy |
-| P08-07 | Customer account/history/loyalty/booking/contact | C | P01,P07,04 | self only, form validation | BACKLOG | Chưa chạy |
-| P08-08 | Guest security/end-to-end UAT | C | 01–07 | T31–32/T46 | BACKLOG | Chưa chạy |
+| P08-05 | Home/menu/detail/mobile search/filter and cart UI | C | 01,P03 | mobile 360px responsive | DONE | Trang chủ minh họa phin, menu API tìm kiếm và lọc, chi tiết tùy chọn, giỏ trong phiên. Chrome shop và search 6/6 ở 360/768/1280, không tràn và giữ giỏ khi tải lại. Đã xem ảnh mobile. |
+| P08-06 | QR scan landing/order status/checkout UI reuse | B+C | 02,03 | live tracking and pay | DONE | Xác nhận bàn qua mã, giỏ theo phiên, theo dõi trạng thái 4 giây, QR chờ xác minh và hóa đơn theo token. Chrome 360 staff duyệt đến thu tiền mặt, hóa đơn, đóng thu hồi đạt. T46 adapter thử đã kiểm tra hóa đơn sau QR. |
+| P08-07 | Customer account/history/loyalty/booking/contact | C | P01,P07,04 | self only, form validation | DONE | Thành viên đăng nhập trước xác nhận bàn, điểm và lịch sử đơn/đặt bàn self, form liên hệ và quản lý phản hồi. Chrome 360 tài khoản mới gọi món, thanh toán, thấy điểm và đơn của mình, đặt bàn và gửi liên hệ đạt. |
+| P08-08 | Guest security/end-to-end UAT | C | 01–07 | T31–32/T46 | DONE | T31, T32, T46 đạt. Chrome 6/6, HTTP và MySQL chống replay, phạm vi cùng bàn, duyệt trước thu, hóa đơn và chặn spam. QA dùng URL QR và adapter payOS dev, chưa có xác nhận pilot. |
 | P09-01 | Report query service metric definitions/date/filter | A | P05–07 | fixture BR-7.6 matches | BACKLOG | Chưa chạy |
 | P09-02 | Expense and profit/COGS/payment/shift/supplier reports | A | 01 | reconcile, no double count | BACKLOG | Chưa chạy |
 | P09-03 | Report export job, pagination, access controls | C | 01 | exact scope/user role | BACKLOG | Chưa chạy |
@@ -142,3 +142,7 @@ Xem docs/testing/P03.md. Tìm sản phẩm, menu, Ctrl+K, worker và fallback đ
 ## Review P07 · 30/12/2026
 
 Đã kiểm tra BR-17–19 và BR-21. Kết quả T28–30, phân quyền HTTP, POS và CRM trong docs/testing/P07.md. P03-07 còn thiếu báo cáo P09.
+
+## Review P08 · 30/12/2026
+
+Đã đối chiếu T31–32, T46, BR-20, BR-22–24. Xem docs/testing/P08.md cho kiểm tra phạm vi guest, checkout đồng thời và lịch đặt bàn. Kết quả cho môi trường dev.

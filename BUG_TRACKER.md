@@ -32,3 +32,7 @@ P0 chặn phát hành. P1 xử lý trước khi đóng phase. P2 phải có hạ
 ## 30/12/2026 · P06 và P07
 
 Đã sửa lỗi hiện form mở ca khi trạng thái ca còn đang tải. CI 52669625782 đạt. Đã sửa lỗi thiếu useWrite khi mở lịch và ánh xạ productId cho bộ lọc khuyến mãi. Giới hạn còn mở là quy trình thanh toán yêu cầu số tiền dương, chưa phát hành bill miễn phí khi giảm hết giá trị đơn.
+
+## 30/12/2026 · P08
+
+Kịch bản T46 ban đầu thử hủy đơn đã phục vụ nên nhận 409 đúng BR. Đã sửa test để xác minh giao dịch giả lập trong adapter dev, hoàn tất đơn và đóng phiên. Đã xử lý phiên QA còn mở từ lượt lỗi theo cùng quy trình.

@@ -140,11 +140,15 @@ export function Search() {
     queryFn: () => api("search/suggestions?q=" + encodeURIComponent(q)),
     enabled: q.length > 1,
   });
+  const categories = useQuery({
+    queryKey: ["public-categories"],
+    queryFn: () => api("public/categories"),
+  });
   const result = useQuery({
     queryKey: ["menuSearch", q, filters],
     queryFn: () =>
       api(
-        "search/products?" + new URLSearchParams({ ...filters, q }),
+        "public/menu?" + new URLSearchParams({ ...filters, q }),
         "GET",
         undefined,
         { full: true },
@@ -153,13 +157,8 @@ export function Search() {
   });
   const meta = result.data?.meta;
   return (
-    <div style={{ maxWidth: 1080, margin: "auto", padding: "4vw" }}>
-      <header>
-        <Link to="/" style={{ color: "inherit" }}>
-          Aroma Coffee
-        </Link>
-      </header>
-      <h1 style={{ fontSize: "clamp(36px,6vw,72px)" }}>Tìm món</h1>
+    <div>
+      <h1>Thực đơn</h1>
       <Space wrap>
         <AutoComplete
           style={{ width: 260 }}
@@ -176,6 +175,16 @@ export function Search() {
           }}
           placeholder="Tên món hoặc mã"
           allowClear
+        />
+        <Select
+          allowClear
+          placeholder="Danh mục"
+          style={{ width: 160 }}
+          options={categories.data?.map((x) => ({
+            label: x.name,
+            value: x.id,
+          }))}
+          onChange={(v) => change("category", v)}
         />
         <InputNumber
           placeholder="Giá từ"
@@ -224,31 +233,26 @@ export function Search() {
           {result.data?.data.length === 0 && (
             <Empty description="Không tìm thấy món" />
           )}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(auto-fit,minmax(min(100%,260px),1fr))",
-              gap: 18,
-              marginBlock: 32,
-            }}
-          >
+          <div className="menu-list">
             {result.data?.data.map((p) => (
-              <article
-                key={p.productId}
-                style={{ background: "white", borderRadius: 18, padding: 24 }}
-              >
-                <small>{p.category}</small>
-                <h2>{highlight(p.productName, q)}</h2>
-                <p>{p.description}</p>
+              <article key={p.productId}>
+                <div>
+                  {p.image && <img src={p.image} alt="" loading="lazy" />}
+                  <p>{p.category}</p>
+                  <h2>
+                    <Link to={"/menu/" + p.slug}>
+                      {highlight(p.productName, q)}
+                    </Link>
+                  </h2>
+                  <p>{p.description}</p>
+                </div>
                 <strong>
-                  {p.minPrice.toLocaleString("vi-VN")}
-                  {p.maxPrice !== p.minPrice
-                    ? " – " + p.maxPrice.toLocaleString("vi-VN")
-                    : ""}{" "}
-                  ₫
+                  {p.available
+                    ? (p.minPrice === p.maxPrice ? "" : "Từ ") +
+                      p.minPrice.toLocaleString("vi-VN") +
+                      " ₫"
+                    : "Tạm hết"}
                 </strong>
-                {!p.available && " · Hết món"}
               </article>
             ))}
           </div>

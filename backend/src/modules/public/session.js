@@ -1,3 +1,4 @@
+import { authService } from "../auth/service.js";
 import {
   createHmac,
   randomBytes,
@@ -59,7 +60,7 @@ export async function issue(t, cfg, c, session, version) {
     ),
   };
 }
-export async function verify(t, cfg, store, data) {
+export async function verify(t, cfg, store, data, customer = null) {
   const row = await one(
     "SELECT s.id,s.token_hash nonce,b.code,s.expires_at expiresAt FROM tables b JOIN table_sessions s ON s.active_table_key=b.id WHERE b.store_id=$store AND b.qr_public_code=$table AND s.status='OPEN' AND s.expires_at>UTC_TIMESTAMP() FOR UPDATE",
     { store, table: data.table },
@@ -77,7 +78,7 @@ export async function verify(t, cfg, store, data) {
     Math.floor(Date.now() / 1000) + 7200,
   );
   const token = jwt.sign(
-    { store, session: row.id, nonce: row.nonce, exp },
+    { store, session: row.id, nonce: row.nonce, exp, customer },
     key(cfg),
     { algorithm: "HS256", audience, jwtid: randomUUID() },
   );
@@ -102,7 +103,13 @@ export async function guest(t, cfg, store, bearer) {
       t,
     ),
   );
-  return { store, session, jti, actor: null };
+  return {
+    store,
+    session,
+    jti,
+    actor: null,
+    customer: claims.customer ?? null,
+  };
 }
 export function staffPin(r, cfg) {
   r.post(
@@ -132,7 +139,23 @@ export function guestAccess(r, cfg) {
     }),
     async (req, res) => {
       const data = verifyInput.parse(req.body);
-      res.ok(await transaction((t) => verify(t, cfg, req.store, data)));
+      let customer = null;
+      if (req.get("authorization")) {
+        const c = await authService(cfg).authenticate(
+          { store: req.store },
+          req.get("authorization").replace(/^Bearer /, ""),
+        );
+        customer =
+          (
+            await one(
+              "SELECT id FROM customers WHERE store_id=$store AND user_id=$actor",
+              c,
+            )
+          )?.id ?? null;
+      }
+      res.ok(
+        await transaction((t) => verify(t, cfg, req.store, data, customer)),
+      );
     },
   );
   r.get("/table-sessions/current", async (req, res) => {

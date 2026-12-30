@@ -1,4 +1,5 @@
-import { Search } from "./features/Search";
+import { lazy, Suspense } from "react";
+const Shop = lazy(() => import("./features/shop/Shop"));
 import {
   BrowserRouter,
   Routes,
@@ -16,11 +17,19 @@ function Screen() {
       {["pos", "orders", "kds"].map((p) => (
         <Route key={p} path={"/" + p} element={<Account key={p} />} />
       ))}
-      <Route path="/menu" element={<Search />} />
+
       <Route path="/admin/inventory" element={<Account key="inventory" />} />
       <Route path="/admin/products" element={<Account key="catalog" />} />
       <Route path="/account/*" element={<Account key={location.pathname} />} />
-      <Route path="/" element={<Status />} />
+      <Route path="/status" element={<Status />} />
+      <Route
+        path="/*"
+        element={
+          <Suspense fallback="Đang tải…">
+            <Shop />
+          </Suspense>
+        }
+      />
     </Routes>
   );
 }

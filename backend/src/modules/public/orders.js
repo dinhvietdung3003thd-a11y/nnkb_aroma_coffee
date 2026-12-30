@@ -30,8 +30,24 @@ async function owned(t, c, token) {
 async function track(t, c, token) {
   const row = await owned(t, c, token);
   const o = await details(c, row.id, t);
+  const receipts = await query(
+    "SELECT i.invoice_no code,i.issued_at issuedAt,i.total_vnd total,i.snapshot_json snapshot FROM invoices i JOIN bills b ON b.id=i.bill_id WHERE b.order_id=$id AND i.store_id=$store ORDER BY i.id",
+    { id: row.id, store: c.store },
+    t,
+  );
   return {
     code: o.code,
+    receipts: receipts.map((r) => ({
+      code: r.code,
+      issuedAt: r.issuedAt,
+      total: Number(r.total),
+      shop: r.snapshot.shop.name,
+      lines: r.snapshot.items.map((i) => ({
+        name: i.snapshot.name,
+        qty: i.qty,
+        amount: Number(i.amount),
+      })),
+    })),
     status: o.status,
     paymentStatus: o.paymentStatus,
     total: o.total,
@@ -40,7 +56,7 @@ async function track(t, c, token) {
     canPay:
       o.paymentStatus === "UNPAID" &&
       !["CANCELLED", "COMPLETED", "PENDING"].includes(o.status) &&
-      (o.status === "SERVED" || !!o.prepay),
+      (o.status === "SERVED" || o.prepay === true || o.prepay === 1),
     items: o.items.map(({ status, snapshot: s }) => ({
       status,
       name: s.name,
@@ -86,8 +102,8 @@ export function guestOrders(r, cfg, provider = payos(process.env)) {
         tableSessionId: c.session,
       });
       await query(
-        "UPDATE orders SET public_token_hash=$hash WHERE id=$id",
-        { hash: hash(c, token), id: order.id },
+        "UPDATE orders SET public_token_hash=$hash,customer_id=$customer WHERE id=$id",
+        { hash: hash(c, token), id: order.id, customer: c.customer },
         t,
       );
       return { id: order.id };

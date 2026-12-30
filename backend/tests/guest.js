@@ -140,6 +140,7 @@ try {
     ],
   });
   assert.equal((await call(path + "/payment")).paymentStatus, "PAID");
+  assert.equal((await call(path)).receipts[0].total, expectedTotal);
   await transaction(async (t) => {
     const row = await one("SELECT version FROM orders WHERE id=$id", o, t);
     await action(t, c, o.id, "complete", { version: row.version });
