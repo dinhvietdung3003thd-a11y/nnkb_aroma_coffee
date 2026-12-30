@@ -52,3 +52,9 @@ Kịch bản T46 ban đầu thử hủy đơn đã phục vụ nên nhận 409 �
 ## P12
 
 Đã sửa định vị biểu đồ nhầm icon trong Playwright, đạt 3/3. Thiếu ETA đơn nhập và lịch sử thực để hiệu chỉnh dự báo.
+
+## P13
+
+- Đã sửa Nginx không ghi được PID khi bỏ quyền root. HTTPS smoke 4/4.
+- Đã sửa tải thừa mã quản trị và dịch chuyển menu khi nhận cờ chatbot. Lighthouse trang chủ 98/100.
+- Chờ kiểm tra T40 đầy đủ, máy in, staging, cảnh báo ngoài máy và phục hồi từ bản sao ngoài máy. Theo dõi tại docs/pilot.md.

@@ -12,7 +12,7 @@ try {
   const embeddings = hybrid ? await vectors(names, "passage") : null;
   let degraded = 0;
   await createIndex(es, index);
-  for (let i = 0; i < 10000; i += 500) {
+  for (let i = 0; i < 50000; i += 500) {
     const operations = [];
     for (let j = i; j < i + 500; j++) {
       const name = names[j % names.length];
@@ -74,7 +74,11 @@ try {
   }
   console.log(
     { hybrid, degraded },
-    "synthetic 10k, concurrency 50, n=250, p95 (ms)",
+    "synthetic 50k, concurrency 50, n=250, p95 (ms)",
+    {
+      cold: times.slice(0, 50).sort((a, b) => a - b)[47],
+      warm: times.slice(50).sort((a, b) => a - b)[189],
+    },
     times.sort((a, b) => a - b)[237],
   );
 } finally {

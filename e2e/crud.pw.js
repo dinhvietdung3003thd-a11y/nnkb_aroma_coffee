@@ -14,7 +14,8 @@ test("Create edit detail delete and restore product", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   const code = "QA-" + randomUUID().slice(0, 8).toUpperCase();
   await dialog.locator("#code").fill(code);
-  await dialog.locator("#productName").fill("Cà phê " + code);
+  const label = "Cà phê " + code + " L'été <Blend> 50%";
+  await dialog.locator("#productName").fill(label);
   await dialog.locator("#price").fill("36000");
   await dialog.locator("#productType").click();
   await page
@@ -25,9 +26,13 @@ test("Create edit detail delete and restore product", async ({ page }) => {
   await dialog.getByRole("button", { name: "Lưu" }).click();
   await expect(dialog).toBeHidden();
   const search = page.getByPlaceholder("Tìm tên, mã, mô tả");
-  await search.fill(code);
+  await search.fill(label);
   await search.press("Enter");
   const row = page.locator("tbody tr[data-row-key]").filter({ hasText: code });
+  await expect(row.getByText(label, { exact: true })).toBeVisible();
+  await expect(row.locator("blend")).toHaveCount(0);
+  await search.fill(code);
+  await search.press("Enter");
   await row.getByRole("button", { name: "Sửa" }).click();
   await dialog.locator("#price").fill("38000");
   await page.keyboard.press("Alt+s");

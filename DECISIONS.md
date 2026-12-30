@@ -57,3 +57,7 @@ Dùng Tesseract vie mặc định sau so sánh với vie+eng trên 30 mẫu. PO 
 ## P12
 
 So sánh sai số theo thời gian. Giữ ngày chưa quan sát ở trạng thái thiếu. Không tự đặt hàng. FORECAST_WEEKLY chỉ bật sau lần chạy thủ công.
+
+## P13
+
+Giữ image release theo SHA, chỉ triển khai từ main sau CI và duyệt môi trường riêng. Không hạ schema. Bản sao mã hóa độc lập với khóa do vận hành giữ. Drill dùng MySQL cách ly và không thay đổi dấu thời gian backup thật. Quyết định chưa mở pilot cho tới khi đủ bằng chứng nghiệm thu.

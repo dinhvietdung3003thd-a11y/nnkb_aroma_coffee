@@ -1,7 +1,11 @@
 import { db } from "../src/database/index.js";
 import { grants } from "../src/modules/auth/roles.js";
 import bcrypt from "bcryptjs";
-export async function seedIdentity(transaction, hash) {
+export async function seedIdentity(
+  transaction,
+  hash,
+  email = "owner@aroma.test",
+) {
   const sql = async (query, bind = {}) =>
     (await db.query(query, { transaction, bind }))[0];
   const [{ id: store }] = await sql(
@@ -40,12 +44,12 @@ export async function seedIdentity(transaction, hash) {
   );
   if (!owner) {
     await sql(
-      "INSERT INTO users(store_id,email,display_name,password_hash) VALUES($store,'owner@aroma.test','Aroma Owner',$hash)",
-      { store, hash },
+      "INSERT INTO users(store_id,email,display_name,password_hash) VALUES($store,$email,'Aroma Owner',$hash)",
+      { store, hash, email },
     );
     await sql(
-      "INSERT INTO user_roles(store_id,user_id,role_id) SELECT $store,u.id,r.id FROM users u JOIN roles r ON r.store_id=u.store_id WHERE u.store_id=$store AND u.email='owner@aroma.test' AND r.code='OWNER'",
-      { store },
+      "INSERT INTO user_roles(store_id,user_id,role_id) SELECT $store,u.id,r.id FROM users u JOIN roles r ON r.store_id=u.store_id WHERE u.store_id=$store AND u.email=$email AND r.code='OWNER'",
+      { store, email },
     );
   }
 }

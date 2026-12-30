@@ -160,6 +160,8 @@
     width: 100%;
     font-size: 14px;
     gap: 10px 14px;
+    min-height: 52px;
+    align-content: center;
   }
   .menu-list article {
     grid-template-columns: 1fr;
