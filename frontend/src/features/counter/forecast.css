@@ -1,0 +1,88 @@
+.forecast-row,
+.curve-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  justify-content: space-between;
+  margin: 16px 0;
+}
+.forecast-row label {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 124px;
+  min-width: 0;
+  font-size: 14px;
+}
+.forecast .ant-select,
+.forecast .ant-input-number {
+  width: 100%;
+  min-width: 0;
+}
+.forecast .ant-btn,
+.forecast .ant-select,
+.forecast .ant-input-number-input {
+  min-height: 40px;
+}
+.forecast p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.projection {
+  padding: clamp(14px, 3vw, 32px);
+  background: white;
+  border-top: 4px solid var(--leaf);
+}
+.projection small {
+  display: block;
+  margin-bottom: 20px;
+  letter-spacing: 0.06em;
+}
+.forecast h2 {
+  font: normal 28px Georgia;
+  margin: 22px 0 8px;
+}
+.curve-legend {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  align-items: center;
+}
+.curve-legend b,
+.curve-legend strong {
+  color: var(--leaf);
+}
+.curve-legend b:nth-child(2) {
+  color: var(--clay);
+}
+.projection svg[role="img"] {
+  width: 100%;
+  display: block;
+}
+.forecast details,
+.needs article {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.forecast summary {
+  cursor: pointer;
+  color: var(--leaf);
+}
+.needs article {
+  background: white;
+  padding: 12px 20px;
+}
+.needs article .curve-legend {
+  margin: 0;
+}
+.needs strong {
+  font-size: 22px;
+}
+@media (max-width: 500px) {
+  .forecast-row label {
+    flex-basis: 100%;
+  }
+  .forecast-row .ant-select {
+    max-width: 100%;
+  }
+}

@@ -1,3 +1,4 @@
+import { forecastRoutes } from "./modules/forecast/routes.js";
 import { businessRoutes } from "./modules/ai/business.js";
 import { ocrRoutes } from "./modules/ocr/routes.js";
 import { chatRoutes, purgeChats } from "./modules/ai/chat.js";
@@ -31,6 +32,7 @@ const stopStock = monitor();
 const server = createApp({
   routes: Router()
     .use("/auth", authRoutes(authConfig(process.env)))
+    .use("/ai/forecast", forecastRoutes(authConfig(process.env)))
     .use("/ai/business", businessRoutes(authConfig(process.env)))
     .use("/ai/ocr", ocrRoutes(authConfig(process.env)))
     .use("/ai", chatRoutes(authConfig(process.env)))

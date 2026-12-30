@@ -109,13 +109,13 @@
 | P11-06 | Business assistant report tools scoped/read-only | A+C | P09,P10 | known numeric answers | DONE | Trợ lý chỉ đọc, kiểm quyền ai.business và report.read, giới hạn 90 ngày, hiển thị nguồn và đơn vị. T37 36 câu với 51 số khớp service báo cáo, từ chối 4 câu lệnh sai. Chờ nối dữ liệu dự báo P12. |
 | P11-07 | Business chat UI cited report/filter/drill-down | B+C | 06 | role access | DONE | UI Hỏi báo cáo có kỳ, KPI, biểu đồ, nguồn kèm giờ UTC+7, liên kết mở đúng bộ lọc và quyền xuất riêng. Chrome đạt 3/3, đã xem ảnh ba cỡ. |
 | P11-08 | OCR dataset/assistant evaluation & PII security | C | 01–07 | T36–37, metrics | DONE | 30 hóa đơn tổng hợp, CER 1,41%, WER 13,15%, dòng cấu trúc 58/60. T36 100/100 sai tổng, không đổi tồn. T37 36 câu, 51 giá trị khớp, chặn thu ngân và khách. Xem giới hạn ở docs/testing/P11.md. |
-| P12-01 | Dataset export per variant/date, stockout/holiday flags | A | P09 | anonymized and no leakage | BACKLOG | Chưa chạy |
-| P12-02 | Python baseline/seasonal rolling backtest | C | 01 | MAE/RMSE/WAPE | BACKLOG | Chưa chạy |
-| P12-03 | Train optional ML model, compare/choose fallback | C | 02 | actual baseline comparison | BACKLOG | Chưa chạy |
-| P12-04 | Forecast job/version/metrics persistence/predict | C | 03 | reproducible artifact | BACKLOG | Chưa chạy |
-| P12-05 | Convert forecasts to ingredient recommendation | A+C | 04,P06 | deterministic recipe calculation | BACKLOG | Chưa chạy |
-| P12-06 | Forecast dashboard actual/prediction/horizon/limitations | B | 04,05 | no auto purchase | BACKLOG | Chưa chạy |
-| P12-07 | Insufficient data and synthetic demo evaluation | C | 01–06 | T38, labels honest | BACKLOG | Chưa chạy |
+| P12-01 | Dataset export per variant/date, stockout/holiday flags | A | P09 | anonymized and no leakage | DONE | Xuất 112 ngày đến hết hôm qua UTC+7, chỉ mã biến thể và dữ liệu ngày. Theo dõi hết hàng, lịch và ca mở. T38 kiểm tra 55 biến thể, ngày thiếu, ngày hết, không PII và chặn ngày tương lai. |
+| P12-02 | Python baseline/seasonal rolling backtest | C | 01 | MAE/RMSE/WAPE | DONE | Dùng giá trị cuối, trung bình 7 quan sát và chu kỳ tuần. 3 pytest kiểm tra chia theo thời gian, bỏ ngày thiếu, MAE/RMSE/WAPE và mẫu số 0. |
+| P12-03 | Train optional ML model, compare/choose fallback | C | 02 | actual baseline comparison | DONE | So sánh Random Forest, Holt–Winters và 3 baseline trên cùng các lát thời gian. 6 pytest đạt. Chuỗi tuần tổng hợp 112 ngày chọn seasonal naive, không suy diễn độ chính xác thực tế. |
+| P12-04 | Forecast job/version/metrics persistence/predict | C | 03 | reproducible artifact | DONE | Migration 088 và 089, BullMQ lưu snapshot, hash, phiên bản, chỉ số và dự báo, lịch tuần tùy bật. HTTP run #1 idempotent 55 biến thể thành công, cảnh báo thiếu dữ liệu, không tạo số cho biến thể chưa có lịch sử. |
+| P12-05 | Convert forecasts to ingredient recommendation | A+C | 04,P06 | deterministic recipe calculation | DONE | Đề xuất theo công thức đang hiệu lực, hao hụt, tồn còn hạn trừ giữ chỗ và PO đã đặt chưa nhận. Kỳ 1–14, an toàn và quy cách điều chỉnh được. Test 3 nguyên liệu, làm tròn và chặn âm đạt. |
+| P12-06 | Forecast dashboard actual/prediction/horizon/limitations | B | 04,05 | no auto purchase | DONE | Biểu đồ, lịch sử, kỳ dự báo, sai số và nguyên liệu. Chrome 3/3 đạt, không đặt PO. |
+| P12-07 | Insufficient data and synthetic demo evaluation | C | 01–06 | T38, labels honest | DONE | T38 đạt 6 pytest, job 10 thành công trên 55 biến thể. Không công bố độ chính xác thực tế. |
 | P13-01 | Regression all EDU/BR/test cases, fix bugs | A+B+C | all | T01–48 result matrix | BACKLOG | Chưa chạy |
 | P13-02 | Security review RBAC/CSRF/XSS/SQLi/upload/AI/secrets | A+C | 01 | no unresolved high exploitable issues | BACKLOG | Chưa chạy |
 | P13-03 | Load/DB EXPLAIN/ES benchmark/frontend Lighthouse | A+B | 01 | documented environment and metrics | BACKLOG | Chưa chạy |
@@ -158,3 +158,7 @@ P09 CI đã xanh sau đồng bộ trạng thái ca. P10 ESLint, 11 Vitest, build
 ## Review P11
 
 CI #11 P10 đã xanh. Đạt 11 Vitest, ESLint, Vite, 8 pytest trong Docker (1 test trọng số E5 bỏ qua trong container, chạy riêng trên host), Chrome 6/6, kiểm tra T36–37. Xem docs/testing/P11.md. Chưa có ClamAV thật. Dự báo nối trong P12.
+
+## Review P12
+
+CI #12 của P11 đạt. P12 đạt ESLint, 11 Vitest, build, 11 pytest trên host (4 bỏ qua), Chrome 3/3, MySQL và job thật. Xem docs/testing/P12.md.

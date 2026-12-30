@@ -1,3 +1,4 @@
+const Forecast = lazy(() => import("./counter/Forecast"));
 const Business = lazy(() => import("./counter/Business"));
 import { Inbox } from "./Inbox";
 import { GlobalSearch } from "./Search";
@@ -30,6 +31,7 @@ import "./account.css";
 const pages = {
   pos: ["Bán hàng"],
   orders: ["Đơn hàng"],
+  forecast: ["Dự báo"],
   business: ["Hỏi báo cáo"],
   ocr: ["Đọc hóa đơn"],
   reports: ["Báo cáo"],
@@ -136,7 +138,10 @@ export function Account() {
     enabled: !!user,
     retry: false,
   });
-  if (!ready || (user && ["ocr", "business"].includes(page) && flags.isLoading))
+  if (
+    !ready ||
+    (user && ["ocr", "business", "forecast"].includes(page) && flags.isLoading)
+  )
     return <Spin fullscreen />;
   const visible = user
     ? [
@@ -145,6 +150,9 @@ export function Account() {
         user.permissions.includes("ai.business") &&
         user.permissions.includes("report.read")
           ? ["business"]
+          : []),
+        ...(flags.data?.forecast && user.permissions.includes("ai.forecast")
+          ? ["forecast"]
           : []),
         ...(flags.data?.ocr && user.permissions.includes("ai.ocr")
           ? ["ocr"]
@@ -297,11 +305,13 @@ export function Account() {
               : page === "products"
                 ? "QUẢN TRỊ / THỰC ĐƠN"
                 : user
-                  ? page === "business"
-                    ? "BÁO CÁO / PHÂN TÍCH"
-                    : page === "ocr"
-                      ? "KHO / ĐỐI CHIẾU"
-                      : "QUẢN LÝ TÀI KHOẢN"
+                  ? page === "forecast"
+                    ? "KHO / NHU CẦU"
+                    : page === "business"
+                      ? "BÁO CÁO / PHÂN TÍCH"
+                      : page === "ocr"
+                        ? "KHO / ĐỐI CHIẾU"
+                        : "QUẢN LÝ TÀI KHOẢN"
                   : "AROMA • THÀNH VIÊN"}
           </small>
           <h1>{title}</h1>
@@ -335,6 +345,11 @@ export function Account() {
           {["pos", "orders", "kds"].includes(page) && (
             <Suspense fallback={<Spin />}>
               <Counter key={location.search} page={page} user={user} />
+            </Suspense>
+          )}
+          {page === "forecast" && (
+            <Suspense fallback={<Spin />}>
+              <Forecast user={user} />
             </Suspense>
           )}
           {page === "business" && (

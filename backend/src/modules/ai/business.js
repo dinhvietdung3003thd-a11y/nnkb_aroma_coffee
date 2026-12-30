@@ -1,3 +1,5 @@
+import { latest } from "../forecast/routes.js";
+import { recommendations } from "../forecast/recommend.js";
 import { Router } from "express";
 import { z } from "zod";
 import { staffAccess } from "../catalog/routes.js";
@@ -121,7 +123,29 @@ export async function business(ctx, input) {
       "FORBIDDEN",
       "Thiếu quyền dự báo",
     );
-    return { message: "Chưa có bản dự báo được duyệt cho cửa hàng.", rows: [] };
+    check(
+      ctx.user.permissions.includes("stock.read"),
+      403,
+      "FORBIDDEN",
+      "Thiếu quyền kho",
+    );
+    const run = enabled("FORECAST") && (await latest(ctx.store));
+    if (!run) return { message: "Chưa có bản dự báo cho cửa hàng.", rows: [] };
+    const rec = await recommendations(ctx.store, { runId: run.id });
+    return {
+      title: "Đề xuất nguyên liệu",
+      asOf: new Date(),
+      source: "forecast/" + run.id,
+      route: "/account/forecast?run=" + run.id,
+      rows: rec.rows
+        .slice(0, 10)
+        .map((x) => ({ label: x.name, value: x.suggested, unit: x.unit })),
+      message:
+        rec.warning ??
+        (rec.rows.length
+          ? "Ước tính sau trừ tồn và hàng đang về. Kiểm tra lịch sử trước khi đặt hàng."
+          : "Chưa đủ dữ liệu dự báo."),
+    };
   }
   if (kind === "alerts") {
     check(
