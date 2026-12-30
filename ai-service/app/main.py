@@ -1,4 +1,4 @@
-from . import embeddings, ocr
+from . import embeddings, ocr, forecast
 from fastapi import FastAPI
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -6,6 +6,7 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 app.include_router(embeddings.router)
 app.include_router(ocr.router)
+app.include_router(forecast.router)
 
 
 @app.get("/healthz")

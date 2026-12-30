@@ -190,6 +190,12 @@ export async function refresh(t, store, product) {
     const value =
       v.status === "ACTIVE" ? await availability(t, store, v.id) : "0";
     if (!index) quantity = value;
+    if (v.status === "ACTIVE" && new D(value).lte(0))
+      await query(
+        "INSERT INTO demand_observations(store_id,variant_id,business_date,stockout) VALUES($store,$id,DATE(UTC_TIMESTAMP()+INTERVAL 7 HOUR),1) ON DUPLICATE KEY UPDATE stockout=1",
+        { store, id: v.id },
+        t,
+      );
     await query(
       "UPDATE product_variants SET available_qty=$value WHERE id=$id",
       { id: v.id, value },

@@ -43,3 +43,7 @@ Thêm tìm theo câu, Hỏi quầy, giới hạn chi phí, vector E5 và benchma
 ## P11
 
 OCR chứng từ tiếng Việt, hàng đợi, đối chiếu và tạo đơn mua nháp. Trợ lý báo cáo chỉ đọc với nguồn, kỳ và liên kết xuất.
+
+## P12
+
+Dự báo 7/14 ngày, lịch sử và đề xuất mua nguyên liệu. Migration 086–089.

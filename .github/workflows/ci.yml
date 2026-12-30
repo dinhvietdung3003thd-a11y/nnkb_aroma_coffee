@@ -32,7 +32,7 @@ jobs:
       - run: docker compose run --rm migrate node backend/tests/orders.js
       - run: docker compose run --rm migrate node backend/tests/reservation.js
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --workers=1 --grep-invert 'P04|P06|P07|P08|P09|P10|P11'
+      - run: npx playwright test --workers=1 --grep-invert 'P04|P06|P07|P08|P09|P10|P11|P12'
       - run: docker compose restart backend && docker compose up -d --wait
       - run: npx playwright test --workers=1 --grep 'P04|P06|P07'
       - run: node --env-file=.env scripts/check-counter.js
@@ -79,9 +79,13 @@ jobs:
       - run: docker compose --profile ai run --rm --no-deps -v "./ai-service:/srv:ro" ai-service python -m pytest tests/test_ocr.py -q -p no:cacheprovider
       - run: |
           docker compose --profile ai run --rm -T --no-deps -v "./ai-service:/srv:ro" ai-service python -c "from tests.test_ocr import invoice; import sys; sys.stdout.buffer.write(invoice()[0])" > .local/ocr.png
-          AI_OCR=true AI_BUSINESS=true docker compose --profile ai up -d --wait
+          AI_FORECAST=true AI_OCR=true AI_BUSINESS=true docker compose --profile ai up -d --wait
           docker compose restart nginx
       - run: node --env-file=.env scripts/check-ocr.js
       - run: npx playwright test --workers=1 --grep 'P11'
+      - run: docker compose run --rm migrate node backend/tests/demand.js
+      - run: node --env-file=.env scripts/check-forecast.js
+      - run: docker compose run --rm migrate node backend/tests/recommend.js
+      - run: npx playwright test --workers=1 --grep 'P12'
       - if: always()
         run: docker compose --profile ai --profile search down

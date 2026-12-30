@@ -53,3 +53,7 @@ Giữ BM25 mặc định vì RRF giảm MRR. Gộp đọc trùng chỉ khi đang
 ## P11
 
 Dùng Tesseract vie mặc định sau so sánh với vie+eng trên 30 mẫu. PO lấy tạm tính trước thuế, giữ thuế và tổng trong chứng từ đối chiếu và audit. Tệp dev giữ 7 ngày, cấu hình từ 1–90 ngày. Luôn xác nhận thủ công.
+
+## P12
+
+So sánh sai số theo thời gian. Giữ ngày chưa quan sát ở trạng thái thiếu. Không tự đặt hàng. FORECAST_WEEKLY chỉ bật sau lần chạy thủ công.

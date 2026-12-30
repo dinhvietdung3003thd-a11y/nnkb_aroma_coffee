@@ -48,3 +48,7 @@ Kịch bản T46 ban đầu thử hủy đơn đã phục vụ nên nhận 409 �
 ## P11
 
 Đã sửa đọc JPEG, đơn vị dính số, ảnh xem trước bị CSP chặn, cạnh tranh khóa PDF và timeout khi quầy mở ca. OCR có thể nhầm l và 1, phải xem lại. Còn cảnh báo Vite chunk lớn và Starlette TestClient.
+
+## P12
+
+Đã sửa định vị biểu đồ nhầm icon trong Playwright, đạt 3/3. Thiếu ETA đơn nhập và lịch sử thực để hiệu chỉnh dự báo.

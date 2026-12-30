@@ -154,6 +154,7 @@ export function chatRoutes(cfg) {
   });
   r.get("/features", (_req, res) =>
     res.ok({
+      forecast: enabled("FORECAST"),
       ocr: enabled("OCR"),
       business: enabled("BUSINESS"),
       chat: enabled("CHAT"),
