@@ -1,0 +1,13 @@
+CREATE TABLE work_schedules (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  employee_id BIGINT UNSIGNED NOT NULL,
+  starts_at DATETIME(6) NOT NULL,ends_at DATETIME(6) NOT NULL,
+  clock_in DATETIME(6),clock_out DATETIME(6),CHECK(starts_at<ends_at),INDEX(employee_id,starts_at),
+  FOREIGN KEY(store_id,employee_id) REFERENCES employees(store_id,id),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

@@ -1,3 +1,4 @@
+import { active } from "../people/shift.js";
 import { once } from "../catalog/bulk.js";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -44,6 +45,13 @@ const providers = {
   },
 };
 export async function openShift(t, ctx, { openingCash }) {
+  conflict(
+    await one(
+      "SELECT id FROM employees WHERE user_id=$actor AND store_id=$store AND status='ACTIVE' FOR UPDATE",
+      ctx,
+      t,
+    ),
+  );
   await query(
     "INSERT INTO shifts(store_id,employee_id,opening_cash) VALUES($store,$actor,$openingCash)",
     { ...ctx, openingCash },
@@ -57,13 +65,7 @@ export async function settle(t, ctx, key, data, retry, provider) {
   const { order, bill } = await lockBill(t, ctx, key);
   const due = await payable(t, order, bill, data.billVersion);
   const shift = data.shiftId;
-  conflict(
-    await one(
-      "SELECT id FROM shifts WHERE store_id=$store AND employee_id=$actor AND id=$shift AND status='OPEN' FOR UPDATE",
-      { ...ctx, shift },
-      t,
-    ),
-  );
+  await active(t, ctx, shift);
   const amount = data.allocationVnd ?? due;
   conflict(amount <= due);
   const evidence = providers[provider].verify(data, amount);
@@ -72,11 +74,12 @@ export async function settle(t, ctx, key, data, retry, provider) {
     key,
     amount,
     provider,
+    shift,
     hash: fingerprint(ctx, retry, provider),
     version: bill.version,
   };
   await query(
-    "INSERT INTO payment_attempts(store_id,bill_id,provider,amount_vnd,status,idempotency_key,bill_version,actor_id) VALUES($store,$key,$provider,$amount,'PAID',$hash,$version,$actor)",
+    "INSERT INTO payment_attempts(store_id,bill_id,provider,amount_vnd,status,idempotency_key,bill_version,actor_id,shift_id) VALUES($store,$key,$provider,$amount,'PAID',$hash,$version,$actor,$shift)",
     bind,
     t,
   );

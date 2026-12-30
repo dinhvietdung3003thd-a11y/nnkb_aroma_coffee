@@ -31,9 +31,9 @@ jobs:
       - run: docker compose run --rm migrate node backend/tests/orders.js
       - run: docker compose run --rm migrate node backend/tests/reservation.js
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --workers=1 --grep-invert 'P04|P06'
+      - run: npx playwright test --workers=1 --grep-invert 'P04|P06|P07'
       - run: docker compose restart backend && docker compose up -d --wait
-      - run: npx playwright test --workers=1 --grep 'P04|P06'
+      - run: npx playwright test --workers=1 --grep 'P04|P06|P07'
       - run: node --env-file=.env scripts/check-counter.js
       - run: docker compose run --rm migrate node backend/tests/payment-schema.js
       - run: docker compose run --rm migrate node backend/tests/bills.js
@@ -50,5 +50,9 @@ jobs:
       - run: docker compose run --rm migrate node backend/tests/stock-race.js
       - run: docker compose run --rm migrate node backend/tests/monitor.js
       - run: node --env-file=.env scripts/check-stock.js
+      - run: docker compose run --rm migrate node backend/tests/promo.js
+      - run: docker compose restart backend && docker compose up -d --wait
+      - run: node --env-file=.env scripts/check-people.js
+      - run: node --env-file=.env scripts/check-shift.js
       - if: always()
         run: docker compose down

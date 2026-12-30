@@ -75,6 +75,13 @@ export function searchRoutes(cfg) {
       );
       for (const row of rows) data.push({ type: name, ...row });
     }
+    if (can("customer.read")) {
+      const rows = await query(
+        "SELECT id,code,name label FROM customers WHERE store_id=$store AND (LOCATE($q,name)>0 OR LOCATE($q,code)>0) LIMIT 5",
+        { store: req.store, q },
+      );
+      for (const row of rows) data.push({ type: "customer", ...row });
+    }
     if (can("invoice.read")) {
       const rows = await query(
         "SELECT id,invoice_no code,status label FROM invoices WHERE store_id=$store AND LOCATE($q,invoice_no)>0 LIMIT 5",

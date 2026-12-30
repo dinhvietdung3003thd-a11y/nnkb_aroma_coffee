@@ -1,3 +1,4 @@
+import { peopleRoutes } from "./modules/people/routes.js";
 import { monitor } from "./workers/stock.js";
 import { inventoryRoutes } from "./modules/inventory/routes.js";
 import { startReconciliation } from "./workers/reconcile.js";
@@ -22,6 +23,7 @@ const server = createApp({
     .use(orderRoutes(authConfig(process.env)))
     .use(paymentRoutes(authConfig(process.env)))
     .use(inventoryRoutes(authConfig(process.env)))
+    .use(peopleRoutes(authConfig(process.env)))
     .use(adminRoutes(authConfig(process.env))),
   probe: () => db.query("SELECT id FROM stores LIMIT 1"),
 }).listen(3000);

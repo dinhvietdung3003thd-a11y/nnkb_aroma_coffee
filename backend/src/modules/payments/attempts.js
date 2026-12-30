@@ -1,3 +1,4 @@
+import { active } from "../people/shift.js";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { one, query, transaction } from "../auth/repository.js";
@@ -35,18 +36,20 @@ export async function attempt(ctx, key) {
 export async function reserve(t, ctx, key, data, retry) {
   const { order, bill } = await lockBill(t, ctx, key);
   const due = await payable(t, order, bill, data.billVersion);
+  const shift = (await active(t, ctx)).id;
   const amount = data.allocationVnd ?? due;
   conflict(amount <= due);
   const bind = {
     ...ctx,
     key,
+    shift,
     hash: fingerprint(ctx, retry, "PAYOS"),
     version: bill.version,
     amount,
     code: randomInt(100000000, 1000000000000),
   };
   await query(
-    "INSERT INTO payment_attempts(store_id,bill_id,provider,provider_order_code,amount_vnd,status,idempotency_key,bill_version,actor_id,expires_at) VALUES($store,$key,'PAYOS',$code,$amount,'CREATING',$hash,$version,$actor,UTC_TIMESTAMP()+INTERVAL 10 MINUTE)",
+    "INSERT INTO payment_attempts(store_id,bill_id,provider,provider_order_code,amount_vnd,status,idempotency_key,bill_version,actor_id,shift_id,expires_at) VALUES($store,$key,'PAYOS',$code,$amount,'CREATING',$hash,$version,$actor,$shift,UTC_TIMESTAMP()+INTERVAL 10 MINUTE)",
     bind,
     t,
   );

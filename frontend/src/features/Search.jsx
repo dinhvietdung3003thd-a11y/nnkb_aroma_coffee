@@ -93,6 +93,13 @@ export function GlobalSearch() {
                 >
                   {r.code} · {r.label}
                 </Link>
+              ) : r.type === "customer" ? (
+                <Link
+                  onClick={() => setOpen(false)}
+                  to={"/account/people?customer=" + r.id}
+                >
+                  Khách hàng · {highlight(r.label, q)}
+                </Link>
               ) : r.type === "order" ? (
                 <Link onClick={() => setOpen(false)} to={"/orders?id=" + r.id}>
                   Đơn {r.code} · {r.label}

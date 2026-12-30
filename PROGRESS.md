@@ -36,7 +36,7 @@
 | P03-04 | Search repository BM25/exact/fuzzy/prefix/synonyms/range | C | 01 | query test matrix | DONE | BM25, exact code, synonym, fuzzy và prefix, nested price. Tìm coffee, matchaa, tra dao và SP001 đạt. |
 | P03-05 | Facets, suggestion, sort, hydration and MySQL fallback | C | 04 | T11–12 | DONE | Lọc, facets, sort, hydrate MySQL. Tắt kết nối ES trong process test trả degraded true và SP001. Giá variant 40.000 đúng. |
 | P03-06 | Search UI autocomplete/debounce, filters/range/highlight | B | 04 | no stale responses, mobile | DONE | Menu autocomplete 250 ms, lọc giá, sort và highlight text. E2E 3 viewport đạt. |
-| P03-07 | Global search Ctrl+K permission-scoped resource adapters | B+C | 05 | denied resource invisible | REVIEW | Ctrl+K sản phẩm và nhân viên có quyền, E2E 3 viewport đạt. Chưa có order, invoice, ingredient, supplier, customer hoặc báo cáo trước P04–09. |
+| P03-07 | Global search Ctrl+K permission-scoped resource adapters | B+C | 05 | denied resource invisible | REVIEW | Đã có sản phẩm, nhân viên, đơn, hóa đơn, nguyên liệu, nhà cung cấp và khách hàng theo quyền. Còn báo cáo P09. Chờ kiểm thử liên kết khách hàng. |
 | P03-08 | Benchmark lexical, index lag and outage/retry | C | 02–07 | metrics + test results | DONE | 94 ca dev, 10k synthetic 50 đồng thời p95 ES 163 ms. p95 20 sự kiện tới SENT 552 ms. Kết nối lỗi, retry qua worker thật và stale version đạt. |
 | P04-01 | Areas/tables/sessions/orders/items/history migrations | A | P02 | one active session and FK | DONE | 026–032, 2 khu, 20 bàn, khóa duy nhất phiên đang mở. MySQL migrate và seed đạt. |
 | P04-02 | Session open/close/move/merge transactional service | A | 01 | T14, no orphan orders | DONE | Khóa theo thứ tự, chuyển ghép đóng, audit, outbox. T14 chạy song song một thành công một 409. Chuyển ghép đóng đạt. |
@@ -70,13 +70,13 @@
 | P06-09 | Supplier/PO/receipt UI | C | 05 | partial receive | DONE | Nhà cung cấp, liên kết, tạo sửa PO, đặt, nhập từng phần và xác nhận. Chrome 3 kích thước mở tab đạt. MySQL T26 đạt. |
 | P06-10 | Integrate inventory alert/index fanout/POS disable | C | 03,P03 | out-of-stock variant and filter | DONE | Cache khả dụng theo size, fanout outbox, POS loại size hết, SQL và ES theo variant, quét cảnh báo và hết hạn. Monitor chống trùng và bộ lọc SP030 khi giữ hết đạt. |
 | P06-11 | Concurrency/stress and cost reconciliation tests | C | 01–10 | T24–27, ledger invariant | DONE | T24–27 và 8 giao dịch tranh tồn, không lệch balance/lot/ledger. 9 Chrome đạt. HTTP check-stock, lint, 11 Vitest, pytest và build đạt. Xem docs/testing/P06.md. |
-| P07-01 | Customer/loyalty/tier/promotion/employee/shift schema | A | P05 | keys and policy | BACKLOG | Chưa chạy |
-| P07-02 | Points ledger/tier and refund reversal | C | 01,P05 | T28 | BACKLOG | Chưa chạy |
-| P07-03 | Promotion eligibility/calculation/usage reservation/stacking | A | 01,P04 | T29, snapshots | BACKLOG | Chưa chạy |
-| P07-04 | Shift open/cash movements/close/variance reconcile | A | 01,P05 | T30; integrate cashier required shift | BACKLOG | Chưa chạy |
-| P07-05 | Customer list/detail/tier/promo UI | B+C | 02,03 | masked PII, valid scopes | BACKLOG | Chưa chạy |
-| P07-06 | Employee/shift UI and permissions | B | 04 | role-based and closing cash | BACKLOG | Chưa chạy |
-| P07-07 | POS apply member/voucher, loyalty/race QA | B+C | 02–06 | discount and no duplicate earn | BACKLOG | Chưa chạy |
+| P07-01 | Customer/loyalty/tier/promotion/employee/shift schema | A | P05 | keys and policy | DONE | 066–075 đã chạy MySQL, seed 4 hạng, gắn user, unique và khóa ngoại. cash.js tạo thành viên, giao dịch và hoàn đạt. |
+| P07-02 | Points ledger/tier and refund reversal | C | 01,P05 | T28 | DONE | Sổ điểm, cập nhật hạng theo chi tiêu ròng, hoàn đảo điểm theo phần còn lại. cash.js T28 chỉ cộng khi hoàn tất và trả đủ, gọi lặp không tăng, hoàn đảo đúng. |
+| P07-03 | Promotion eligibility/calculation/usage reservation/stacking | A | 01,P04 | T29, snapshots | DONE | Phân bổ theo dòng, mã cố định, phần trăm, combo, mua X tặng Y, khung giờ, cap và giữ lượt. MySQL T29 qua middleware idempotency chỉ một đơn giữ lượt cuối, khóa/hủy và qua nửa đêm đạt. |
+| P07-04 | Shift open/cash movements/close/variance reconcile | A | 01,P05 | T30; integrate cashier required shift | DONE | Mở ca, movement, khóa chốt, chênh lệch, duyệt độc lập, chặn ca có QR chưa xong. T30 MySQL đạt kỳ vọng 110000, thực 109000, lệch -1000 và chặn giao dịch sau chốt. |
+| P07-05 | Customer list/detail/tier/promo UI | B+C | 02,03 | masked PII, valid scopes | DONE | Tra khách, thẻ thành viên, lịch sử, hạng, cấu hình ưu đãi và Ctrl+K theo quyền. Chrome 360 tạo khách và voucher, che số đạt. check-people.js kiểm tra self, 403 và ghi điểm lặp đạt. |
+| P07-06 | Employee/shift UI and permissions | B | 04 | role-based and closing cash | DONE | Phân quyền nhân viên, lịch làm và quỹ ca. check-shift.js chặn lịch trùng, chấm công, thu chi, chốt lệch -1, từ chối thu ngân duyệt, chủ duyệt thành công. Chrome 360/768/1280 đạt. |
+| P07-07 | POS apply member/voucher, loyalty/race QA | B+C | 02–06 | discount and no duplicate earn | DONE | POS chọn thành viên, xác thực mã, lập và chia bill theo giá sau giảm. Chrome 9/9 gồm mã chỉ cho thành viên giảm 1000 đồng và thanh toán. MySQL T28–30 đạt, không cộng trùng, chặn SKU ngoài phạm vi. |
 | P08-01 | Public API active menu/detail/availability | A | P06 | no admin/PII fields | BACKLOG | Chưa chạy |
 | P08-02 | QR table session scoped token verify/expiry/rate limit | A | P04 | T31 | BACKLOG | Chưa chạy |
 | P08-03 | Guest order submit/accept/track/checkout scoped | A | 02,P05 | T46, staff approval | BACKLOG | Chưa chạy |
@@ -129,7 +129,7 @@
 
 ## Review P00 · 29/12/2026
 
-Đạt tiêu chí kỹ thuật trên máy dev và runner Ubuntu sạch. [Lượt CI](https://github.com/dinhvietdung3003thd-a11y/nnkb_aroma_coffee/actions/runs/52479413351) cho 55de530 đã thành công. [PR #1](https://github.com/dinhvietdung3003thd-a11y/nnkb_aroma_coffee/pull/1) chờ review độc lập. Đã đối chiếu schema, luồng UI, log và bề mặt mạng với §3, §6, §10–13. Docker dev chỉ công bố Nginx. Kiểm tra lại MySQL sau khi nâng uuid đạt. Xem BUG_TRACKER.md cho sự cố trùng tên container, cảnh báo deprecation và rủi ro còn mở. Không phát hành production. Cho phép bắt đầu P01 trên nhánh kế thừa.
+Đạt tiêu chí kỹ thuật trên máy dev và runner Ubuntu sạch. [Lượt CI](https://github.com/dinhvietdung3003thd-a11y/nnkb_aroma_coffee/actions/runs/52479413351) cho 55de530 đã thành công. [PR #1](https://github.com/dinhvietdung3003thd-a11y/nnkb_aroma_coffee/pull/1) đã merge theo xác nhận của chủ repo. Đã đối chiếu schema, luồng UI, log và bề mặt mạng với §3, §6, §10–13. Docker dev chỉ công bố Nginx. Kiểm tra lại MySQL sau khi nâng uuid đạt. Xem BUG_TRACKER.md cho sự cố trùng tên container, cảnh báo deprecation và rủi ro còn mở. Không phát hành production. Cho phép bắt đầu P01 trên nhánh kế thừa.
 
 ## Review P01 · 29/12/2026
 
@@ -138,3 +138,7 @@
 Đạt các kiểm tra local trong docs/testing/P02.md. Chưa có phê duyệt production. Cần theo dõi cảnh báo bundle lớn và dung lượng lưu tệp. CI nhánh và review độc lập theo GitHub.
 ## Review P03 · 29/12/2026
 Xem docs/testing/P03.md. Tìm sản phẩm, menu, Ctrl+K, worker và fallback đã chạy local. Adapter tìm kiếm các tài nguyên chưa có schema sẽ được nối theo phase tạo tài nguyên. Chưa đánh giá hybrid (P10).
+
+## Review P07 · 30/12/2026
+
+Đã kiểm tra BR-17–19 và BR-21. Kết quả T28–30, phân quyền HTTP, POS và CRM trong docs/testing/P07.md. P03-07 còn thiếu báo cáo P09.

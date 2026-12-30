@@ -1,0 +1,15 @@
+CREATE TABLE cash_movements (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  shift_id BIGINT UNSIGNED NOT NULL,
+  actor_id BIGINT UNSIGNED NOT NULL,
+  type ENUM('IN','OUT') NOT NULL,amount_vnd BIGINT NOT NULL CHECK(amount_vnd>0),reason VARCHAR(500) NOT NULL,event_key VARCHAR(128) NOT NULL,
+  UNIQUE(store_id,event_key),
+  FOREIGN KEY(store_id,shift_id) REFERENCES shifts(store_id,id),
+  FOREIGN KEY(store_id,actor_id) REFERENCES users(store_id,id),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

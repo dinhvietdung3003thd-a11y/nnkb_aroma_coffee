@@ -23,3 +23,7 @@
 ## P06 · Kho và mua hàng
 
 - Kho theo lô, định lượng phiên bản, FEFO, giá vốn, nhà cung cấp và nhận hàng từng phần.
+
+## P07 · 30/12/2026
+
+Thêm thành viên, hạng, ưu đãi tại POS, hồ sơ nhân viên, lịch làm, chấm công, sổ quỹ và duyệt chốt ca. Thêm migration 066–076 và kiểm thử quyền.

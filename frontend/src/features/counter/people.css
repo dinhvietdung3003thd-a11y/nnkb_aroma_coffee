@@ -1,0 +1,54 @@
+.roster {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0 24px;
+}
+.roster .ant-input-search {
+  max-width: 420px;
+  flex: 1 1 260px;
+}
+.aroma-pass {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px 12px;
+  padding: 24px;
+  background: var(--leaf);
+  color: white;
+  border-radius: var(--radius);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.aroma-pass strong {
+  display: block;
+  font: 600 24px/1.3 system-ui;
+  margin-bottom: 6px;
+}
+.aroma-pass b {
+  font-size: 32px;
+}
+.aroma-pass:after {
+  content: "";
+  justify-self: end;
+  width: 22px;
+  height: 32px;
+  border-radius: 55%;
+  transform: rotate(34deg);
+  background: linear-gradient(
+    85deg,
+    var(--cream) 44%,
+    transparent 45% 53%,
+    var(--cream) 54%
+  );
+}
+@media (max-width: 400px) {
+  .aroma-pass {
+    padding: 16px;
+    grid-template-columns: 1fr;
+  }
+  .aroma-pass:after {
+    display: none;
+  }
+}

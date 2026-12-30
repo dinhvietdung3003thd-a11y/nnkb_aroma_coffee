@@ -1,3 +1,4 @@
+import { consume } from "../people/promo.js";
 import { randomUUID, createHash } from "node:crypto";
 import { one, query } from "../auth/repository.js";
 import { conflict } from "../catalog/service.js";
@@ -107,6 +108,7 @@ export async function credit(t, ctx, order, bill, txn, amount) {
     { id: order.id, status },
     t,
   );
+  if (status === "PAID") await consume(t, order.id);
   await touch(t, ctx, order);
   const invoiceId = paid ? await issue(t, ctx, bill, order) : null;
   await emit(t, ctx, "payment.updated", bill.id, bill.version + 1, {

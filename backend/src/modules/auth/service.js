@@ -1,3 +1,4 @@
+import { enroll } from "../people/loyalty.js";
 import { randomBytes, randomUUID, createHmac } from "node:crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -78,6 +79,7 @@ export function authService(cfg) {
         { store: ctx.store, id, role: role.id },
         t,
       );
+      await enroll(t, ctx, data.displayName, id);
       await audit(t, { ...ctx, actor: id }, "auth.register", id);
     });
   }
