@@ -77,10 +77,10 @@
 | P07-05 | Customer list/detail/tier/promo UI | B+C | 02,03 | masked PII, valid scopes | DONE | Tra khách, thẻ thành viên, lịch sử, hạng, cấu hình ưu đãi và Ctrl+K theo quyền. Chrome 360 tạo khách và voucher, che số đạt. check-people.js kiểm tra self, 403 và ghi điểm lặp đạt. |
 | P07-06 | Employee/shift UI and permissions | B | 04 | role-based and closing cash | DONE | Phân quyền nhân viên, lịch làm và quỹ ca. check-shift.js chặn lịch trùng, chấm công, thu chi, chốt lệch -1, từ chối thu ngân duyệt, chủ duyệt thành công. Chrome 360/768/1280 đạt. |
 | P07-07 | POS apply member/voucher, loyalty/race QA | B+C | 02–06 | discount and no duplicate earn | DONE | POS chọn thành viên, xác thực mã, lập và chia bill theo giá sau giảm. Chrome 9/9 gồm mã chỉ cho thành viên giảm 1000 đồng và thanh toán. MySQL T28–30 đạt, không cộng trùng, chặn SKU ngoài phạm vi. |
-| P08-01 | Public API active menu/detail/availability | A | P06 | no admin/PII fields | BACKLOG | Chưa chạy |
-| P08-02 | QR table session scoped token verify/expiry/rate limit | A | P04 | T31 | BACKLOG | Chưa chạy |
-| P08-03 | Guest order submit/accept/track/checkout scoped | A | 02,P05 | T46, staff approval | BACKLOG | Chưa chạy |
-| P08-04 | Reservation overlap/no-show/contact APIs | C | P04 | booking lock, spam limit | BACKLOG | Chưa chạy |
+| P08-01 | Public API active menu/detail/availability | A | P06 | no admin/PII fields | DONE | GET public/categories, menu, products theo slug và ảnh active. check-menu.js HTTP đạt, không trả cost, tồn, định danh nội bộ cửa hàng hoặc PII. Kiểm tra giá size và availability theo recipe. |
+| P08-02 | QR table session scoped token verify/expiry/rate limit | A | P04 | T31 | DONE | Mã bàn 8 số mỗi 5 phút, JWT guest giới hạn tối đa 2 giờ và hạn phiên, kiểm tra trạng thái DB và giới hạn thử mã. T31 qua HTTP chặn QR tĩnh, PIN sai, quyền nội bộ và mã/token sau đóng bàn. |
+| P08-03 | Guest order submit/accept/track/checkout scoped | A | 02,P05 | T46, staff approval | DONE | API gửi đơn guest, nhân viên xác nhận trước pha, tracking, payOS và trạng thái theo token. T46 MySQL với adapter test đạt, 2 lần checkout chỉ tạo 1 liên kết, khách cùng bàn khác nhận 404, sau đóng nhận 401. |
+| P08-04 | Reservation overlap/no-show/contact APIs | C | P04 | booking lock, spam limit | DONE | 077–078, API đặt bàn, tự xếp, xác nhận, hủy, liên hệ và xử lý. check-booking.js tranh cùng bàn chỉ 1 thành công. booking.js kiểm tra job hết hạn, no-show ghi audit đúng một lần, giới hạn spam và SMTP test đạt. |
 | P08-05 | Home/menu/detail/mobile search/filter and cart UI | C | 01,P03 | mobile 360px responsive | BACKLOG | Chưa chạy |
 | P08-06 | QR scan landing/order status/checkout UI reuse | B+C | 02,03 | live tracking and pay | BACKLOG | Chưa chạy |
 | P08-07 | Customer account/history/loyalty/booking/contact | C | P01,P07,04 | self only, form validation | BACKLOG | Chưa chạy |

@@ -54,5 +54,10 @@ jobs:
       - run: docker compose restart backend && docker compose up -d --wait
       - run: node --env-file=.env scripts/check-people.js
       - run: node --env-file=.env scripts/check-shift.js
+      - run: node scripts/check-menu.js
+      - run: node --env-file=.env scripts/check-guest.js
+      - run: docker compose run --rm migrate node backend/tests/guest.js
+      - run: node --env-file=.env scripts/check-booking.js
+      - run: docker compose run --rm migrate node backend/tests/booking.js
       - if: always()
         run: docker compose down

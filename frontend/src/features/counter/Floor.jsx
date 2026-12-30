@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Button,
+  QRCode,
   Modal,
   Select,
   Form,
@@ -113,6 +114,44 @@ export function Floor({ choose, manage }) {
               <>
                 <Button type="primary" onClick={() => choose(current)}>
                   Lên món
+                </Button>
+                <Button
+                  onClick={() =>
+                    send(
+                      "table-sessions/" + current.sessionId + "/guest-code",
+                      { version: current.sessionVersion },
+                      "POST",
+                      (data) =>
+                        Modal.info({
+                          title: "Xác nhận bàn " + current.code,
+                          content: (
+                            <div>
+                              <QRCode
+                                value={
+                                  location.origin +
+                                  "/qr/" +
+                                  current.qrPublicCode
+                                }
+                              />
+                              <p>Mã dùng tại bàn</p>
+                              <strong
+                                style={{ fontSize: 28, letterSpacing: 3 }}
+                              >
+                                {data.pin}
+                              </strong>
+                              <p>
+                                Hết hạn lúc{" "}
+                                {new Date(data.expiresAt).toLocaleTimeString(
+                                  "vi-VN",
+                                )}
+                              </p>
+                            </div>
+                          ),
+                        }),
+                    )
+                  }
+                >
+                  Mã gọi món
                 </Button>
                 <Popconfirm
                   title="Đóng phiên bàn?"

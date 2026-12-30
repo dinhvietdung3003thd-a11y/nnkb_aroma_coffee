@@ -1,3 +1,4 @@
+import { staffPin } from "../public/session.js";
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -144,6 +145,7 @@ async function list(store, input) {
 export function orderRoutes(cfg) {
   const r = Router(),
     access = staffAccess(cfg);
+  staffPin(r, cfg);
   function write(method, path, permission, schema, work) {
     r[method](path, access(permission), async (req, res) => {
       const data = schema.parse(req.body);

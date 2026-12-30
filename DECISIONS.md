@@ -37,3 +37,7 @@ P03 giữ tombstone inactive và dùng external_gte trong Elasticsearch. Snapsho
 ## P07 · 30/12/2026
 
 Seed dev dùng ngưỡng 0, 1, 3, 10 triệu đồng và 10.000 đồng mỗi điểm. Có thể đổi tại Hạng thành viên. Giữ lượt 15 phút trước khóa bill. Dùng múi giờ Việt Nam cho giờ vàng và lịch. Ca gắn tài khoản thu ngân đã có hồ sơ nhân viên. Người duyệt phải khác người mở ca.
+
+## P08 · 30/12/2026
+
+QR tĩnh dẫn đến bàn. Mã tại quầy đổi theo mốc 5 phút, quyền khách tối đa 2 giờ. Mỗi lượt xác nhận có phạm vi đơn riêng. Thanh toán trực tuyến tự phục vụ không ghi vào quỹ tiền mặt. Khách không chọn bàn cụ thể được xếp bàn đủ chỗ nhỏ nhất. Đặt chỗ chờ đến giờ sẽ hết hạn, đã xác nhận được chờ thêm tối đa 15 phút hoặc đến hết khung giờ.
