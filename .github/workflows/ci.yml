@@ -31,7 +31,7 @@ jobs:
       - run: docker compose run --rm migrate node backend/tests/orders.js
       - run: docker compose run --rm migrate node backend/tests/reservation.js
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --workers=1 --grep-invert 'P04|P06|P07|P08|P09'
+      - run: npx playwright test --workers=1 --grep-invert 'P04|P06|P07|P08|P09|P10'
       - run: docker compose restart backend && docker compose up -d --wait
       - run: npx playwright test --workers=1 --grep 'P04|P06|P07'
       - run: node --env-file=.env scripts/check-counter.js
@@ -63,5 +63,12 @@ jobs:
       - run: node --env-file=.env scripts/check-reports.js
       - run: docker compose run --rm migrate node backend/tests/reports.js
       - run: docker compose run --rm migrate node backend/tests/notices.js
+      - run: docker compose run --rm migrate node backend/tests/provider.js
+      - run: docker compose --profile search up --wait -d elasticsearch
+      - run: docker compose run --rm migrate node backend/src/workers/reindex.js
+      - run: docker compose run --rm migrate node backend/tests/natural.js
+      - run: SEARCH_ES=true docker compose run --rm migrate node backend/tests/chat.js
+      - run: AI_CHAT=true AI_NL_SEARCH=true SEARCH_ES=true docker compose up -d --wait backend nginx && docker compose restart nginx
+      - run: npx playwright test --workers=1 --grep 'P10'
       - if: always()
-        run: docker compose down
+        run: docker compose --profile search down

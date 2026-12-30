@@ -1,3 +1,4 @@
+import { chatRoutes, purgeChats } from "./modules/ai/chat.js";
 import { monitorDaily } from "./modules/notifications/daily.js";
 import { noticeRoutes } from "./modules/notifications/routes.js";
 import { startMail } from "./modules/notifications/email.js";
@@ -20,6 +21,7 @@ import { authRoutes } from "./modules/auth/routes.js";
 import { createApp } from "./app.js";
 import { db } from "./database/index.js";
 const stopReconciliation = startReconciliation(process.env);
+const stopChats = purgeChats();
 const stopDaily = monitorDaily();
 const stopMail = startMail(process.env);
 const stopBookings = bookingWorker();
@@ -27,6 +29,7 @@ const stopStock = monitor();
 const server = createApp({
   routes: Router()
     .use("/auth", authRoutes(authConfig(process.env)))
+    .use("/ai", chatRoutes(authConfig(process.env)))
     .use("/public", publicRoutes(authConfig(process.env)))
     .use("/search", searchRoutes(authConfig(process.env)))
     .use(catalogRoutes(authConfig(process.env)))
@@ -43,6 +46,7 @@ const server = createApp({
 const stop = attach(server, authConfig(process.env));
 for (const signal of ["SIGTERM", "SIGINT"])
   process.once(signal, () => {
+    stopChats();
     stopDaily();
     stopMail();
     stopBookings();

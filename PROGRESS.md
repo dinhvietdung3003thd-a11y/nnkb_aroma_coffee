@@ -94,13 +94,13 @@
 | P09-07 | Inbox/unread/socket/browser opt-in, critical email | B+C | 06 | T34 | DONE | Inbox, chưa đọc, từng mục/toàn bộ, thông báo socket theo người, đồng bộ lại khi reconnect, opt-in browser và SMTP có retry. T34 Chrome 3 cỡ nhận đơn ngay khi mở hộp thư và xác minh readAt qua API. MySQL + SMTP test đạt. |
 | P09-08 | Daily alerts low stock/expiry/reconcile/backup/shift | C | 06 | dedupe, threshold | DONE | Cảnh báo theo ngày Việt Nam về tồn, hạn, đối soát, lệch ca, quá 12h, lỗi search, thiếu xác nhận backup trong 24h và báo cáo. Chạy daily 2 lần trên MySQL kiểm tra mỗi sự kiện chỉ có 1 dòng. Backup thật ở P13. |
 | P09-09 | Cross-report & notification QA | C | 01–08 | T33–34/T44 | DONE | T33/T44 đối chiếu MySQL, HTTP, XLSX và CSV. T34 phân quyền, dedupe, socket và readAt đạt. Chrome hồi quy 12/12. |
-| P10-01 | AI provider adapter, budget/timeout/tool schema/flags | C | P00 | provider failure fallback | BACKLOG | Chưa chạy |
-| P10-02 | Embedding service/version/mapping, batch indexing | C | P03 | dimensions, reindex repeatable | BACKLOG | Chưa chạy |
-| P10-03 | Hybrid RRF (native or app), hard filters + hydration | A+C | 02 | ranking benchmark | BACKLOG | Chưa chạy |
-| P10-04 | Rule + LLM structured NL parser validated/resolve | C | 01,03 | example 30–50k filters | BACKLOG | Chưa chạy |
-| P10-05 | Chatbot prompt/tool orchestration, safe cart preview | C | 01,P08 | grounded product cards | BACKLOG | Chưa chạy |
-| P10-06 | Chat UI/feedback + natural search UI | B+C | 04,05 | price and availability current | BACKLOG | Chưa chạy |
-| P10-07 | Prompt injection, relevance and budget evaluation | C | 01–06 | T35/T39 + section 8.5 | BACKLOG | Chưa chạy |
+| P10-01 | AI provider adapter, budget/timeout/tool schema/flags | C | P00 | provider failure fallback | DONE | Adapter có cờ tính năng, schema, giới hạn token theo ngày cửa hàng và phiên, timeout và ngắt sau 3 lỗi. MySQL 081 và provider.js đạt với HTTP mock, chưa có khóa LLM. |
+| P10-02 | Embedding service/version/mapping, batch indexing | C | P03 | dimensions, reindex repeatable | DONE | E5 ONNX CPU riêng tư, token, batch 16 và vector cosine 384 chiều. Pytest 3 đạt. Hai lần chuyển alias ES v2 cùng 873 tài liệu sau khi AI sẵn sàng. |
+| P10-03 | Hybrid RRF (native or app), hard filters + hydration | A+C | 02 | ranking benchmark | DONE | RRF 50+50 cùng bộ lọc và hydrate, dự phòng BM25/MySQL. 94 ca đạt Recall@10 1 cả hai, MRR 1 so với 0,9512 và nDCG 1 so với 0,9634. Giữ SEARCH_HYBRID=false. |
+| P10-04 | Rule + LLM structured NL parser validated/resolve | C | 01,03 | example 30–50k filters | DONE | POST search/natural, phân tích khoảng giá, nhóm món, tag, tồn và loại cà phê theo công thức. 45/45 câu mẫu đạt, phát hiện mâu thuẫn, giữ trần UI. Ví dụ 30–50k cùng 10 món trên ES và MySQL. |
+| P10-05 | Chatbot prompt/tool orchestration, safe cart preview | C | 01,P08 | grounded product cards | DONE | Tư vấn theo danh mục, tra cứu trạng thái qua guest và token đơn, xem giỏ trên thiết bị, chọn cỡ qua trang món. Kiểm tra 41 câu với 84 thẻ khớp dữ liệu, cần thêm ca có món hết thật và duyệt thủ công ở P10-07. |
+| P10-06 | Chat UI/feedback + natural search UI | B+C | 04,05 | price and availability current | DONE | Hỏi quầy, lịch sử phiên, phản hồi, chuyển trang chọn cỡ và tìm tự nhiên. Playwright Chrome 360/768/1280 đạt 3/3, chặn đọc hoặc gửi đánh giá chéo phiên. Đã rà ảnh và chỉnh nút. |
+| P10-07 | Prompt injection, relevance and budget evaluation | C | 01–06 | T35/T39 + section 8.5 | REVIEW | T35/T39 kiểm thử 41 câu và đối chiếu 84 thẻ, rollback hết hàng, 45 mẫu NL, 94 truy vấn và tải 10k. Tài liệu docs/testing/P10.md. Chờ người duyệt phiếu AI-01. |
 | P11-01 | Python OCR image/PDF preprocess/extract, private API | C | P00 | sanitized fixtures | BACKLOG | Chưa chạy |
 | P11-02 | Node OCR job queue/storage/extraction schema | C | 01,P10 | retry and status | BACKLOG | Chưa chạy |
 | P11-03 | Match supplier/ingredient, unit normalize, total/duplicate validation | A+C | 02,P06 | mismatch detected | BACKLOG | Chưa chạy |
@@ -150,3 +150,7 @@ Xem docs/testing/P03.md. Tìm sản phẩm, menu, Ctrl+K, worker và fallback đ
 ## Review P09
 
 T33/T34/T44 đạt. ESLint, 11 Vitest, pytest, build và 12/12 Chrome đạt. Xem docs/testing/P09.md. CI #9 của P08 đã xanh.
+
+## Review P10
+
+P09 CI đã xanh sau đồng bộ trạng thái ca. P10 ESLint, 11 Vitest, build, 3 pytest, 3 Chrome, MySQL, ONNX và Elasticsearch đạt các ca tự động. Cần chấm P10-rubric.md, chưa xác nhận ngưỡng 90% hoặc hiệu năng trên staging.

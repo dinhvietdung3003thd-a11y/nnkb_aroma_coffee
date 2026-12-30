@@ -130,7 +130,9 @@ export function GlobalSearch() {
     </>
   );
 }
-export function Search() {
+export function Search({ natural = false }) {
+  const [smart, toggle] = useState(false);
+  const [phrase, submit] = useState("");
   const [text, setText] = useState("");
   const q = useDebounce(text);
   const [filters, set] = useState({ sort: "relevance", page: 1 });
@@ -145,44 +147,82 @@ export function Search() {
   const suggestions = useQuery({
     queryKey: ["suggestions", q],
     queryFn: () => api("search/suggestions?q=" + encodeURIComponent(q)),
-    enabled: q.length > 1,
+    enabled: !smart && q.length > 1,
   });
   const categories = useQuery({
     queryKey: ["public-categories"],
     queryFn: () => api("public/categories"),
   });
   const result = useQuery({
-    queryKey: ["menuSearch", q, filters],
+    queryKey: ["menuSearch", smart ? phrase : q, filters, smart],
     queryFn: () =>
-      api(
-        "public/menu?" + new URLSearchParams({ ...filters, q }),
-        "GET",
-        undefined,
-        { full: true },
-      ),
+      smart && phrase
+        ? api(
+            "search/natural",
+            "POST",
+            { query: phrase, filters, page: filters.page },
+            { full: true },
+          )
+        : api(
+            "public/menu?" +
+              new URLSearchParams({ ...filters, q: smart ? "" : q }),
+            "GET",
+            undefined,
+            { full: true },
+          ),
     retry: false,
   });
   const meta = result.data?.meta;
   return (
     <div>
       <h1>Thực đơn</h1>
+      {natural && (
+        <p>
+          <Checkbox
+            checked={smart}
+            onChange={(e) => {
+              toggle(e.target.checked);
+              submit("");
+              setText("");
+              change("page", 1);
+            }}
+          >
+            Tìm bằng câu tự nhiên
+          </Checkbox>
+        </p>
+      )}
       <Space wrap>
-        <AutoComplete
-          style={{ width: 260 }}
-          value={text}
-          options={(text.trim() === q ? (suggestions.data ?? []) : []).map(
-            (p) => ({
-              value: p.productName,
-              label: highlight(p.productName, q),
-            }),
-          )}
-          onChange={(v) => {
-            setText(v);
-            change("page", 1);
-          }}
-          placeholder="Tên món hoặc mã"
-          allowClear
-        />
+        {smart ? (
+          <Input.Search
+            style={{ width: 280 }}
+            maxLength={128}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onSearch={(v) => {
+              submit(v.trim());
+              change("page", 1);
+            }}
+            enterButton="Tìm"
+            placeholder="Trà dưới 50k"
+          />
+        ) : (
+          <AutoComplete
+            style={{ width: 260 }}
+            value={text}
+            options={(text.trim() === q ? (suggestions.data ?? []) : []).map(
+              (p) => ({
+                value: p.productName,
+                label: highlight(p.productName, q),
+              }),
+            )}
+            onChange={(v) => {
+              setText(v);
+              change("page", 1);
+            }}
+            placeholder="Tên món hoặc mã"
+            allowClear
+          />
+        )}
         <Select
           allowClear
           placeholder="Danh mục"
@@ -223,6 +263,10 @@ export function Search() {
           Còn hàng
         </Checkbox>
       </Space>
+      {smart && phrase && (
+        <p>Kết quả cho “{phrase}” · AI có thể hiểu sai yêu cầu.</p>
+      )}
+      {meta?.clarification && <Alert message={meta.clarification} />}
       {meta?.degraded && (
         <Alert type="warning" message="Đang dùng tìm kiếm cơ bản" />
       )}
@@ -247,7 +291,7 @@ export function Search() {
                   {p.image && <img src={p.image} alt="" loading="lazy" />}
                   <p>{p.category}</p>
                   <h2>
-                    <Link to={"/menu/" + p.slug}>
+                    <Link to={"/menu/" + (p.slug ?? p.code.toLowerCase())}>
                       {highlight(p.productName, q)}
                     </Link>
                   </h2>

@@ -35,3 +35,7 @@ Trang chủ mới, menu, giỏ, xác nhận QR tại bàn, trạng thái đơn, 
 ## P09
 
 Bổ sung dashboard, 13 báo cáo, xuất tệp, duyệt chi, tìm báo cáo và hộp thư theo quyền.
+
+## P10
+
+Thêm tìm theo câu, Hỏi quầy, giới hạn chi phí, vector E5 và benchmark RRF. Sửa công thức mẫu bằng phiên bản mới, giữ lịch sử kho.

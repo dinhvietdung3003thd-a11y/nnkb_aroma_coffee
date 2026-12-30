@@ -45,3 +45,7 @@ QR tĩnh dẫn đến bàn. Mã tại quầy đổi theo mốc 5 phút, quyền 
 ## P09
 
 Ghi nhận tiền khi phân bổ, hoàn theo ngày thực tế ở UTC+7. Phân bổ giảm giá lũy kế. Cảnh báo lặp theo ngày tại cửa hàng.
+
+## P10
+
+Giữ BM25 mặc định vì RRF giảm MRR. Gộp đọc trùng chỉ khi đang chạy và có cùng bộ lọc. Chỉ phân loại khái niệm cho phép qua adapter. Cấu hình và giới hạn đo trong docs/testing/P10.md.

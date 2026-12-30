@@ -10,6 +10,8 @@ function accept(data) {
 export function clearSession() {
   token = null;
   sessionStorage.removeItem("aroma.table");
+  sessionStorage.removeItem("aroma.history");
+  sessionStorage.removeItem("aroma.chat");
   localStorage.removeItem("aroma.csrf");
   useSession.setState({ user: null, ready: true });
 }

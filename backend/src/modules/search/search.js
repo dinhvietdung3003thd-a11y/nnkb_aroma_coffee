@@ -1,3 +1,5 @@
+import { inFlight, nearest, merge } from "./fusion.js";
+import { hybrid } from "../ai/vector.js";
 import { z } from "zod";
 import { id } from "../auth/validator.js";
 import { query } from "../auth/repository.js";
@@ -24,6 +26,19 @@ export function lexical(store, f) {
   const filter = [{ term: { store_id: store } }, { term: { active: true } }];
   if (f.category) filter.push({ term: { category_id: f.category } });
   if (f.tag) filter.push({ term: { tags: f.tag } });
+  if (f.excludeIngredientIds?.length)
+    filter.push(
+      { exists: { field: "ingredient_ids" } },
+      {
+        bool: {
+          must_not: [
+            { terms: { ingredient_ids: f.excludeIngredientIds } },
+            { match_phrase: { name: "ca phe" } },
+            { match_phrase: { name: "coffee" } },
+          ],
+        },
+      },
+    );
   const variants = [
     {
       range: {
@@ -107,6 +122,12 @@ async function mysql(store, f) {
     offset: (f.page - 1) * f.limit,
     limit: f.limit,
   };
+  if (f.excludeIngredientIds?.length) {
+    bind.excluded = JSON.stringify(f.excludeIngredientIds);
+    where.push(
+      "p.normalized_name NOT LIKE '%ca phe%' AND p.normalized_name NOT LIKE '%coffee%' AND v.id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM product_variants x LEFT JOIN recipes r ON r.product_variant_id=x.id AND r.status='ACTIVE' LEFT JOIN recipe_lines l ON l.recipe_id=r.id LEFT JOIN stock_items si ON si.id=l.stock_item_id WHERE x.product_id=p.id AND x.status='ACTIVE' AND (l.id IS NULL OR JSON_CONTAINS($excluded,JSON_QUOTE(CAST(si.ingredient_id AS CHAR)))))",
+    );
+  }
   if (f.q) {
     bind.term = "%" + fold(f.q).replace(/[!_%]/g, "!$&") + "%";
     bind.code = f.q;
@@ -161,23 +182,63 @@ async function mysql(store, f) {
   };
 }
 let client;
-export async function searchProducts(store, f, elastic = enabled) {
+export async function searchProducts(
+  store,
+  f,
+  elastic = enabled,
+  semantic = false,
+) {
   const start = performance.now();
   let result,
     source = "mysql";
+  const attempt =
+    semantic &&
+    hybrid &&
+    f.sort === "relevance" &&
+    !!f.q &&
+    !/^[a-z_-]+[0-9]+$/i.test(f.q);
   if (elastic) {
     try {
       client ??= connect();
-      const r = await client.search(lexical(store, f), { requestTimeout: 750 });
-      result = {
-        ids: r.hits.hits.map((h) => h._source.product_id),
-        facets: r.aggregations.categories.buckets.map((b) => ({
-          categoryId: b.key,
-          count: b.doc_count,
-        })),
-        total: r.hits.total.value,
-      };
-      source = "es-lexical";
+      const request = lexical(store, f);
+      const { from, size } = request;
+      if (attempt)
+        Object.assign(request, {
+          from: 0,
+          size: 50,
+          _source: ["product_id", "category_id"],
+        });
+      const [r, extra] = await Promise.all([
+        inFlight(JSON.stringify(request), () =>
+          client.search(request, { requestTimeout: 750 }),
+        ),
+        attempt ? nearest(client, request, f.q) : [],
+      ]);
+      if (extra.length) {
+        result = merge(
+          r.hits.hits.map((h) => h._source),
+          extra,
+          from,
+          size,
+        );
+        source = "es-hybrid";
+      } else {
+        result = {
+          ids: r.hits.hits.map((h) => h._source.product_id),
+          facets: r.aggregations.categories.buckets.map((b) => ({
+            categoryId: b.key,
+            count: b.doc_count,
+          })),
+          total: r.hits.total.value,
+        };
+        source = "es-lexical";
+        if (attempt && from + size > 50) {
+          const fallback = await client.search(lexical(store, f), {
+            requestTimeout: 750,
+          });
+          result.ids = fallback.hits.hits.map((h) => h._source.product_id);
+        } else if (attempt) result.ids = result.ids.slice(from, from + size);
+      }
     } catch {
       result = null;
     }
@@ -191,6 +252,10 @@ export async function searchProducts(store, f, elastic = enabled) {
     const d = row.document;
     if (
       !d.active ||
+      (f.excludeIngredientIds?.length &&
+        (!d.ingredient_ids.length ||
+          d.ingredient_ids.some((id) => f.excludeIngredientIds.includes(id)) ||
+          /ca phe|coffee/.test(fold(d.name)))) ||
       (f.category && d.category_id !== f.category) ||
       (f.tag && !d.tags.includes(f.tag))
     )
@@ -218,7 +283,8 @@ export async function searchProducts(store, f, elastic = enabled) {
     data,
     meta: {
       source,
-      degraded: elastic && source === "mysql",
+      degraded:
+        (elastic && source === "mysql") || (attempt && source !== "es-hybrid"),
       facets: result.facets,
       total: result.total,
       page: f.page,

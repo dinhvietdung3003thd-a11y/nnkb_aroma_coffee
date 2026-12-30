@@ -1,3 +1,5 @@
+import { hybrid, modelVersion, vectors } from "../src/modules/ai/vector.js";
+import { inFlight, nearest, merge } from "../src/modules/search/fusion.js";
 import { randomUUID } from "node:crypto";
 import { connect, createIndex } from "../src/modules/search/index.js";
 import { lexical, criteria } from "../src/modules/search/search.js";
@@ -7,6 +9,8 @@ const index = "aroma-benchmark-" + randomUUID();
 const store = "0";
 const names = ["Cà phê sữa đá", "Trà đào", "Matcha", "Bạc xỉu", "Latte"];
 try {
+  const embeddings = hybrid ? await vectors(names, "passage") : null;
+  let degraded = 0;
   await createIndex(es, index);
   for (let i = 0; i < 10000; i += 500) {
     const operations = [];
@@ -15,6 +19,12 @@ try {
       operations.push(
         { index: { _index: index, _id: String(j) } },
         {
+          ...(hybrid
+            ? {
+                embedding: embeddings[j % names.length],
+                embedding_model_version: modelVersion,
+              }
+            : {}),
           store_id: store,
           product_id: String(j),
           active: true,
@@ -39,14 +49,32 @@ try {
           criteria.parse({ q: names[i % 5], minPrice: 30000, maxPrice: 50000 }),
         );
         const start = performance.now();
-        const result = await es.search({ ...request, index });
-        assert.equal(result.hits.hits.length, 10);
+        Object.assign(request, { index });
+        if (hybrid)
+          Object.assign(request, {
+            size: 50,
+            _source: ["product_id", "category_id"],
+          });
+        const [result, extra] = await Promise.all([
+          inFlight(JSON.stringify(request), () => es.search(request)),
+          hybrid ? nearest(es, request, names[i % 5]) : [],
+        ]);
+        if (hybrid && !extra.length) degraded++;
+        const ids = merge(
+          result.hits.hits.map((h) => h._source),
+          extra,
+          0,
+          10,
+        ).ids;
+        assert.equal(ids.length, 10);
+        assert(ids.every((id) => Number(id) % 30 <= 20));
         times.push(Math.round(performance.now() - start));
       }),
     );
   }
   console.log(
-    "ES-only synthetic 10k, concurrency 50, n=250, p95 (ms)",
+    { hybrid, degraded },
+    "synthetic 10k, concurrency 50, n=250, p95 (ms)",
     times.sort((a, b) => a - b)[237],
   );
 } finally {

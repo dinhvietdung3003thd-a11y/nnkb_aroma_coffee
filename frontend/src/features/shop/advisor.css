@@ -1,0 +1,111 @@
+.advisor {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: 32px 7%;
+  align-items: start;
+}
+.advisor h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  margin: 0 0 24px;
+}
+.advisor form {
+  display: grid;
+  gap: 10px;
+}
+.advisor label {
+  font-weight: 600;
+}
+.advisor .ant-input-number {
+  width: 100%;
+  min-width: 0;
+}
+.advisor .ant-btn,
+.advisor .ant-input-number-input {
+  min-height: 44px;
+}
+.ask-row,
+.quick,
+.slip-head,
+.slip article div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.quick,
+.slip article div {
+  flex-wrap: wrap;
+}
+.quick {
+  justify-content: flex-start;
+  margin: 16px 0;
+}
+.advisor button:not(.ant-btn) {
+  color: var(--leaf);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 500 14px system-ui;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  min-height: 42px;
+  padding: 4px 8px;
+}
+.advisor button:not(.ant-btn):hover {
+  background: var(--leaf);
+  color: white;
+}
+.slip {
+  background: white;
+  padding: clamp(18px, 3vw, 36px);
+  border-top: 6px solid var(--leaf);
+  box-shadow: 0 6px 16px #34241e0d;
+  scroll-margin: 16px;
+}
+.slip:focus {
+  outline: 2px solid var(--leaf);
+}
+.slip-head,
+.slip small {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  color: var(--clay);
+}
+.slip-head {
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+}
+.slip article {
+  padding: 18px 0;
+  border-block-end: 1px dashed var(--line);
+}
+.slip article div {
+  margin-top: 8px;
+}
+.slip b {
+  font-variant-numeric: tabular-nums;
+}
+.slip article p {
+  margin: 6px 0;
+  color: var(--leaf);
+}
+.advisor summary {
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .advisor {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .advisor h1 {
+    margin-bottom: 12px;
+  }
+  .quick {
+    margin: 6px 0;
+  }
+  .advisor p {
+    margin: 8px 0;
+  }
+}
