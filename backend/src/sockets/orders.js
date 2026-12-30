@@ -1,3 +1,4 @@
+import { observe } from "../ops.js";
 import { pump } from "../modules/notifications/dispatch.js";
 import { Server } from "socket.io";
 import { randomUUID } from "node:crypto";
@@ -41,6 +42,7 @@ export function attach(server, cfg) {
       () => next(Error("Unauthorized")),
     ),
   );
+  const stopMetrics = observe(io);
   let busy = false,
     lastCheck = 0;
   async function publish() {
@@ -93,6 +95,7 @@ export function attach(server, cfg) {
     500,
   );
   return () => {
+    stopMetrics();
     clearInterval(timer);
     io.disconnectSockets(true);
   };

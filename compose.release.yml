@@ -1,0 +1,42 @@
+name: aroma-release
+x-runtime: &runtime
+  image: aroma-app:${RELEASE_TAG:?}
+  restart: unless-stopped
+  environment:
+    NODE_ENV: production
+services:
+  mysql:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+  migrate:
+    image: aroma-app:${RELEASE_TAG:?}
+    command: ["sh","-ec","node backend/migrations/run.js && node backend/seeders/bootstrap.js"]
+    environment:
+      NODE_ENV: production
+      DEV_OWNER_PASSWORD: !reset null
+      OWNER_EMAIL: ${OWNER_EMAIL:-}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:-}
+  worker: *runtime
+  forecast-worker: *runtime
+  ocr-worker: *runtime
+  search-worker: *runtime
+  backend:
+    <<: *runtime
+    environment:
+      NODE_ENV: production
+      COOKIE_SECURE: "true"
+      SMTP_URL: ${SMTP_URL:?}
+      SMTP_FROM: ${SMTP_FROM:?}
+  nginx:
+    image: aroma-web:${RELEASE_TAG:?}
+    restart: unless-stopped
+    ports: !override ["${TLS_BIND:-127.0.0.1:8443}:8443"]
+    volumes:
+      - ./infra/nginx/tls.conf:/etc/nginx/tls/https.conf:ro
+      - ${TLS_DIR:?}:/tls:ro
+  ai-service:
+    image: aroma-ai:${RELEASE_TAG:?}
+    restart: unless-stopped
+  elasticsearch:
+    restart: unless-stopped

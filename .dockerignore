@@ -12,3 +12,12 @@
 **/dist
 **/__pycache__
 **/.env*
+
+**/*.pem
+**/*.key
+**/.npmrc
+**/.venv
+**/.pytest_cache
+**/*.log
+**/coverage
+**/*.md

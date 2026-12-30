@@ -1,0 +1,36 @@
+name: Approved release
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [staging, production]
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: release-${{ inputs.target }}
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require green main build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push" --jq '.workflow_runs[0].conclusion')" = success
+  deploy:
+    needs: gate
+    environment: ${{ inputs.target }}
+    runs-on: [self-hosted, linux, "aroma-${{ inputs.target }}"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Release and smoke
+        env:
+          TARGET: ${{ inputs.target }}
+        run: bash infra/release.sh

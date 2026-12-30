@@ -13,7 +13,7 @@ node scripts/env.js
 docker compose up -d --build --wait
 ```
 
-Chỉ tạo .env lần đầu. Kiểm tra tên project và cổng trước khi chạy theo [runbook](docs/runbooks/development.md). Mở [trang kiểm tra kết nối](http://localhost:8080). Dừng bằng docker compose down. Xem [SRS](docs/srs/README.md), [wireframe](docs/srs/wireframes.html), [ERD](docs/erd/README.md), [OpenAPI](docs/openapi/v1.json), [threat model](docs/testing/threat-model.md). Trang trạng thái là phần chạy được ở P00. Các luồng nghiệp vụ trong wireframe chỉ là thiết kế.
+Chỉ tạo .env lần đầu. Kiểm tra tên project và cổng trước khi chạy theo [runbook](docs/runbooks/development.md). Mở [trang kiểm tra kết nối](http://localhost:8080). Dừng bằng docker compose down. Xem [SRS](docs/srs/README.md), [wireframe](docs/srs/wireframes.html), [ERD](docs/erd/README.md), [OpenAPI](docs/openapi/v1.json), [threat model](docs/testing/threat-model.md). Trang chủ mở cửa hàng. Kiểm tra kết nối tại [/status](http://localhost:8080/status).
 Tài khoản dev owner@aroma.test dùng DEV_OWNER_PASSWORD trong .env lúc seed lần đầu. Không dùng mật khẩu này ở production.
 
 ## Tài khoản P01
@@ -42,3 +42,9 @@ Quy trình thu tiền, hoàn tiền, cấu hình payOS và giới hạn kiểm t
 ## P06 · Kho và mua hàng
 
 - [Kho và mua hàng](http://localhost:8080/admin/inventory) và [kết quả P06](docs/testing/P06.md).
+
+## P07–P13
+
+[Hướng dẫn cho quản lý, thu ngân, pha chế và khách](docs/operator.md) · [Runbook](docs/runbook.md) · [Ma trận T01–48](docs/testing/P13.md) · [Nghiệm thu pilot](docs/pilot.md)
+
+Dùng node scripts/release-test.js để thử HTTPS trong project Docker riêng. Không trỏ vào dữ liệu thật. Bản hiện tại chưa được duyệt chạy pilot.

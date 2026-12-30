@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-const Shop = lazy(() => import("./features/shop/Shop"));
+import Shop from "./features/shop/Shop";
 import {
   BrowserRouter,
   Routes,
@@ -7,7 +7,9 @@ import {
   Link,
   useLocation,
 } from "react-router-dom";
-import { Account } from "./features/Account";
+const Account = lazy(() =>
+  import("./features/Account").then((m) => ({ default: m.Account })),
+);
 import { start } from "./services/auth";
 start().catch(() => {});
 function Screen() {
@@ -119,7 +121,9 @@ createRoot(document.getElementById("root")).render(
       }}
     >
       <BrowserRouter>
-        <Screen />
+        <Suspense fallback="Đang tải…">
+          <Screen />
+        </Suspense>
       </BrowserRouter>
     </ConfigProvider>
   </QueryClientProvider>,

@@ -7,7 +7,7 @@ services:
     image: aroma-nnkb-v2-app:dev
     pull_policy: never
     environment:
-      DEV_OWNER_PASSWORD: ${DEV_OWNER_PASSWORD:?}
+      DEV_OWNER_PASSWORD: ${DEV_OWNER_PASSWORD:-}
       <<: &app
         NODE_ENV: development
         DB_NAME: ${DB_NAME}
@@ -137,11 +137,11 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
-    ports: ["127.0.0.1:8080:80"]
+    ports: ["127.0.0.1:8080:8080"]
     depends_on:
       backend: {condition: service_healthy}
     healthcheck:
-      test: ["CMD","wget","-qO-","http://127.0.0.1/api/v1/healthz"]
+      test: ["CMD","wget","-qO-","http://127.0.0.1:8080/api/v1/healthz"]
       interval: 5s
       retries: 10
   redis:

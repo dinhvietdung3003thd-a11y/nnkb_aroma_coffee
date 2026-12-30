@@ -91,7 +91,7 @@ const tools = {
 export function provider(
   env = process.env,
   request = fetch,
-  log = console.info,
+  log = (event) => console.info(JSON.stringify(event)),
 ) {
   let failures = 0,
     until = 0;

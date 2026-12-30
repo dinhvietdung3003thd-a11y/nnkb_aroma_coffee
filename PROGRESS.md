@@ -116,16 +116,16 @@
 | P12-05 | Convert forecasts to ingredient recommendation | A+C | 04,P06 | deterministic recipe calculation | DONE | Đề xuất theo công thức đang hiệu lực, hao hụt, tồn còn hạn trừ giữ chỗ và PO đã đặt chưa nhận. Kỳ 1–14, an toàn và quy cách điều chỉnh được. Test 3 nguyên liệu, làm tròn và chặn âm đạt. |
 | P12-06 | Forecast dashboard actual/prediction/horizon/limitations | B | 04,05 | no auto purchase | DONE | Biểu đồ, lịch sử, kỳ dự báo, sai số và nguyên liệu. Chrome 3/3 đạt, không đặt PO. |
 | P12-07 | Insufficient data and synthetic demo evaluation | C | 01–06 | T38, labels honest | DONE | T38 đạt 6 pytest, job 10 thành công trên 55 biến thể. Không công bố độ chính xác thực tế. |
-| P13-01 | Regression all EDU/BR/test cases, fix bugs | A+B+C | all | T01–48 result matrix | BACKLOG | Chưa chạy |
-| P13-02 | Security review RBAC/CSRF/XSS/SQLi/upload/AI/secrets | A+C | 01 | no unresolved high exploitable issues | BACKLOG | Chưa chạy |
-| P13-03 | Load/DB EXPLAIN/ES benchmark/frontend Lighthouse | A+B | 01 | documented environment and metrics | BACKLOG | Chưa chạy |
-| P13-04 | Monitoring/alerting/structured logs/health/runbooks | A+C | P09 | alert drill | BACKLOG | Chưa chạy |
-| P13-05 | Backup scripts and isolated restore drill | A | 04 | measured RPO/RTO, T41 | BACKLOG | Chưa chạy |
-| P13-06 | Prod compose/HTTPS/staging CI/CD/releases/rollback | A | 02,04 | deploy smoke without secrets | BACKLOG | Chưa chạy |
-| P13-07 | UX/accessibility/mobile/tablet/print device UAT | B | 01 | role scenario signed off | BACKLOG | Chưa chạy |
-| P13-08 | Provider acceptance/legal/privacy/merchant go-live checklist | A | P05,02 | approvals or unresolved production blocker noted | BACKLOG | Chưa chạy |
-| P13-09 | Docs OpenAPI, ERD, admin/operator user guide and demo script | C | all | matching implementation | BACKLOG | Chưa chạy |
-| P13-10 | Pilot release and feedback triage | A+B+C | 01–09 | go/no-go review, rollback available | BACKLOG | Chưa chạy |
+| P13-01 | Regression all EDU/BR/test cases, fix bugs | A+B+C | all | T01–48 result matrix | QA | CI P12 xanh. Đã chạy T41–43, 14 Vitest. T40 một phần. Ma trận trong docs/testing/P13.md. |
+| P13-02 | Security review RBAC/CSRF/XSS/SQLi/upload/AI/secrets | A+C | 01 | no unresolved high exploitable issues | REVIEW | npm audit --omit=dev sạch, kiểm tra cấu hình HTTPS, CSRF, RBAC và log. T40 còn cần xác nhận phạm vi độc lập. |
+| P13-03 | Load/DB EXPLAIN/ES benchmark/frontend Lighthouse | A+B | 01 | documented environment and metrics | DONE | P13.md ghi EXPLAIN, ES 50k, HTTP p95 395 ms, Lighthouse 98. Chỉ đo local. |
+| P13-04 | Monitoring/alerting/structured logs/health/runbooks | A+C | P09 | alert drill | DONE | Log JSON và runbook. check.js --drill phát hiện staleBackup, unmatched và DRILL, mã 2. Chưa gửi cảnh báo ra ngoài. |
+| P13-05 | Backup scripts and isolated restore drill | A | 04 | measured RPO/RTO, T41 | DONE | T41 đạt hai lần phục hồi DB và tệp. Lần cuối 31,139 giây. Mount ngoài máy và lịch thật chưa thiết lập. |
+| P13-06 | Prod compose/HTTPS/staging CI/CD/releases/rollback | A | 02,04 | deploy smoke without secrets | REVIEW | HTTPS Compose local đạt 4/4 sau sửa PID. YAML và Bash hợp lệ. Chưa có runner staging, scan và rollback bên ngoài. |
+| P13-07 | UX/accessibility/mobile/tablet/print device UAT | B | 01 | role scenario signed off | BLOCKED | Chrome 15/15, kiểm tra PDF, Lighthouse accessibility 100 trang chủ. Chờ 4 vai trò ký và máy in thật, docs/pilot.md. |
+| P13-08 | Provider acceptance/legal/privacy/merchant go-live checklist | A | P05,02 | approvals or unresolved production blocker noted | DONE | Đối chiếu checklist docs/pilot.md với hợp đồng payOS offline. Ghi rõ điều kiện chặn merchant, pháp lý, kế toán và quyền riêng tư. |
+| P13-09 | Docs OpenAPI, ERD, admin/operator user guide and demo script | C | all | matching implementation | DONE | OpenAPI 224 thao tác, kiểm tra đồng bộ Express và SwaggerParser đạt. ERD từ MySQL 089, hướng dẫn và demo trong docs/operator.md. Một số body chỉ mô tả ở mức object. |
+| P13-10 | Pilot release and feedback triage | A+B+C | 01–09 | go/no-go review, rollback available | BLOCKED | NO-GO theo docs/pilot.md. Đã kiểm tra cú pháp rollback. Chưa chạy pilot hoặc thu phản hồi ca thực. |
 
 ## Review P00 · 29/12/2026
 
@@ -162,3 +162,7 @@ CI #11 P10 đã xanh. Đạt 11 Vitest, ESLint, Vite, 8 pytest trong Docker (1 t
 ## Review P12
 
 CI #12 của P11 đạt. P12 đạt ESLint, 11 Vitest, build, 11 pytest trên host (4 bỏ qua), Chrome 3/3, MySQL và job thật. Xem docs/testing/P12.md.
+
+## Review P13
+
+119/124 DONE. P13-01 còn T40, P13-02 và P13-06 đang review. P13-07 và P13-10 bị chặn. Đã qua 14 Vitest, ESLint, Chrome 15/15, HTTPS 4/4, T41–43. Lần chạy lại sau build có p95 222 ms, kiểm tra tồn và tiền đạt. Chi tiết trong docs/testing/P13.md và docs/pilot.md. Không mở bán thật.

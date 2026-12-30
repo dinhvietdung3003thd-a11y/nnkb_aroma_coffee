@@ -25,6 +25,17 @@
         "type": "apiKey",
         "name": "refresh",
         "in": "cookie"
+      },
+      "chatSession": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Chat-Session",
+        "description": "UUID riêng cho phiên tư vấn"
+      },
+      "tableSession": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token bàn còn hiệu lực do public/table-sessions/verify cấp"
       }
     },
     "schemas": {
@@ -2887,6 +2898,4593 @@
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/forecast/runs": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "horizon"
+                ],
+                "properties": {
+                  "horizon": {
+                    "type": "integer",
+                    "enum": [
+                      7,
+                      14
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/ai/forecast/runs/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/ai/forecast/recommendations": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/ai/business/chat": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/ocr/jobs": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/ai/ocr/jobs/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/ai/ocr/jobs/{id}/pages/{page}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "page",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/ai/ocr/drafts/{id}": {
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/ocr/drafts/{id}/confirm": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/features": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": []
+      }
+    },
+    "/ai/chat": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [
+          {
+            "chatSession": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ai/conversations/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [
+          {
+            "chatSession": []
+          }
+        ]
+      }
+    },
+    "/ai/feedback": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "ai"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [
+          {
+            "chatSession": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/table-sessions/verify": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "public"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/table-sessions/current": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "public"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [
+          {
+            "tableSession": []
+          }
+        ]
+      }
+    },
+    "/public/orders": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [
+          {
+            "tableSession": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/orders/{token}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [
+          {
+            "tableSession": []
+          }
+        ]
+      }
+    },
+    "/public/orders/{token}/checkout": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [
+          {
+            "tableSession": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/orders/{token}/payment": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [
+          {
+            "tableSession": []
+          }
+        ]
+      }
+    },
+    "/public/reservations": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "public"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/contact": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "public"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/categories": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "public"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": []
+      }
+    },
+    "/public/menu": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "public"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": []
+      }
+    },
+    "/public/products/{slug}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": []
+      }
+    },
+    "/public/products/{slug}/image": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": []
+      }
+    },
+    "/search/natural": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "search"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/table-sessions/{id}/guest-code": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "table-sessions"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/areas": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "areas"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "areas"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tables": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "tables"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "tables"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/areas/{id}": {
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "areas"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "x-route": true,
+        "tags": [
+          "areas"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/tables/{id}": {
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "tables"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tables/{id}/sessions": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "tables"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/table-sessions/{id}/close": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "table-sessions"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/table-sessions/{id}/move": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "table-sessions"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/table-sessions/merge": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "table-sessions"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/quote": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "orders"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "orders"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "x-route": true,
+        "tags": [
+          "orders"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/orders/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/orders/{id}/items": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/confirm": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/cancel": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/complete": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/items/{itemId}": {
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{id}/items/{itemId}/cancel": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/order-items/{id}/start": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "order-items"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/order-items/{id}/ready": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "order-items"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/order-items/{id}/serve": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "order-items"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kitchen/tickets": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "kitchen"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/orders/{id}/bills": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/orders/{id}/bills/split": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bills/{id}/lock": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "bills"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bills/{id}/void": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "bills"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reconciliation-cases/{id}/resolve": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "reconciliation-cases"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invoices": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "invoices"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/invoices/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "invoices"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/invoices/{id}/pdf": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "invoices"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/payments/{id}/refunds": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "payments"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/refunds/{id}/approve": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "refunds"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/refunds/{id}/complete-manual": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "refunds"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "payments"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/payments/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "payments"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/refunds": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "refunds"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/refunds/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "refunds"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/reconciliation-cases": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "reconciliation-cases"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/reconciliation-cases/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "reconciliation-cases"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/shifts": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "shifts"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/shifts/open": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "shifts"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bills/{id}/cash-payment": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "bills"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bills/{id}/manual-transfer": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "bills"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bills/{id}/payment-attempts": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "bills"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payment-attempts/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "payment-attempts"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/payment-attempts/{id}/cancel": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "payment-attempts"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payment-attempts/{id}/reconcile": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "payment-attempts"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks/payos": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "webhooks"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "security": [],
+        "description": "Bắt buộc chữ ký payOS trong JSON. Chỉ xử lý sau xác minh và chống trùng.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/suppliers": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "suppliers"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "suppliers"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/suppliers/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "suppliers"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "suppliers"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "x-route": true,
+        "tags": [
+          "suppliers"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/suppliers/{id}/ingredients": {
+      "put": {
+        "x-route": true,
+        "tags": [
+          "suppliers"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ingredients": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "ingredients"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "ingredients"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ingredients/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "ingredients"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "ingredients"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "x-route": true,
+        "tags": [
+          "ingredients"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/ingredients/{id}/conversions": {
+      "put": {
+        "x-route": true,
+        "tags": [
+          "ingredients"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/variants/{id}/recipes": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "variants"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "variants"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/toppings/{id}/recipes": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "toppings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "toppings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recipes/{id}/activate": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "recipes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inventory/targets": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "inventory"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/inventory/balances": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "inventory"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/inventory/reconcile": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "inventory"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/inventory/lots": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "inventory"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/inventory/transactions": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "inventory"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/inventory/receipts": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "inventory"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inventory/issues": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "inventory"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inventory/adjustments": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "inventory"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stocktakes": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "stocktakes"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "stocktakes"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stocktakes/{id}/confirm": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "stocktakes"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/purchase-orders": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "purchase-orders"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "purchase-orders"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/purchase-orders/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "purchase-orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "purchase-orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/purchase-orders/{id}/order": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "purchase-orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/purchase-orders/{id}/cancel": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "purchase-orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/purchase-orders/{id}/receipts": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "purchase-orders"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/purchase-receipts/{id}/confirm": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "purchase-receipts"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inventory/alerts": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "inventory"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/customers": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "customers"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "customers"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customers/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "customers"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "customers"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customers/{id}/orders": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "customers"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/customers/{id}/loyalty": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "customers"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/me/orders": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "me"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/me/loyalty": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "me"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/customers/{id}/loyalty-adjustments": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "customers"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loyalty/tiers": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "loyalty"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "loyalty"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/promotions": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "promotions"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "promotions"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/promotions/validate": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "promotions"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/employees": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "employees"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "employees"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/employees/accounts": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "employees"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/loyalty/tiers/{id}": {
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "loyalty"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/promotions/{id}": {
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "promotions"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/employees/{id}": {
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "employees"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/work-schedules": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "work-schedules"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "work-schedules"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/work-schedules/{id}/in": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "work-schedules"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/work-schedules/{id}/out": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "work-schedules"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shifts/history": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "shifts"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/shifts/{id}/cash-movements": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "shifts"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shifts/{id}/close": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "shifts"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shifts/{id}/review": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "shifts"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/reservations": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "me"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/reservations": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "reservations"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/reservations/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "reservations"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "reservations"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reservations/{id}/cancel": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "reservations"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contacts": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "contacts"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/contacts/{id}": {
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "contacts"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/export": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "reports"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/export/{id}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "reports"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/dashboard": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "dashboard"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/reports/{kind}": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "reports"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/expenses": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "expenses"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "post": {
+        "x-route": true,
+        "tags": [
+          "expenses"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/expenses/{id}": {
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "expenses"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/expenses/{id}/approve": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "expenses"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "notifications"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/notifications/{id}/read": {
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "notifications"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/read-all": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "notifications"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
               }
             }
           }
