@@ -17,6 +17,7 @@ jobs:
           python-version: '3.11'
       - run: pip install -r ai-service/requirements.txt
       - run: python -m pytest ai-service/tests -q
+      - run: mkdir -p .local/models
       - run: node scripts/env.js
       - run: docker compose --profile ai --profile search config -q
       - run: docker compose up --build --wait -d
@@ -77,7 +78,6 @@ jobs:
       - run: docker compose --profile ai build ai-service
       - run: docker compose --profile ai run --rm --no-deps -v "./ai-service:/srv:ro" ai-service python -m pytest tests/test_ocr.py -q -p no:cacheprovider
       - run: |
-          mkdir -p .local
           docker compose --profile ai run --rm -T --no-deps -v "./ai-service:/srv:ro" ai-service python -c "from tests.test_ocr import invoice; import sys; sys.stdout.buffer.write(invoice()[0])" > .local/ocr.png
           AI_OCR=true AI_BUSINESS=true docker compose --profile ai up -d --wait
           docker compose restart nginx
