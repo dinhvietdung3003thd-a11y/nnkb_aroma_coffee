@@ -39,3 +39,7 @@ Bổ sung dashboard, 13 báo cáo, xuất tệp, duyệt chi, tìm báo cáo và
 ## P10
 
 Thêm tìm theo câu, Hỏi quầy, giới hạn chi phí, vector E5 và benchmark RRF. Sửa công thức mẫu bằng phiên bản mới, giữ lịch sử kho.
+
+## P11
+
+OCR chứng từ tiếng Việt, hàng đợi, đối chiếu và tạo đơn mua nháp. Trợ lý báo cáo chỉ đọc với nguồn, kỳ và liên kết xuất.

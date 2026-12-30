@@ -340,12 +340,18 @@ function List({ kind, data, page, turn, filters, user }) {
 export default function Reports({ user }) {
   const route = useLocation();
   const opts = { dashboard: "Tổng quan", ...kinds, expenses: "Chi phí" };
-  const initial = new URLSearchParams(route.search).get("report");
+  const params = new URLSearchParams(route.search);
+  const initial = params.get("report");
+  const date = (key, fallback) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(params.get(key)) &&
+    Number.isFinite(Date.parse(params.get(key)))
+      ? params.get(key)
+      : fallback;
   const [kind, choose] = useState(
       Object.hasOwn(opts, initial) ? initial : "dashboard",
     ),
-    [from, start] = useState(day(-6)),
-    [end, until] = useState(day(0)),
+    [from, start] = useState(date("from", day(-6))),
+    [end, until] = useState(date("end", day(0))),
     [area, zone] = useState(),
     [method, channel] = useState(),
     [page, turn] = useState(1);

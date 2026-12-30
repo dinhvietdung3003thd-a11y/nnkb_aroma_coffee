@@ -44,3 +44,7 @@ Kịch bản T46 ban đầu thử hủy đơn đã phục vụ nên nhận 409 �
 ## P10
 
 Đã sửa CI chờ ca POS, API AI thiếu response helper, tokenizer không tương thích và seed nguyên liệu sai ở 7 món. Đã kiểm tra replay seed, tồn kho và chạy lại Chrome. Chưa xác minh tốc độ trên tải câu khác nhau hoặc khóa LLM thật.
+
+## P11
+
+Đã sửa đọc JPEG, đơn vị dính số, ảnh xem trước bị CSP chặn, cạnh tranh khóa PDF và timeout khi quầy mở ca. OCR có thể nhầm l và 1, phải xem lại. Còn cảnh báo Vite chunk lớn và Starlette TestClient.

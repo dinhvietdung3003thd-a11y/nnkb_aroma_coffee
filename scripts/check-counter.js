@@ -43,6 +43,16 @@ async function create(role) {
 let socket;
 try {
   const cashier = await create("CASHIER");
+  for (const token of [cashier, await create("CUSTOMER")]) {
+    await call(
+      token,
+      "ai/business/chat",
+      { question: "Doanh thu" },
+      "POST",
+      403,
+    );
+    await call(token, "ai/ocr/jobs", undefined, "GET", 403);
+  }
   await call(
     cashier,
     "refunds/1/approve",

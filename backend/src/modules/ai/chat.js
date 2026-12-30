@@ -153,7 +153,12 @@ export function chatRoutes(cfg) {
     next();
   });
   r.get("/features", (_req, res) =>
-    res.ok({ chat: enabled("CHAT"), natural: enabled("NL_SEARCH") }),
+    res.ok({
+      ocr: enabled("OCR"),
+      business: enabled("BUSINESS"),
+      chat: enabled("CHAT"),
+      natural: enabled("NL_SEARCH"),
+    }),
   );
   r.use(
     rateLimit({

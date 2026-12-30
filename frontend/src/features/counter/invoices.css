@@ -1,0 +1,134 @@
+.account .pane:has(.invoice) {
+  padding: clamp(16px, 3vw, 54px);
+}
+.account section:has(.invoice) {
+  max-width: 1380px;
+}
+.invoice {
+  container-type: inline-size;
+}
+.invoice-grid,
+.invoice-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 18px;
+}
+.invoice-grid {
+  align-items: start;
+  gap: 28px;
+  margin-top: 22px;
+}
+.invoice-bar,
+.scan-lines button {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.invoice label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  margin: 8px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.invoice label > * {
+  min-width: 0;
+  width: 100%;
+}
+.invoice .ant-input-number {
+  width: 100%;
+}
+.invoice input,
+.invoice .ant-btn,
+.invoice .ant-select {
+  max-width: 100%;
+  min-height: 38px;
+}
+.invoice p {
+  font-size: 15px;
+  margin: 12px 0;
+}
+.invoice article {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.paper {
+  position: sticky;
+  top: 18px;
+}
+.scan {
+  position: relative;
+  background: white;
+  box-shadow: 0 4px 14px #34241e12;
+}
+.scan img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.scan span {
+  position: absolute;
+  outline: 2px solid var(--clay);
+  background: #ffb03636;
+}
+.scan-lines {
+  max-height: 28vh;
+  overflow: auto;
+}
+.scan-lines button {
+  padding: 10px 4px;
+  width: 100%;
+  cursor: pointer;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--espresso);
+  margin: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font: 14px system-ui;
+}
+.scan-lines b {
+  color: var(--leaf);
+}
+.scan-lines button[aria-pressed="true"] {
+  background: #f4dfcf;
+}
+@container (max-width:760px) {
+  .invoice-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .paper {
+    position: static;
+  }
+  .scan img {
+    max-height: none;
+  }
+}
+@container (max-width:365px) {
+  .invoice-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.invoice-file {
+  position: relative;
+  padding: 10px 16px;
+  background: white;
+  color: var(--leaf);
+  border-radius: 10px;
+  border: 1px dashed var(--leaf);
+}
+.invoice-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.invoice-file:focus-within {
+  outline: 2px solid var(--clay);
+}

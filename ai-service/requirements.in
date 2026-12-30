@@ -5,3 +5,5 @@ pytest
 numpy
 onnxruntime
 tokenizers==0.22.2
+pillow
+pypdfium2

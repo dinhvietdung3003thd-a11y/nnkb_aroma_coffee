@@ -1,6 +1,8 @@
+const Business = lazy(() => import("./counter/Business"));
 import { Inbox } from "./Inbox";
 import { GlobalSearch } from "./Search";
 import { lazy, Suspense } from "react";
+const Invoices = lazy(() => import("./counter/Invoices"));
 const Reports = lazy(() => import("./counter/Reports"));
 const People = lazy(() => import("./counter/People"));
 const Inventory = lazy(() => import("./counter/Inventory"));
@@ -28,6 +30,8 @@ import "./account.css";
 const pages = {
   pos: ["Bán hàng"],
   orders: ["Đơn hàng"],
+  business: ["Hỏi báo cáo"],
+  ocr: ["Đọc hóa đơn"],
   reports: ["Báo cáo"],
   people: ["Thành viên và ca làm"],
   inventory: ["Kho và mua hàng"],
@@ -126,10 +130,25 @@ export function Account() {
   const [error, fail] = useState("");
   const [notice, info] = useState("");
   const [resetToken] = useState(() => location.hash.slice(1));
-  if (!ready) return <Spin fullscreen />;
+  const flags = useQuery({
+    queryKey: ["features"],
+    queryFn: () => api("ai/features"),
+    enabled: !!user,
+    retry: false,
+  });
+  if (!ready || (user && ["ocr", "business"].includes(page) && flags.isLoading))
+    return <Spin fullscreen />;
   const visible = user
     ? [
         "profile",
+        ...(flags.data?.business &&
+        user.permissions.includes("ai.business") &&
+        user.permissions.includes("report.read")
+          ? ["business"]
+          : []),
+        ...(flags.data?.ocr && user.permissions.includes("ai.ocr")
+          ? ["ocr"]
+          : []),
         ...(user.permissions.includes("report.read") ? ["reports"] : []),
         ...(user.permissions.some((x) =>
           [
@@ -278,7 +297,11 @@ export function Account() {
               : page === "products"
                 ? "QUẢN TRỊ / THỰC ĐƠN"
                 : user
-                  ? "QUẢN LÝ TÀI KHOẢN"
+                  ? page === "business"
+                    ? "BÁO CÁO / PHÂN TÍCH"
+                    : page === "ocr"
+                      ? "KHO / ĐỐI CHIẾU"
+                      : "QUẢN LÝ TÀI KHOẢN"
                   : "AROMA • THÀNH VIÊN"}
           </small>
           <h1>{title}</h1>
@@ -312,6 +335,16 @@ export function Account() {
           {["pos", "orders", "kds"].includes(page) && (
             <Suspense fallback={<Spin />}>
               <Counter key={location.search} page={page} user={user} />
+            </Suspense>
+          )}
+          {page === "business" && (
+            <Suspense fallback={<Spin />}>
+              <Business user={user} />
+            </Suspense>
+          )}
+          {page === "ocr" && (
+            <Suspense fallback={<Spin />}>
+              <Invoices user={user} />
             </Suspense>
           )}
           {page === "reports" && (
