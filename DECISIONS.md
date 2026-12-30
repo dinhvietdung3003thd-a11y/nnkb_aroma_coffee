@@ -49,3 +49,7 @@ Ghi nhận tiền khi phân bổ, hoàn theo ngày thực tế ở UTC+7. Phân 
 ## P10
 
 Giữ BM25 mặc định vì RRF giảm MRR. Gộp đọc trùng chỉ khi đang chạy và có cùng bộ lọc. Chỉ phân loại khái niệm cho phép qua adapter. Cấu hình và giới hạn đo trong docs/testing/P10.md.
+
+## P11
+
+Dùng Tesseract vie mặc định sau so sánh với vie+eng trên 30 mẫu. PO lấy tạm tính trước thuế, giữ thuế và tổng trong chứng từ đối chiếu và audit. Tệp dev giữ 7 ngày, cấu hình từ 1–90 ngày. Luôn xác nhận thủ công.

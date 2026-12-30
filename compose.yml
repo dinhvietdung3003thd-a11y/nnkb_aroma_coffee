@@ -61,12 +61,28 @@ services:
       migrate: {condition: service_completed_successfully}
       elasticsearch: {condition: service_healthy}
       redis: {condition: service_healthy}
-  backend:
-    volumes: [storage:/srv/storage]
+  ocr-worker:
+    profiles: [ai]
     image: aroma-nnkb-v2-app:dev
     pull_policy: never
     environment:
       <<: *app
+      AI_OCR: "${AI_OCR:-false}"
+    volumes: [invoices:/invoices]
+    command: ["node","backend/src/workers/ocr.js"]
+    restart: on-failure
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+  backend:
+    volumes: [storage:/srv/storage, invoices:/invoices]
+    image: aroma-nnkb-v2-app:dev
+    pull_policy: never
+    environment:
+      <<: *app
+      OCR_MAX_MB: "${OCR_MAX_MB:-10}"
+      OCR_RETENTION_DAYS: "${OCR_RETENTION_DAYS:-7}"
+      CLAMD_HOST: ${CLAMD_HOST:-}
       AI_CHAT: "${AI_CHAT:-}"
       AI_NL_SEARCH: "${AI_NL_SEARCH:-}"
       AI_FORECAST: "${AI_FORECAST:-}"
@@ -138,10 +154,13 @@ services:
       retries: 18
   ai-service:
     profiles: [ai]
+    group_add: ["1000"]
     environment:
       AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
       SEARCH_HYBRID: "${SEARCH_HYBRID:-false}"
-    volumes: ["./.local/models:/models:ro"]
+      AI_OCR: "${AI_OCR:-false}"
+      OCR_MAX_MB: "${OCR_MAX_MB:-10}"
+    volumes: ["./.local/models:/models:ro", "invoices:/invoices:ro"]
     build:
       context: .
       dockerfile: ai-service/Dockerfile
@@ -153,4 +172,5 @@ volumes:
   storage:
   cache:
   search:
+  invoices:
 

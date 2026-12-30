@@ -100,15 +100,15 @@
 | P10-04 | Rule + LLM structured NL parser validated/resolve | C | 01,03 | example 30–50k filters | DONE | POST search/natural, phân tích khoảng giá, nhóm món, tag, tồn và loại cà phê theo công thức. 45/45 câu mẫu đạt, phát hiện mâu thuẫn, giữ trần UI. Ví dụ 30–50k cùng 10 món trên ES và MySQL. |
 | P10-05 | Chatbot prompt/tool orchestration, safe cart preview | C | 01,P08 | grounded product cards | DONE | Tư vấn theo danh mục, tra cứu trạng thái qua guest và token đơn, xem giỏ trên thiết bị, chọn cỡ qua trang món. Kiểm tra 41 câu với 84 thẻ khớp dữ liệu, cần thêm ca có món hết thật và duyệt thủ công ở P10-07. |
 | P10-06 | Chat UI/feedback + natural search UI | B+C | 04,05 | price and availability current | DONE | Hỏi quầy, lịch sử phiên, phản hồi, chuyển trang chọn cỡ và tìm tự nhiên. Playwright Chrome 360/768/1280 đạt 3/3, chặn đọc hoặc gửi đánh giá chéo phiên. Đã rà ảnh và chỉnh nút. |
-| P10-07 | Prompt injection, relevance and budget evaluation | C | 01–06 | T35/T39 + section 8.5 | REVIEW | T35/T39 kiểm thử 41 câu và đối chiếu 84 thẻ, rollback hết hàng, 45 mẫu NL, 94 truy vấn và tải 10k. Tài liệu docs/testing/P10.md. Chờ người duyệt phiếu AI-01. |
-| P11-01 | Python OCR image/PDF preprocess/extract, private API | C | P00 | sanitized fixtures | BACKLOG | Chưa chạy |
-| P11-02 | Node OCR job queue/storage/extraction schema | C | 01,P10 | retry and status | BACKLOG | Chưa chạy |
-| P11-03 | Match supplier/ingredient, unit normalize, total/duplicate validation | A+C | 02,P06 | mismatch detected | BACKLOG | Chưa chạy |
-| P11-04 | OCR review UI editable fields/source image | B | 03 | confirm draft only | BACKLOG | Chưa chạy |
-| P11-05 | OCR draft-to-PO/receipt integration | A | 03 | no stock until receive | BACKLOG | Chưa chạy |
-| P11-06 | Business assistant report tools scoped/read-only | A+C | P09,P10 | known numeric answers | BACKLOG | Chưa chạy |
-| P11-07 | Business chat UI cited report/filter/drill-down | B+C | 06 | role access | BACKLOG | Chưa chạy |
-| P11-08 | OCR dataset/assistant evaluation & PII security | C | 01–07 | T36–37, metrics | BACKLOG | Chưa chạy |
+| P10-07 | Prompt injection, relevance and budget evaluation | C | 01–06 | T35/T39 + section 8.5 | DONE | Người dùng xác nhận duyệt, không cung cấp tỷ lệ thủ công. T35/T39 kiểm tra 41 câu và 84 thẻ, rollback hết hàng, 45 mẫu NL, 94 truy vấn và tải 10k. Xem docs/testing/P10.md. |
+| P11-01 | Python OCR image/PDF preprocess/extract, private API | C | P00 | sanitized fixtures | DONE | FastAPI riêng tư và Tesseract, ảnh/PDF, giới hạn dung lượng/trang, tiền xử lý và nhóm dòng có box. Docker 6/6. 30 mẫu tổng hợp vie đạt 180/180 trường, 58/60 dòng cấu trúc, 0/60 nguyên văn. Xem docs/testing/P11.md. |
+| P11-02 | Node OCR job queue/storage/extraction schema | C | 01,P10 | retry and status | DONE | Migrations 084–085, API và queue BullMQ, 3 lần thử, quyền theo tài khoản, giới hạn tệp, thời hạn và bản xem PNG. check-ocr.js tạo 2 job thật, phát hiện trùng và idempotency. ocr-retry.js đạt, production từ chối thiếu scanner. |
+| P11-03 | Match supplier/ingredient, unit normalize, total/duplicate validation | A+C | 02,P06 | mismatch detected | DONE | Đối sánh chính xác mã hoặc tên đã chuẩn hóa, kiểm tra lượng, đơn vị, quy đổi, SHA và hóa đơn theo nhà cung cấp. ocr-validation.js phát hiện 100/100 sai tổng, kiểm tra kg và hộp có/không có quy đổi. |
+| P11-04 | OCR review UI editable fields/source image | B | 03 | confirm draft only | DONE | UI đối chiếu ảnh PNG, chọn dòng và vùng, chỉnh thông tin, cảnh báo trùng và chặn sai tổng. Sửa CSP blob cho ảnh. Chrome 3/3 đạt, kiểm tra naturalWidth. |
+| P11-05 | OCR draft-to-PO/receipt integration | A | 03 | no stock until receive | DONE | Xác nhận có khóa phiên bản, idempotency và quyền mua hàng, tạo PO DRAFT giá trước thuế. T36 ocr-confirm.js MySQL rollback chặn người khác, thiếu quyền, xác nhận lặp, số hóa đơn trùng. Tồn không đổi. |
+| P11-06 | Business assistant report tools scoped/read-only | A+C | P09,P10 | known numeric answers | DONE | Trợ lý chỉ đọc, kiểm quyền ai.business và report.read, giới hạn 90 ngày, hiển thị nguồn và đơn vị. T37 36 câu với 51 số khớp service báo cáo, từ chối 4 câu lệnh sai. Chờ nối dữ liệu dự báo P12. |
+| P11-07 | Business chat UI cited report/filter/drill-down | B+C | 06 | role access | DONE | UI Hỏi báo cáo có kỳ, KPI, biểu đồ, nguồn kèm giờ UTC+7, liên kết mở đúng bộ lọc và quyền xuất riêng. Chrome đạt 3/3, đã xem ảnh ba cỡ. |
+| P11-08 | OCR dataset/assistant evaluation & PII security | C | 01–07 | T36–37, metrics | DONE | 30 hóa đơn tổng hợp, CER 1,41%, WER 13,15%, dòng cấu trúc 58/60. T36 100/100 sai tổng, không đổi tồn. T37 36 câu, 51 giá trị khớp, chặn thu ngân và khách. Xem giới hạn ở docs/testing/P11.md. |
 | P12-01 | Dataset export per variant/date, stockout/holiday flags | A | P09 | anonymized and no leakage | BACKLOG | Chưa chạy |
 | P12-02 | Python baseline/seasonal rolling backtest | C | 01 | MAE/RMSE/WAPE | BACKLOG | Chưa chạy |
 | P12-03 | Train optional ML model, compare/choose fallback | C | 02 | actual baseline comparison | BACKLOG | Chưa chạy |
@@ -153,4 +153,8 @@ T33/T34/T44 đạt. ESLint, 11 Vitest, pytest, build và 12/12 Chrome đạt. Xe
 
 ## Review P10
 
-P09 CI đã xanh sau đồng bộ trạng thái ca. P10 ESLint, 11 Vitest, build, 3 pytest, 3 Chrome, MySQL, ONNX và Elasticsearch đạt các ca tự động. Cần chấm P10-rubric.md, chưa xác nhận ngưỡng 90% hoặc hiệu năng trên staging.
+P09 CI đã xanh sau đồng bộ trạng thái ca. P10 ESLint, 11 Vitest, build, 3 pytest, 3 Chrome, MySQL, ONNX và Elasticsearch đạt các ca tự động. Người dùng đã duyệt AI-01. Chưa có số điểm thủ công cụ thể hoặc hiệu năng staging.
+
+## Review P11
+
+CI #11 P10 đã xanh. Đạt 11 Vitest, ESLint, Vite, 8 pytest trong Docker (1 test trọng số E5 bỏ qua trong container, chạy riêng trên host), Chrome 6/6, kiểm tra T36–37. Xem docs/testing/P11.md. Chưa có ClamAV thật. Dự báo nối trong P12.

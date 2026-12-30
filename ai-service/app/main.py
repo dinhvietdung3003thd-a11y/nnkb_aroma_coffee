@@ -1,10 +1,11 @@
-from . import embeddings
+from . import embeddings, ocr
 from fastapi import FastAPI
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
 app.include_router(embeddings.router)
+app.include_router(ocr.router)
 
 
 @app.get("/healthz")
