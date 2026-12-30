@@ -123,20 +123,20 @@ test("P04 POS and KDS realtime + resync", async ({ page, browser }) => {
     await button(page, "Khóa bill");
     const input = page.getByLabel("Khách đưa");
     await expect(input).toBeVisible();
-    const openShift = page.getByRole("button", { name: "Mở ca", exact: true });
-    const collect = page.getByRole("button", { name: "Xác nhận đã thu" });
-    await expect
-      .poll(
-        async () =>
-          (await collect.isEnabled()) ||
-          (await openShift.isEnabled({ timeout: 1000 }).catch(() => false)),
-      )
-      .toBe(true);
-    if (!(await collect.isEnabled())) {
-      await page.getByLabel("Tiền đầu ca").fill("100000");
-      await openShift.click();
-      await expect(collect).toBeEnabled();
+    const shift = page.locator('form[aria-label="Mở ca tại quầy"]');
+    if (await shift.count()) {
+      await shift.getByLabel("Tiền đầu ca").fill("100000");
+      const opened = page.waitForResponse(
+        (r) =>
+          r.url().endsWith("/shifts/open") && r.request().method() === "POST",
+      );
+      await shift.locator('button[type="submit"]').click();
+      expect((await opened).ok()).toBe(true);
+      await expect(shift).toHaveCount(0);
     }
+    await expect(
+      page.getByRole("button", { name: "Xác nhận đã thu" }),
+    ).toBeEnabled();
     if (page.viewportSize().width === 768) {
       let simulated = false;
       const fixture = {
