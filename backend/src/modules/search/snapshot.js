@@ -1,3 +1,4 @@
+import { enrich, hybrid } from "../ai/vector.js";
 import { query, transaction } from "../auth/repository.js";
 export async function snapshots(store, ids, tx) {
   if (!ids.length) return [];
@@ -24,6 +25,13 @@ WHERE p.store_id=$store AND p.id IN (${keys})`,
     bind,
     tx,
   );
+  const ingredients = await query(
+    "SELECT v.product_id,v.id variant,i.id,i.name FROM product_variants v JOIN recipes r ON r.product_variant_id=v.id AND r.status='ACTIVE' JOIN recipe_lines l ON l.recipe_id=r.id JOIN stock_items si ON si.id=l.stock_item_id JOIN ingredients i ON i.id=si.ingredient_id WHERE v.store_id=$store AND v.status='ACTIVE' AND v.product_id IN (" +
+      keys +
+      ") ORDER BY i.id",
+    bind,
+    tx,
+  );
   return products.map((p) => {
     const sizes = variants.filter((v) => v.product_id === p.id);
     const list = (
@@ -36,6 +44,10 @@ WHERE p.store_id=$store AND p.id IN (${keys})`,
       price_vnd: Number(v.price_vnd),
       available: Number(v.available_qty ?? p.quantity) > 0,
     }));
+    const parts = ingredients.filter((i) => i.product_id === p.id);
+    const complete = list.every((v) =>
+      parts.some((i) => i.variant === v.variant_id),
+    );
     const prices = list.map((v) => v.price_vnd);
     const active = !!(
       list.length &&
@@ -53,6 +65,8 @@ WHERE p.store_id=$store AND p.id IN (${keys})`,
     };
     if (active)
       Object.assign(document, {
+        ingredient_ids: complete ? [...new Set(parts.map((i) => i.id))] : [],
+        ingredient_names: [...new Set(parts.map((i) => i.name))],
         code: p.code,
         name: p.name,
         suggest: p.name,
@@ -73,6 +87,7 @@ WHERE p.store_id=$store AND p.id IN (${keys})`,
 export async function writeBatch(client, index, store, ids) {
   const rows = await snapshots(store, ids);
   if (!rows.length) return;
+  if (hybrid) await enrich(rows);
   const operations = rows.flatMap(({ document: d }) => [
     {
       index: {

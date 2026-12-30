@@ -16,9 +16,15 @@ import {
 import { useWrite, currency, useData } from "./shared";
 import { api } from "../../services/auth";
 const amount = <InputNumber min={1} precision={0} style={{ width: "100%" }} />;
-function Shift({ send, busy }) {
+function Shift() {
+  const { send, busy } = useWrite();
   return (
-    <Form layout="inline" onFinish={(d) => send("shifts/open", d)}>
+    <Form
+      name="openShift"
+      aria-label="Mở ca tại quầy"
+      layout="inline"
+      onFinish={(d) => send("shifts/open", d)}
+    >
       <Form.Item
         name="openingCash"
         label="Tiền đầu ca"
@@ -342,7 +348,7 @@ export function Checkout({ order }) {
   return (
     <div className="ticket">
       <small>THANH TOÁN</small>
-      {!shifts.data?.length && <Shift send={send} busy={busy} />}
+      {!shifts.data?.length && <Shift />}
       {!bills.length ? (
         <Prepare
           key={order.id + "-" + order.version}

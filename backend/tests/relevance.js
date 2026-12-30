@@ -19,39 +19,48 @@ try {
     { q: "ca phe sua da", code: "SP001" },
     { q: "bạc xiu", code: "SP003" },
   );
-  const scores = [],
-    times = [];
-  for (const { code, q } of cases) {
-    const result = await searchProducts(
-      id,
-      criteria.parse({
-        q,
-        available: "true",
-        minPrice: 30000,
-        maxPrice: 70000,
-      }),
-      true,
-    );
-    assert.equal(result.meta.source, "es-lexical");
-    assert(
-      result.data.every(
-        (x) => x.available && x.minPrice >= 30000 && x.maxPrice <= 70000,
-      ),
-    );
-    const rank = result.data.findIndex((x) => x.code === code) + 1;
-    scores.push(rank);
-    times.push(result.meta.tookMs);
-    if (!rank) console.log("Miss", code, q);
+  for (const semantic of process.env.SEARCH_HYBRID === "true"
+    ? [false, true]
+    : [false]) {
+    const scores = [],
+      times = [];
+    for (const { code, q } of cases) {
+      const result = await searchProducts(
+        id,
+        criteria.parse({
+          q,
+          available: "true",
+          minPrice: 30000,
+          maxPrice: 70000,
+        }),
+        true,
+        semantic,
+      );
+      assert.equal(
+        result.meta.source,
+        semantic && !q.startsWith("SP") ? "es-hybrid" : "es-lexical",
+      );
+      assert(
+        result.data.every(
+          (x) => x.available && x.minPrice >= 30000 && x.maxPrice <= 70000,
+        ),
+      );
+      const rank = result.data.findIndex((x) => x.code === code) + 1;
+      scores.push(rank);
+      times.push(result.meta.tookMs);
+      if (!rank) console.log("Miss", code, q);
+    }
+    const mean = (fn) =>
+      scores.reduce((sum, n) => sum + fn(n), 0) / scores.length;
+    console.log({
+      semantic,
+      n: scores.length,
+      recall: mean((n) => Number(n > 0)),
+      mrr: mean((n) => (n ? 1 / n : 0)),
+      ndcg: mean((n) => (n ? 1 / Math.log2(n + 1) : 0)),
+      p95: times.sort((a, b) => a - b)[Math.ceil(times.length * 0.95) - 1],
+    });
   }
-  const mean = (fn) =>
-    scores.reduce((sum, n) => sum + fn(n), 0) / scores.length;
-  console.log({
-    n: scores.length,
-    recall: mean((n) => Number(n > 0)),
-    mrr: mean((n) => (n ? 1 / n : 0)),
-    ndcg: mean((n) => (n ? 1 / Math.log2(n + 1) : 0)),
-    p95: times.sort((a, b) => a - b)[Math.ceil(times.length * 0.95) - 1],
-  });
 } finally {
   await db.close();
 }

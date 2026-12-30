@@ -25,6 +25,8 @@ const ingredients = {
   COCO: ["Sữa dừa", "ml", 3000, 75],
   TEA: ["Trà đen", "g", 1200, 310],
   OOL: ["Trà ô long", "g", 1000, 325],
+  APPLE: ["Táo", "g", 3000, 60],
+  LEMONGRASS: ["Sả", "g", 600, 40],
   PEACH: ["Đào", "g", 3000, 120],
   LYCHEE: ["Vải", "g", 3000, 95],
   LEMON: ["Chanh", "g", 3000, 50],
@@ -50,7 +52,8 @@ const drinks = [
   { CF: 18, MILK: 120 },
   { CF: 18, MILK: 120, CHOC: 20 },
   { CF: 18, MILK: 100 },
-  ...["PEACH", "LYCHEE", "LEMON", "PASSION", "ORANGE"].map((f) => ({
+  { TEA: 8, PEACH: 45, ORANGE: 25, LEMONGRASS: 5, SUGAR: 18, ICE: 100 },
+  ...["LYCHEE", "PASSION", "APPLE", "STRAW"].map((f) => ({
     TEA: 8,
     [f]: 45,
     SUGAR: 18,
@@ -59,11 +62,11 @@ const drinks = [
   { OOL: 8, MILK: 90, SUGAR: 15, ICE: 100 },
   { JAS: 8, MILK: 90, SUGAR: 15, ICE: 100 },
   { TEA: 8, MILK: 90, SUGAR: 15, ICE: 100 },
-  { TEA: 8, MILK: 90, BROWN: 25, PEARL: 40, ICE: 100 },
   { TARO: 25, MILK: 100, TEA: 8, ICE: 120 },
+  { TEA: 8, MILK: 90, BROWN: 25, PEARL: 40, ICE: 100 },
   { MATCHA: 6, MILK: 125, ICE: 150 },
   { CHOC: 30, MILK: 125, ICE: 150 },
-  { COOKIE: 35, MILK: 125, ICE: 150 },
+  { CF: 20, MILK: 125, ICE: 150 },
   { COCO: 150, COND: 30, ICE: 150 },
   { STRAW: 50, MILK: 125, ICE: 150 },
 ];
@@ -73,12 +76,18 @@ export async function seedInventory(t) {
     {},
     t,
   );
+  const existing = await one(
+    "SELECT id FROM system_settings WHERE store_id=$store AND `key`='inventory.enabled'",
+    { store },
+    t,
+  );
   if (
-    await one(
-      "SELECT id FROM system_settings WHERE store_id=$store AND `key`='inventory.enabled'",
+    existing &&
+    (await one(
+      "SELECT id FROM system_settings WHERE store_id=$store AND `key`='seed.recipe.v3'",
       { store },
       t,
-    )
+    ))
   )
     return;
   const ctx = { store, actor: null, requestId: randomUUID() };
@@ -95,6 +104,18 @@ export async function seedInventory(t) {
   }
   const stock = {};
   for (const [code, [name, unit, qty, cost]] of Object.entries(ingredients)) {
+    if (existing) {
+      const row = await one(
+        "SELECT s.id FROM ingredients i JOIN stock_items s ON s.ingredient_id=i.id WHERE i.store_id=$store AND i.code=$code",
+        { store, code },
+        t,
+      );
+      if (row) {
+        stock[code] = row.id;
+        continue;
+      }
+      if (!["APPLE", "LEMONGRASS"].includes(code)) return;
+    }
     await query(
       "INSERT INTO ingredients(store_id,code,name,base_unit,min_stock,allergen_json) VALUES($store,$code,$name,$unit,$minimum,$allergens)",
       {
@@ -120,6 +141,38 @@ export async function seedInventory(t) {
     }));
     const recipe = await draft(t, ctx, type, id, lines);
     await activate(t, ctx, recipe.id, 1);
+  }
+  await query(
+    "INSERT INTO system_settings(store_id,`key`,value_json) VALUES($store,'seed.recipe.v3',JSON_OBJECT('version',2))",
+    { store },
+    t,
+  );
+  if (existing) {
+    const variants = await query(
+      "SELECT v.id,v.label,p.code,p.name,(SELECT GROUP_CONCAT(i.code ORDER BY i.code) FROM recipe_lines l JOIN stock_items s ON s.id=l.stock_item_id JOIN ingredients i ON i.id=s.ingredient_id WHERE l.recipe_id=r.id) ingredients FROM product_variants v JOIN products p ON p.id=v.product_id JOIN recipes r ON r.product_variant_id=v.id AND r.status='ACTIVE' WHERE p.store_id=$store AND p.code IN ('SP011','SP013','SP014','SP015','SP019','SP020','SP023') AND r.revision=1 AND v.label IN ('M','L') AND NOT EXISTS(SELECT 1 FROM recipes other WHERE other.product_variant_id=v.id AND other.revision>1)",
+      { store },
+      t,
+    );
+    const previous = {
+      SP011: ["Trà đào cam sả", "ICE,PEACH,SUGAR,TEA"],
+      SP013: ["Trà chanh dây", "ICE,LEMON,SUGAR,TEA"],
+      SP014: ["Trà táo", "ICE,PASSION,SUGAR,TEA"],
+      SP015: ["Trà dâu", "ICE,ORANGE,SUGAR,TEA"],
+      SP019: ["Trà sữa khoai môn", "BROWN,ICE,MILK,PEARL,TEA"],
+      SP020: ["Hồng trà sữa", "ICE,MILK,TARO,TEA"],
+      SP023: ["Cà phê đá xay", "COOKIE,ICE,MILK"],
+    };
+    for (const v of variants) {
+      const [name, codes] = previous[v.code];
+      if (v.name !== name || v.ingredients !== codes) continue;
+      await formula(
+        "variants",
+        v.id,
+        drinks[Number(v.code.slice(2)) - 1],
+        v.label === "L" ? "1.25" : "1",
+      );
+    }
+    return;
   }
   for (const row of await query(
     "SELECT id,code FROM toppings WHERE store_id=$store AND code IN ('TC','KS')",

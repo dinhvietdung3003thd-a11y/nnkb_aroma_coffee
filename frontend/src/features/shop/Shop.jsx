@@ -1,3 +1,4 @@
+import Advisor from "./Advisor";
 import { Forms, Member } from "./Member";
 import { Verify, Submit, Track, readTable } from "./Table";
 import { useEffect, useState } from "react";
@@ -109,6 +110,7 @@ function Home() {
 }
 function Detail({ add }) {
   const { slug } = useParams();
+  const selected = new URLSearchParams(useLocation().search).get("size");
   const { data: p, error } = useQuery({
     queryKey: ["drink", slug],
     queryFn: () => api("public/products/" + encodeURIComponent(slug)),
@@ -133,7 +135,11 @@ function Detail({ add }) {
       ) : (
         <Form
           layout="vertical"
-          initialValues={{ variantId: sizes[0].id, qty: 1, note: "" }}
+          initialValues={{
+            variantId: sizes.find((v) => v.id === selected)?.id ?? sizes[0].id,
+            qty: 1,
+            note: "",
+          }}
           onFinish={(v) => {
             const size = sizes.find((x) => x.id === v.variantId);
             const extras = p.toppings
@@ -273,6 +279,11 @@ function Cart({ cart, update }) {
   );
 }
 export default function Shop() {
+  const { data: features } = useQuery({
+    queryKey: ["features"],
+    queryFn: () => api("ai/features"),
+    retry: false,
+  });
   const [cart, set] = useState(() => stored("cart", []));
   const nav = useNavigate(),
     location = useLocation();
@@ -289,6 +300,7 @@ export default function Shop() {
         <Link to="/">Aroma Coffee</Link>
         <nav>
           <NavLink to="/menu">Thực đơn</NavLink>
+          {features?.chat && <NavLink to="/ask">Hỏi quầy</NavLink>}
           <NavLink to="/cart">
             Giỏ ({cart.reduce((n, r) => n + r.item.qty, 0)})
           </NavLink>
@@ -307,7 +319,19 @@ export default function Shop() {
         <Route path="member" element={<Member />} />
         <Route path="qr/:table" element={<Verify />} />
         <Route path="track" element={<Track />} />
-        <Route path="menu" element={<Search />} />
+        <Route
+          path="ask"
+          element={
+            features?.chat ? (
+              <Advisor cart={cart} />
+            ) : features ? (
+              <Link to="/menu">Xem thực đơn</Link>
+            ) : (
+              <Spin />
+            )
+          }
+        />
+        <Route path="menu" element={<Search natural={features?.natural} />} />
         <Route
           path="menu/:slug"
           element={

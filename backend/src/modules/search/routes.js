@@ -1,3 +1,5 @@
+import { natural } from "../ai/natural.js";
+import { enabled } from "../ai/provider.js";
 import { fold } from "../catalog/validator.js";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
@@ -33,6 +35,14 @@ export function searchRoutes(cfg) {
       const { data, meta } = await searchProducts(req.store, f);
       res.json({ data, meta: { ...meta, ...res.locals.meta } });
     });
+  router.post("/natural", async (req, res) => {
+    check(enabled("NL_SEARCH"), 404, "DISABLED", "Tìm kiếm tự nhiên đang tắt");
+    const { data, meta } = await natural(
+      { store: req.store, scope: req.ip },
+      req.body,
+    );
+    res.json({ data, meta: { ...meta, ...res.locals.meta } });
+  });
   router.get("/global", async (req, res) => {
     const ctx = await auth.authenticate(
       { store: req.store },

@@ -3,7 +3,7 @@ import { alias, connect, createIndex } from "../modules/search/index.js";
 import { one, query } from "../modules/auth/repository.js";
 import { writeBatch } from "../modules/search/snapshot.js";
 const es = connect();
-const index = alias + "-v1-" + new Date().toISOString().replace(/\D/g, "");
+const index = alias + "-v2-" + new Date().toISOString().replace(/\D/g, "");
 async function replay(cursor) {
   while (true) {
     const changes = await query(

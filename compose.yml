@@ -19,6 +19,10 @@ services:
         ES_INDEX_ALIAS: ${ES_INDEX_ALIAS}
         ES_USERNAME: ${ES_USERNAME}
         ES_PASSWORD: ${ES_PASSWORD}
+        SEARCH_HYBRID: "${SEARCH_HYBRID:-}"
+        AI_SERVICE_URL: "${AI_SERVICE_URL:-}"
+        AI_SERVICE_TOKEN: "${AI_SERVICE_TOKEN:-}"
+        EMBEDDING_MODEL: "${EMBEDDING_MODEL:-e5-small-q8-761b726d}"
         SEARCH_ES: "${SEARCH_ES:-false}"
         REDIS_PASSWORD: ${REDIS_PASSWORD}
     depends_on:
@@ -63,6 +67,19 @@ services:
     pull_policy: never
     environment:
       <<: *app
+      AI_CHAT: "${AI_CHAT:-}"
+      AI_NL_SEARCH: "${AI_NL_SEARCH:-}"
+      AI_FORECAST: "${AI_FORECAST:-}"
+      AI_BUSINESS: "${AI_BUSINESS:-}"
+      AI_OCR: "${AI_OCR:-}"
+      LLM_MODEL: "${LLM_MODEL:-}"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_URL: "${LLM_URL:-}"
+      AI_DAILY_BUDGET: "${AI_DAILY_BUDGET:-}"
+      AI_USER_BUDGET: "${AI_USER_BUDGET:-}"
+      AI_COST_PER_MILLION: "${AI_COST_PER_MILLION:-}"
+      AI_MAX_TOKENS: "${AI_MAX_TOKENS:-}"
+      AI_REQUEST_TIMEOUT: "${AI_REQUEST_TIMEOUT:-}"
       APP_BASE_URL: ${APP_BASE_URL}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?}
@@ -121,6 +138,10 @@ services:
       retries: 18
   ai-service:
     profiles: [ai]
+    environment:
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
+      SEARCH_HYBRID: "${SEARCH_HYBRID:-false}"
+    volumes: ["./.local/models:/models:ro"]
     build:
       context: .
       dockerfile: ai-service/Dockerfile

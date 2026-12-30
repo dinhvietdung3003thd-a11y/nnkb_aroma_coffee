@@ -18,7 +18,7 @@ const active =
   " FROM products p JOIN categories c ON c.id=p.category_id AND c.store_id=p.store_id WHERE p.store_id=$store AND p.code=$code AND p.status='ACTIVE' AND p.deleted_at IS NULL AND c.status='ACTIVE' AND c.deleted_at IS NULL";
 const photo = (code) =>
   "/api/v1/public/products/" + code.toLowerCase() + "/image";
-async function detail(t, store, code) {
+export async function detail(t, store, code) {
   const p = await one(
     "SELECT p.id productId,p.name productName,p.description,p.image_key IS NOT NULL hasImage,p.tags,p.allergen_json allergens,c.name category" +
       active,

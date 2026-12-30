@@ -1,3 +1,4 @@
+import { dims } from "../ai/vector.js";
 import { Client } from "@elastic/elasticsearch";
 const env = process.env;
 export const alias = env.ES_INDEX_ALIAS || "aroma-products";
@@ -53,6 +54,13 @@ export const mapping = {
   mappings: {
     dynamic: "strict",
     properties: {
+      embedding: {
+        type: "dense_vector",
+        dims,
+        index: true,
+        similarity: "cosine",
+      },
+      embedding_model_version: keyword,
       store_id: keyword,
       product_id: keyword,
       category_id: keyword,

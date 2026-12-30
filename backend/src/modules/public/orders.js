@@ -18,7 +18,7 @@ const hash = (ctx, token) =>
 const amount = z.number().int().positive();
 const submission = z.strictObject({ items, expectedTotal: amount });
 const checkout = z.strictObject({ version: amount, expectedTotal: amount });
-async function owned(t, c, token) {
+export async function owned(t, c, token) {
   const order = await one(
     "SELECT id,version,total_vnd total,status,payment_status paymentStatus FROM orders WHERE public_token_hash=$hash AND store_id=$store AND table_session_id=$session FOR UPDATE",
     { ...c, hash: hash(c, token) },
