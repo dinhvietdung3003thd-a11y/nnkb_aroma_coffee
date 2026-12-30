@@ -14,7 +14,7 @@ async function call(
     headers: {
       Origin: "http://localhost:8080",
       "Content-Type": "application/json",
-      Authorization: "Bearer " + token,
+      ...(token ? {Authorization:"Bearer "+token}:{}),
       "Idempotency-Key": retry,
     },
     body: JSON.stringify(data),
@@ -66,7 +66,7 @@ try {
   closed = true;
   token = bearer;
   await call("public/table-sessions/current", undefined, "GET", undefined, 401);
-  await call("public/table-sessions/verify", data, "POST", undefined, 401);
+  token="";await call("public/table-sessions/verify", data, "POST", undefined, 401);
   console.log(
     "T31 static QR denied, verified session limited, closure revoked PIN and token",
   );

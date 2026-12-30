@@ -14,7 +14,7 @@ async function call(
     headers: {
       Origin: "http://localhost:8080",
       "Content-Type": "application/json",
-      Authorization: "Bearer " + token,
+      ...(token ? {Authorization:"Bearer "+token}:{}),
       "Idempotency-Key": retry,
     },
     body: JSON.stringify(data),
