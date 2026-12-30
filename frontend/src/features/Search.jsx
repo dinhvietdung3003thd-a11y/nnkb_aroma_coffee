@@ -79,7 +79,21 @@ export function GlobalSearch() {
         {q === text.trim() &&
           results.data?.map((r) => (
             <p key={r.type + r.id}>
-              {r.type === "order" ? (
+              {["ingredient", "supplier", "invoice"].includes(r.type) ? (
+                <Link
+                  onClick={() => setOpen(false)}
+                  to={
+                    r.type === "invoice"
+                      ? "/orders?invoice=" + r.code
+                      : "/admin/inventory?tab=" +
+                        r.type +
+                        "s&q=" +
+                        encodeURIComponent(r.code)
+                  }
+                >
+                  {r.code} · {r.label}
+                </Link>
+              ) : r.type === "order" ? (
                 <Link onClick={() => setOpen(false)} to={"/orders?id=" + r.id}>
                   Đơn {r.code} · {r.label}
                 </Link>

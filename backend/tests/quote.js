@@ -4,7 +4,7 @@ import { one } from "../src/modules/auth/repository.js";
 import { quote, items } from "../src/modules/orders/quote.js";
 try {
   const { store, productId, variantId, price } = await one(
-    "SELECT store_id store,product_id productId,id variantId,price_vnd price FROM product_variants WHERE status='ACTIVE' ORDER BY id LIMIT 1",
+    "SELECT store_id store,product_id productId,id variantId,price_vnd price FROM product_variants WHERE sku='SP030-0' ORDER BY id LIMIT 1",
   );
   const [item] = items.parse([{ productId, variantId, qty: 2 }]);
   assert.equal((await quote(store, [item])).total, Number(price) * 2);

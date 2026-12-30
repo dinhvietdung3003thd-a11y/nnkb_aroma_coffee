@@ -121,8 +121,8 @@ async function mysql(store, f) {
   if (f.available)
     where.push(
       f.available === "true"
-        ? "p.quantity>p.reserved_quantity"
-        : "p.quantity<=p.reserved_quantity",
+        ? "COALESCE(v.available_qty,p.quantity)>0"
+        : "COALESCE(v.available_qty,p.quantity)<=0",
     );
   if (f.category) {
     where.push("p.category_id=$category");

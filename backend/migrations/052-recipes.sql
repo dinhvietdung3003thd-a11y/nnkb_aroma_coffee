@@ -1,0 +1,20 @@
+CREATE TABLE recipes (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  product_variant_id BIGINT UNSIGNED,
+  topping_id BIGINT UNSIGNED,
+  revision INT UNSIGNED NOT NULL,
+  status ENUM('DRAFT','ACTIVE','ARCHIVED') NOT NULL DEFAULT 'DRAFT',
+  effective_at DATETIME(6),
+  active_key TINYINT GENERATED ALWAYS AS (IF(status='ACTIVE',1,NULL)) STORED,
+  CHECK((product_variant_id IS NULL)<>(topping_id IS NULL)),
+  UNIQUE(product_variant_id,revision),UNIQUE(topping_id,revision),
+  UNIQUE(product_variant_id,active_key),UNIQUE(topping_id,active_key),
+  FOREIGN KEY(store_id,product_variant_id) REFERENCES product_variants(store_id,id),
+  FOREIGN KEY(store_id,topping_id) REFERENCES toppings(store_id,id),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

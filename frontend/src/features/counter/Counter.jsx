@@ -114,11 +114,17 @@ function Detail({ cashier, id, manage, add, close }) {
                 Sửa món
               </Button>
             )}
-            {manage && mutable && ["PENDING", "QUEUED"].includes(i.status) && (
-              <Button danger onClick={() => cancel(i)}>
-                Hủy món
-              </Button>
-            )}
+            {manage &&
+              mutable &&
+              ["PENDING", "QUEUED", "PREPARING", "READY"].includes(
+                i.status,
+              ) && (
+                <Button danger onClick={() => cancel(i)}>
+                  {["PREPARING", "READY"].includes(i.status)
+                    ? "Hủy và ghi hao hụt"
+                    : "Hủy món"}
+                </Button>
+              )}
             {i.status === "READY" && (
               <Button
                 loading={busy}
@@ -456,6 +462,11 @@ export default function Counter({ page, user }) {
         />
       ) : page === "orders" ? (
         <Tabs
+          defaultActiveKey={
+            new URLSearchParams(location.search).has("invoice")
+              ? "invoices"
+              : "sales"
+          }
           items={[
             {
               key: "sales",

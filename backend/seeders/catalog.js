@@ -43,7 +43,12 @@ export async function seedCatalog(t) {
     )
   )
     return;
-  const ctx = { store, requestId: randomUUID(), actor: null };
+  const ctx = {
+    catalogBootstrap: true,
+    store,
+    requestId: randomUUID(),
+    actor: null,
+  };
   for (const [i, [name, slug, items]] of menu.entries()) {
     const category = await save(ctx, t, "category", null, {
       name,

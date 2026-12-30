@@ -34,7 +34,7 @@ WHERE p.store_id=$store AND p.id IN (${keys})`,
       variant_id: v.id,
       label: v.label,
       price_vnd: Number(v.price_vnd),
-      available: Number(p.quantity) > Number(p.reserved_quantity),
+      available: Number(v.available_qty ?? p.quantity) > 0,
     }));
     const prices = list.map((v) => v.price_vnd);
     const active = !!(

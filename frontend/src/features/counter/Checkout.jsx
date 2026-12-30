@@ -336,7 +336,7 @@ export function Checkout({ order }) {
   const { send, busy } = useWrite();
   const [split, set] = useState(false);
   const [reason, explain] = useState("");
-  if (!bills) return error?.message ?? null;
+  if (!bills || !shifts.data) return error?.message ?? shifts.error?.message ?? null;
   return (
     <div className="ticket">
       <small>THANH TOÁN</small>

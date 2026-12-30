@@ -1,5 +1,6 @@
 import { GlobalSearch } from "./Search";
 import { lazy, Suspense } from "react";
+const Inventory = lazy(() => import("./counter/Inventory"));
 const Counter = lazy(() => import("./counter/Counter"));
 const Products = lazy(() => import("./Products"));
 import { useState } from "react";
@@ -24,6 +25,7 @@ import "./account.css";
 const pages = {
   pos: ["Bán hàng"],
   orders: ["Đơn hàng"],
+  inventory: ["Kho và mua hàng"],
   kds: ["Pha chế"],
   login: ["Đăng nhập", "email", "password"],
   register: ["Tạo tài khoản", "displayName", "email", "password"],
@@ -125,6 +127,7 @@ export function Account() {
         "profile",
         "sessions",
         "change",
+        ...(user.permissions.includes("stock.read") ? ["inventory"] : []),
         ...(user.permissions.includes("order.read") ? ["pos", "orders"] : []),
         ...(user.permissions.includes("kitchen.read") ? ["kds"] : []),
         ...(user.permissions.includes("product.read") ? ["products"] : []),
@@ -202,9 +205,11 @@ export function Account() {
                   to={
                     ["pos", "orders", "kds"].includes(k)
                       ? "/" + k
-                      : k === "products"
-                        ? "/admin/products"
-                        : "/account/" + k
+                      : k === "inventory"
+                        ? "/admin/inventory"
+                        : k === "products"
+                          ? "/admin/products"
+                          : "/account/" + k
                   }
                 >
                   {pages[k][0]}
@@ -283,6 +288,11 @@ export function Account() {
           {["pos", "orders", "kds"].includes(page) && (
             <Suspense fallback={<Spin />}>
               <Counter key={location.search} page={page} user={user} />
+            </Suspense>
+          )}
+          {page === "inventory" && (
+            <Suspense fallback={<Spin />}>
+              <Inventory user={user} />
             </Suspense>
           )}
           {page === "products" && (

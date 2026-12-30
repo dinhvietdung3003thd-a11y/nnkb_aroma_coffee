@@ -22,3 +22,9 @@ P0 chặn phát hành. P1 xử lý trước khi đóng phase. P2 phải có hạ
 - E2E từng chọn đơn đầu danh sách nên dễ nhầm khi có khách khác đặt món. Đã lọc theo mã đơn vừa tạo và chạy lại Chrome đạt.
 
 - Rà soát BR-04 phát hiện chưa chặn lập bill khi cửa hàng tắt trả trước. Đã kiểm tra cấu hình phía máy chủ và ẩn checkout đến khi phục vụ. Fixture kiểm tra 409 trước SERVED.
+
+## P06 · Kho và mua hàng
+
+- Đã sửa tên cột người kiểm kê và phê duyệt, đồng thời bảo đảm xác nhận tranh tồn nhận 409. Đã chạy lại T24–27.
+
+- GitHub CI cuối bộ Playwright cũ không đăng nhập được sau khi thêm ba lượt kiểm thử kho. Đã tách P06 sang nhóm sau khi khởi động lại API trên runner CI để tránh vượt giới hạn đăng nhập. Giữ nguyên giới hạn ứng dụng.

@@ -13,7 +13,11 @@ import {
 import { Print } from "./Checkout";
 import { useData, useWrite, currency } from "./shared";
 export function Finance({ kind, user }) {
-  const [date, filter] = useState(""),
+  const [date, filter] = useState(
+      kind === "invoices"
+        ? (new URLSearchParams(location.search).get("invoice") ?? "")
+        : "",
+    ),
     [stack, set] = useState([]),
     [edit, pick] = useState();
   const { send, busy } = useWrite();
@@ -49,6 +53,7 @@ export function Finance({ kind, user }) {
       <div className="tools">
         <Input
           aria-label={invoices ? "Tìm mã hóa đơn" : "Ngày giao dịch"}
+          value={date}
           placeholder="Mã hóa đơn"
           type={invoices ? "search" : "date"}
           onChange={(e) => {

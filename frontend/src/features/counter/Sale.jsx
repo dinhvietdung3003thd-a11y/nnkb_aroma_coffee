@@ -23,7 +23,10 @@ function Options({ product, onClose, add }) {
       api("products/" + id + "/variants", "GET", undefined, { full: true }),
   });
   const extras = useData("toppings");
-  const sizes = variants.data?.data.filter((v) => v.status === "ACTIVE") ?? [];
+  const sizes =
+    variants.data?.data.filter(
+      (v) => v.status === "ACTIVE" && Number(v.available) > 0,
+    ) ?? [];
   const links = variants.data?.meta.toppings ?? [],
     groups = variants.data?.meta.options ?? [];
   const toppings = links
@@ -205,12 +208,12 @@ export function Sale({ table, back, show }) {
               <button
                 className="tile"
                 key={p.productId}
-                disabled={Number(p.quantity) <= 0}
+                disabled={Number(p.sellable) <= 0}
                 onClick={() => pick(p)}
               >
                 <span>{p.code}</span>
                 <b>{p.productName}</b>
-                {Number(p.quantity) > 0 ? currency(p.price) : "Hết món"}
+                {Number(p.sellable) > 0 ? currency(p.price) : "Hết món"}
               </button>
             ))}
           </div>

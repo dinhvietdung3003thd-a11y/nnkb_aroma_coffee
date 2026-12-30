@@ -17,6 +17,7 @@ function Screen() {
         <Route key={p} path={"/" + p} element={<Account key={p} />} />
       ))}
       <Route path="/menu" element={<Search />} />
+      <Route path="/admin/inventory" element={<Account key="inventory" />} />
       <Route path="/admin/products" element={<Account key="catalog" />} />
       <Route path="/account/*" element={<Account key={location.pathname} />} />
       <Route path="/" element={<Status />} />

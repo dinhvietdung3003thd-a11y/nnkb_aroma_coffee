@@ -1,0 +1,21 @@
+CREATE TABLE inventory_transactions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  store_id BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  stock_item_id BIGINT UNSIGNED NOT NULL,
+  lot_id BIGINT UNSIGNED NOT NULL,
+  actor_id BIGINT UNSIGNED,
+  type ENUM('OPENING','RECEIVE','ISSUE','RESERVE','RELEASE','CONSUME','WASTE','ADJUST','COUNT') NOT NULL,
+  qty_delta DECIMAL(18,6) NOT NULL,reserve_delta DECIMAL(18,6) NOT NULL,
+  unit_cost DECIMAL(20,6) NOT NULL CHECK(unit_cost>=0),
+  reference_type VARCHAR(50) NOT NULL,reference_id BIGINT UNSIGNED NOT NULL,
+  event_key VARCHAR(150) NOT NULL,reason VARCHAR(500) NOT NULL,
+  UNIQUE(store_id,event_key),INDEX(stock_item_id,created_at),INDEX(store_id,reference_type,reference_id),
+  FOREIGN KEY(store_id,stock_item_id) REFERENCES stock_items(store_id,id),
+  FOREIGN KEY(store_id,lot_id) REFERENCES stock_lots(store_id,id),
+  FOREIGN KEY(store_id,actor_id) REFERENCES users(store_id,id),
+  UNIQUE(store_id,id),
+  FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
