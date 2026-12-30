@@ -31,3 +31,7 @@ Thêm thành viên, hạng, ưu đãi tại POS, hồ sơ nhân viên, lịch l�
 ## P08 · 30/12/2026
 
 Trang chủ mới, menu, giỏ, xác nhận QR tại bàn, trạng thái đơn, hóa đơn theo phiên, tài khoản thành viên, đặt bàn và liên hệ. Màn hình kỹ thuật chuyển sang /status. Thêm migration 077 và 078.
+
+## P09
+
+Bổ sung dashboard, 13 báo cáo, xuất tệp, duyệt chi, tìm báo cáo và hộp thư theo quyền.

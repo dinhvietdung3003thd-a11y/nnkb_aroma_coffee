@@ -1,3 +1,4 @@
+import { enqueue } from "../notifications/dispatch.js";
 import { one, query } from "../auth/repository.js";
 import { record, found, conflict } from "../catalog/service.js";
 import { fingerprint } from "../payments/ledger.js";
@@ -54,6 +55,8 @@ export async function close(t, ctx, key, d) {
     t,
   );
   await record(ctx, t, "shift", key, "close", null, { ...d, ...result });
+  if (result.variance !== "0")
+    await enqueue(t, ctx.store, "shift.variance", key);
   return result;
 }
 export async function review(t, ctx, key, d) {

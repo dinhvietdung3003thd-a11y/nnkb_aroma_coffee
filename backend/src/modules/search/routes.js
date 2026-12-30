@@ -1,3 +1,4 @@
+import { fold } from "../catalog/validator.js";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { authService } from "../auth/service.js";
@@ -42,6 +43,27 @@ export function searchRoutes(cfg) {
     const { q } = criteria.parse({ q: req.query.q });
     check(q.length >= 2, 422, "QUERY_TOO_SHORT", "Nhập ít nhất hai ký tự");
     const data = [];
+    if (can("report.read")) {
+      for (const [id, label] of Object.entries({
+        revenue: "Doanh thu",
+        hourly: "Giờ cao điểm",
+        orders: "Đơn hàng",
+        refunds: "Hoàn tiền",
+        payments: "Dòng tiền",
+        methods: "Phương thức",
+        products: "Món bán chạy",
+        profit: "Lợi nhuận",
+        inventory: "Tồn kho",
+        suppliers: "Nhà cung cấp",
+        shifts: "Ca làm",
+        customers: "Khách hàng",
+        employees: "Nhân viên",
+        promotions: "Khuyến mãi",
+      })) {
+        if (fold("Báo cáo " + label).includes(fold(q)))
+          data.push({ type: "report", id, label });
+      }
+    }
     if (can("product.read")) {
       const items = await searchProducts(
         req.store,

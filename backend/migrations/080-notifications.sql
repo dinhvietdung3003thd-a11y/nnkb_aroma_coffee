@@ -1,0 +1,22 @@
+CREATE TABLE notifications (
+id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+store_id BIGINT UNSIGNED NOT NULL,
+created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+version INT UNSIGNED NOT NULL DEFAULT 1,
+recipient_user_id BIGINT UNSIGNED NOT NULL,
+event_id CHAR(36) CHARACTER SET ascii NOT NULL,
+type VARCHAR(96) NOT NULL,
+permission_code VARCHAR(96) NOT NULL,
+payload_json JSON NOT NULL,
+read_at DATETIME(6),
+email_status ENUM('NONE','PENDING','SENDING','SENT','FAILED') NOT NULL DEFAULT 'NONE',
+attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+next_retry_at DATETIME(6),
+UNIQUE(recipient_user_id,event_id,type),
+INDEX(recipient_user_id,read_at,created_at),
+INDEX(email_status,next_retry_at),
+FOREIGN KEY(store_id,recipient_user_id) REFERENCES users(store_id,id),
+UNIQUE(store_id,id),
+FOREIGN KEY(store_id) REFERENCES stores(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4

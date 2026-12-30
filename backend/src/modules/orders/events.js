@@ -1,8 +1,10 @@
+import { route, enqueue } from "../notifications/dispatch.js";
 import { randomUUID } from "node:crypto";
 import { query, one } from "../auth/repository.js";
 export const lastId = async (t) =>
   (await one("SELECT CAST(LAST_INSERT_ID() AS CHAR) id", {}, t)).id;
 export async function emit(t, ctx, type, id, version, data = {}) {
+  await enqueue(t, ctx.store, route(type, data), id);
   await query(
     "INSERT INTO outbox_events(store_id,event_id,aggregate_type,aggregate_id,version,event_type,payload_json) VALUES($store,$event,$aggregate,$id,$version,$type,$data)",
     {

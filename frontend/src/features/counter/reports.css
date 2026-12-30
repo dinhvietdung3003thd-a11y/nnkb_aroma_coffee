@@ -1,0 +1,96 @@
+.reports {
+  font-variant-numeric: tabular-nums;
+}
+.reports time {
+  color: #655249;
+  font-size: 13px;
+}
+.reports .tools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reports .tools label input {
+  width: 145px;
+}
+.reports .kpis,
+.reports .book {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+}
+.reports .kpis {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 182px), 1fr));
+  padding: 22px 0;
+  margin: 18px 0;
+  border-block: 1px solid var(--line);
+}
+.reports .kpis button,
+.reports .sale-row,
+.bars button {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 6px 0;
+  text-align: left;
+}
+.reports button {
+  cursor: pointer;
+}
+.reports button:focus-visible {
+  outline: 3px solid var(--clay);
+}
+.reports .kpis b {
+  display: block;
+  font-size: clamp(22px, 2.2vw, 34px);
+  color: var(--leaf);
+}
+.reports .book h2 {
+  margin: 30px 0 14px;
+  font: normal 26px Georgia;
+}
+.bars {
+  max-height: 340px;
+  overflow: auto;
+}
+.bars button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  width: 100%;
+  font-size: 14px;
+}
+.bars button:hover,
+.reports .sale-row:hover {
+  background: var(--cream);
+}
+.bars i {
+  display: block;
+  height: 12px;
+  border-radius: 0 4px 4px 0;
+}
+.reports .sale-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.reports .sale-row time {
+  text-align: right;
+}
+@media (max-width: 600px) {
+  .reports .kpis {
+    gap: 4px;
+  }
+  .reports .kpis button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .reports .kpis b {
+    font-size: 18px;
+  }
+}

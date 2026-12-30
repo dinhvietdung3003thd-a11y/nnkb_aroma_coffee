@@ -1,3 +1,7 @@
+import { monitorDaily } from "./modules/notifications/daily.js";
+import { noticeRoutes } from "./modules/notifications/routes.js";
+import { startMail } from "./modules/notifications/email.js";
+import { reportRoutes } from "./modules/reports/routes.js";
 import { bookingRoutes, bookingWorker } from "./modules/public/booking.js";
 import { publicRoutes } from "./modules/public/routes.js";
 import { peopleRoutes } from "./modules/people/routes.js";
@@ -16,6 +20,8 @@ import { authRoutes } from "./modules/auth/routes.js";
 import { createApp } from "./app.js";
 import { db } from "./database/index.js";
 const stopReconciliation = startReconciliation(process.env);
+const stopDaily = monitorDaily();
+const stopMail = startMail(process.env);
 const stopBookings = bookingWorker();
 const stopStock = monitor();
 const server = createApp({
@@ -29,12 +35,16 @@ const server = createApp({
     .use(inventoryRoutes(authConfig(process.env)))
     .use(peopleRoutes(authConfig(process.env)))
     .use(bookingRoutes(authConfig(process.env)))
+    .use(reportRoutes(authConfig(process.env)))
+    .use(noticeRoutes(authConfig(process.env)))
     .use(adminRoutes(authConfig(process.env))),
   probe: () => db.query("SELECT id FROM stores LIMIT 1"),
 }).listen(3000);
 const stop = attach(server, authConfig(process.env));
 for (const signal of ["SIGTERM", "SIGINT"])
   process.once(signal, () => {
+    stopDaily();
+    stopMail();
     stopBookings();
     stopStock();
     stopReconciliation();

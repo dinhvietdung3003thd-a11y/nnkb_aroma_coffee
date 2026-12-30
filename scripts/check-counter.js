@@ -54,6 +54,38 @@ try {
   console.log("Cashier cannot approve refunds or view reconciliation");
   const waiter = await create("WAITER"),
     bar = await create("BARISTA");
+  for (const q of ["bao cao", "khach"]) {
+    const hits = await call(waiter, "search/global?q=" + encodeURIComponent(q));
+    assert(
+      !hits.some((r) =>
+        [
+          "report",
+          "customer",
+          "staff",
+          "ingredient",
+          "supplier",
+          "invoice",
+        ].includes(r.type),
+      ),
+    );
+  }
+  await call(
+    waiter,
+    "reports/revenue?from=2026-01-01&to=2026-01-02",
+    undefined,
+    "GET",
+    403,
+  );
+  await call(waiter, "reports/export/1", undefined, "GET", 403);
+  const notice = (await call(owner, "notifications")).items[0];
+  if (notice)
+    await call(
+      waiter,
+      "notifications/" + notice.id + "/read",
+      {},
+      "PATCH",
+      404,
+    );
   await call(bar, "orders", undefined, "GET", 403);
   await call(waiter, "kitchen/tickets", undefined, "GET", 403);
   const [product] = await call(waiter, "products?q=SP002");
