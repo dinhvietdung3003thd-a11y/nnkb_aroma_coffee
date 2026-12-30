@@ -51,3 +51,5 @@ Dự báo 7/14 ngày, lịch sử và đề xuất mua nguyên liệu. Migration
 ## P13
 
 Tách tải cửa hàng, nén JS/CSS, thêm vùng đọc chính và ổn định bố cục. Bổ sung kiểm tra deadlock, outbox, hiệu năng, giám sát, sao lưu và phục hồi cô lập, cấu hình phát hành HTTPS, hướng dẫn vận hành và biên bản chặn pilot.
+
+Bổ sung lệnh đo độ phủ trên DB riêng, kiểm tra 19 API, CRUD với ký tự đặc biệt và dọn chứng thư thử nghiệm sau smoke.

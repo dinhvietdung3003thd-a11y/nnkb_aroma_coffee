@@ -1,12 +1,21 @@
 import { randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdirSync, readFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdirSync,
+  readFileSync,
+  unlinkSync,
+  rmdirSync,
+} from "node:fs";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
 const secret = () => randomBytes(32).toString("hex");
 const project = "aroma-smoke-" + secret().slice(0, 12);
-const dir = resolve(".local", project);
-mkdirSync(dir, { recursive: true, mode: 0o700 });
+const root = resolve(".local", project);
+mkdirSync(root, { recursive: true, mode: 0o700 });
+const dir = resolve(root, "tls");
+mkdirSync(dir);
+chmodSync(dir, 0o755);
 const env = {
   ...process.env,
   ...parseEnv(readFileSync(".env.example", "utf8")),
@@ -49,6 +58,7 @@ run("openssl", [
 ]);
 // Test-only certificate in a private 0700 directory, mounted read-only.
 chmodSync(resolve(dir, "privkey.pem"), 0o644);
+chmodSync(env.NODE_EXTRA_CA_CERTS, 0o644);
 const compose = (...args) =>
   run("docker", [
     "compose",
@@ -71,4 +81,8 @@ try {
   throw error;
 } finally {
   compose("down", "--volumes");
+  unlinkSync(resolve(dir, "privkey.pem"));
+  unlinkSync(env.NODE_EXTRA_CA_CERTS);
+  rmdirSync(dir);
+  rmdirSync(root);
 }
