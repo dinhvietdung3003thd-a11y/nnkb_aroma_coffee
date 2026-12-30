@@ -724,6 +724,9 @@ export default function People({ user }) {
   return (
     <div className="counter">
       <Tabs
+        defaultActiveKey={
+          new URLSearchParams(location.search).get("tab") ?? undefined
+        }
         items={items
           .filter(([p]) => can(p))
           .map(([, label, children]) => ({ key: label, label, children }))}

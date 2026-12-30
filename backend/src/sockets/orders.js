@@ -1,3 +1,4 @@
+import { pump } from "../modules/notifications/dispatch.js";
 import { Server } from "socket.io";
 import { randomUUID } from "node:crypto";
 import { authService } from "../modules/auth/service.js";
@@ -28,7 +29,8 @@ export function attach(server, cfg) {
     ])
       if (user.permissions.includes(permission))
         rooms.push("store:" + store.id + ":" + room);
-    if (rooms.length === 1) throw Error("Forbidden");
+    if (rooms.length === 1 && !user.permissions.includes("notification.read"))
+      throw Error("Forbidden");
     for (const room of socket.rooms)
       if (room !== socket.id && !rooms.includes(room)) socket.leave(room);
     socket.join(rooms);
@@ -45,6 +47,12 @@ export function attach(server, cfg) {
     if (busy) return;
     busy = true;
     try {
+      for (let i = 0; i < 10; i++) {
+        const recipients = await pump();
+        if (!recipients.length) break;
+        for (const { recipient } of recipients)
+          io.to("user:" + recipient).emit("notification.created", {});
+      }
       const rows = await query(
         "SELECT * FROM outbox_events WHERE status='PENDING' AND event_type IN ('table.updated','order.created','order.updated','item.status','payment.updated','invoice.issued','inventory.low') ORDER BY id LIMIT 100",
       );

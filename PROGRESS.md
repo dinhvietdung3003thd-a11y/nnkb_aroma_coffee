@@ -36,7 +36,7 @@
 | P03-04 | Search repository BM25/exact/fuzzy/prefix/synonyms/range | C | 01 | query test matrix | DONE | BM25, exact code, synonym, fuzzy và prefix, nested price. Tìm coffee, matchaa, tra dao và SP001 đạt. |
 | P03-05 | Facets, suggestion, sort, hydration and MySQL fallback | C | 04 | T11–12 | DONE | Lọc, facets, sort, hydrate MySQL. Tắt kết nối ES trong process test trả degraded true và SP001. Giá variant 40.000 đúng. |
 | P03-06 | Search UI autocomplete/debounce, filters/range/highlight | B | 04 | no stale responses, mobile | DONE | Menu autocomplete 250 ms, lọc giá, sort và highlight text. E2E 3 viewport đạt. |
-| P03-07 | Global search Ctrl+K permission-scoped resource adapters | B+C | 05 | denied resource invisible | REVIEW | Đã có sản phẩm, nhân viên, đơn, hóa đơn, nguyên liệu, nhà cung cấp và khách hàng theo quyền. Còn báo cáo P09. Chờ kiểm thử liên kết khách hàng. |
+| P03-07 | Global search Ctrl+K permission-scoped resource adapters | B+C | 05 | denied resource invisible | DONE | Ctrl+K có sản phẩm, nhân viên, đơn, hóa đơn, nguyên liệu, NCC, khách và báo cáo. Chrome 3 cỡ mở Lợi nhuận. HTTP owner thấy báo cáo, waiter không thấy tài nguyên bị cấm. |
 | P03-08 | Benchmark lexical, index lag and outage/retry | C | 02–07 | metrics + test results | DONE | 94 ca dev, 10k synthetic 50 đồng thời p95 ES 163 ms. p95 20 sự kiện tới SENT 552 ms. Kết nối lỗi, retry qua worker thật và stale version đạt. |
 | P04-01 | Areas/tables/sessions/orders/items/history migrations | A | P02 | one active session and FK | DONE | 026–032, 2 khu, 20 bàn, khóa duy nhất phiên đang mở. MySQL migrate và seed đạt. |
 | P04-02 | Session open/close/move/merge transactional service | A | 01 | T14, no orphan orders | DONE | Khóa theo thứ tự, chuyển ghép đóng, audit, outbox. T14 chạy song song một thành công một 409. Chuyển ghép đóng đạt. |
@@ -85,15 +85,15 @@
 | P08-06 | QR scan landing/order status/checkout UI reuse | B+C | 02,03 | live tracking and pay | DONE | Xác nhận bàn qua mã, giỏ theo phiên, theo dõi trạng thái 4 giây, QR chờ xác minh và hóa đơn theo token. Chrome 360 staff duyệt đến thu tiền mặt, hóa đơn, đóng thu hồi đạt. T46 adapter thử đã kiểm tra hóa đơn sau QR. |
 | P08-07 | Customer account/history/loyalty/booking/contact | C | P01,P07,04 | self only, form validation | DONE | Thành viên đăng nhập trước xác nhận bàn, điểm và lịch sử đơn/đặt bàn self, form liên hệ và quản lý phản hồi. Chrome 360 tài khoản mới gọi món, thanh toán, thấy điểm và đơn của mình, đặt bàn và gửi liên hệ đạt. |
 | P08-08 | Guest security/end-to-end UAT | C | 01–07 | T31–32/T46 | DONE | T31, T32, T46 đạt. Chrome 6/6, HTTP và MySQL chống replay, phạm vi cùng bàn, duyệt trước thu, hóa đơn và chặn spam. QA dùng URL QR và adapter payOS dev, chưa có xác nhận pilot. |
-| P09-01 | Report query service metric definitions/date/filter | A | P05–07 | fixture BR-7.6 matches | BACKLOG | Chưa chạy |
-| P09-02 | Expense and profit/COGS/payment/shift/supplier reports | A | 01 | reconcile, no double count | BACKLOG | Chưa chạy |
-| P09-03 | Report export job, pagination, access controls | C | 01 | exact scope/user role | BACKLOG | Chưa chạy |
-| P09-04 | Dashboard KPI/charts/drilldown | B | 01 | reload and compare reports | BACKLOG | Chưa chạy |
-| P09-05 | Report screens and Excel export | B | 02,03 | date filters and empty state | BACKLOG | Chưa chạy |
-| P09-06 | Notification schema/outbox routing/dedupe | A+C | P03 | event scope and retry | BACKLOG | Chưa chạy |
-| P09-07 | Inbox/unread/socket/browser opt-in, critical email | B+C | 06 | T34 | BACKLOG | Chưa chạy |
-| P09-08 | Daily alerts low stock/expiry/reconcile/backup/shift | C | 06 | dedupe, threshold | BACKLOG | Chưa chạy |
-| P09-09 | Cross-report & notification QA | C | 01–08 | T33–34/T44 | BACKLOG | Chưa chạy |
+| P09-01 | Report query service metric definitions/date/filter | A | P05–07 | fixture BR-7.6 matches | DONE | Báo cáo cash basis theo khoản đã phân bổ, chia discount theo lũy kế, tính refund đúng ngày, area/method, timezone, date và version policy. T33–44 MySQL qua mốc 17h UTC đạt 125000 - 5000 - 20000 = 100000. |
+| P09-02 | Expense and profit/COGS/payment/shift/supplier reports | A | 01 | reconcile, no double count | DONE | Migration 079, API chi phí và phê duyệt có audit, báo cáo tiền, hoàn, COGS, lợi nhuận, tồn, NCC, ca, giờ, khách, promo và món. T33 chạy đủ 13 truy vấn trong rollback, chi phí duyệt 15000 còn 85000. |
+| P09-03 | Report export job, pagination, access controls | C | 01 | exact scope/user role | DONE | Worker phân loại export, kiểm tra report.read/export, đúng cửa hàng và chủ job, hạn tải 24 giờ. check-reports.js HTTP dashboard và 13 loại báo cáo, job XLSX/CSV, chặn đường tải chéo catalog đạt. |
+| P09-04 | Dashboard KPI/charts/drilldown | B | 01 | reload and compare reports | DONE | Dashboard lọc ngày, khu vực, phương thức, số bàn, cảnh báo ca, giờ, top, nhật ký và drilldown. check-reports.js tổng ngày khớp. Chrome 360 tải lại và chuyển bảng doanh thu thành công. |
+| P09-05 | Report screens and Excel export | B | 02,03 | date filters and empty state | DONE | Màn hình 13 báo cáo, phân trang, bộ lọc, lập duyệt chi, xuất Excel và CSV. Chrome 360/768/1280 tải lại, drilldown, XLSX và Ctrl+K lợi nhuận đạt sau sửa payload format. |
+| P09-06 | Notification schema/outbox routing/dedupe | A+C | P03 | event scope and retry | DONE | Migration 080, ghi sự kiện cùng transaction, định tuyến theo quyền, chống lặp recipient/event/type và retry backoff. MySQL T34 phát hai lần chỉ một thông báo, không cấp ngoài quyền. |
+| P09-07 | Inbox/unread/socket/browser opt-in, critical email | B+C | 06 | T34 | DONE | Inbox, chưa đọc, từng mục/toàn bộ, thông báo socket theo người, đồng bộ lại khi reconnect, opt-in browser và SMTP có retry. T34 Chrome 3 cỡ nhận đơn ngay khi mở hộp thư và xác minh readAt qua API. MySQL + SMTP test đạt. |
+| P09-08 | Daily alerts low stock/expiry/reconcile/backup/shift | C | 06 | dedupe, threshold | DONE | Cảnh báo theo ngày Việt Nam về tồn, hạn, đối soát, lệch ca, quá 12h, lỗi search, thiếu xác nhận backup trong 24h và báo cáo. Chạy daily 2 lần trên MySQL kiểm tra mỗi sự kiện chỉ có 1 dòng. Backup thật ở P13. |
+| P09-09 | Cross-report & notification QA | C | 01–08 | T33–34/T44 | DONE | T33/T44 đối chiếu MySQL, HTTP, XLSX và CSV. T34 phân quyền, dedupe, socket và readAt đạt. Chrome hồi quy 12/12. |
 | P10-01 | AI provider adapter, budget/timeout/tool schema/flags | C | P00 | provider failure fallback | BACKLOG | Chưa chạy |
 | P10-02 | Embedding service/version/mapping, batch indexing | C | P03 | dimensions, reindex repeatable | BACKLOG | Chưa chạy |
 | P10-03 | Hybrid RRF (native or app), hard filters + hydration | A+C | 02 | ranking benchmark | BACKLOG | Chưa chạy |
@@ -146,3 +146,7 @@ Xem docs/testing/P03.md. Tìm sản phẩm, menu, Ctrl+K, worker và fallback đ
 ## Review P08 · 30/12/2026
 
 Đã đối chiếu T31–32, T46, BR-20, BR-22–24. Xem docs/testing/P08.md cho kiểm tra phạm vi guest, checkout đồng thời và lịch đặt bàn. Kết quả cho môi trường dev.
+
+## Review P09
+
+T33/T34/T44 đạt. ESLint, 11 Vitest, pytest, build và 12/12 Chrome đạt. Xem docs/testing/P09.md. CI #9 của P08 đã xanh.

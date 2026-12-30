@@ -36,3 +36,7 @@ P0 chặn phát hành. P1 xử lý trước khi đóng phase. P2 phải có hạ
 ## 30/12/2026 · P08
 
 Kịch bản T46 ban đầu thử hủy đơn đã phục vụ nên nhận 409 đúng BR. Đã sửa test để xác minh giao dịch giả lập trong adapter dev, hoàn tất đơn và đóng phiên. Đã xử lý phiên QA còn mở từ lượt lỗi theo cùng quy trình.
+
+## P09
+
+Đã sửa thiếu format khi xuất báo cáo và so sánh xuống dòng trong Chrome. Theo dõi cảnh báo kích thước bundle Vite.

@@ -1,3 +1,4 @@
+import { prepareReport } from "../reports/export.js";
 import { z } from "zod";
 import { one, query, transaction, permissions } from "../auth/repository.js";
 import { id, requireValue as check } from "../auth/validator.js";
@@ -87,7 +88,7 @@ export function installExport(router, access) {
         actor: req.ctx.actor,
       },
     );
-    found(job);
+    found(job && !job.args.kind);
     check(job.status !== "FAILED", 503, "EXPORT_FAILED", "Không thể xuất tệp");
     if (job.status !== "SUCCEEDED") return res.ok({ status: job.status }, 202);
     download(res, job.args.format, await readStored(job.storage_key));
@@ -118,11 +119,18 @@ export async function processExport() {
         { actor, store },
       ),
     );
-    found((await permissions(actor)).includes("product.export"));
-    const args = schema.parse(job.args);
-    const { data, meta } = await collect(store, args, 50001);
-    check(meta.total <= 50000, 413, "EXPORT_SIZE", "Tập quá lớn");
-    const buffer = await encode(args.format, data);
+    const grants = await permissions(actor);
+    let buffer;
+    const args = job.args;
+    if (args.kind) {
+      found(grants.includes("report.read") && grants.includes("report.export"));
+      buffer = await prepareReport(job);
+    } else {
+      found(grants.includes("product.export"));
+      const { data, meta } = await collect(store, schema.parse(args), 50001);
+      check(meta.total <= 50000, 413, "EXPORT_SIZE", "Tập quá lớn");
+      buffer = await encode(args.format, data);
+    }
     await storeFile(
       job,
       buffer,

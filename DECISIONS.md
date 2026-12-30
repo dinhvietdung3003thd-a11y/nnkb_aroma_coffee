@@ -41,3 +41,7 @@ Seed dev dùng ngưỡng 0, 1, 3, 10 triệu đồng và 10.000 đồng mỗi đ
 ## P08 · 30/12/2026
 
 QR tĩnh dẫn đến bàn. Mã tại quầy đổi theo mốc 5 phút, quyền khách tối đa 2 giờ. Mỗi lượt xác nhận có phạm vi đơn riêng. Thanh toán trực tuyến tự phục vụ không ghi vào quỹ tiền mặt. Khách không chọn bàn cụ thể được xếp bàn đủ chỗ nhỏ nhất. Đặt chỗ chờ đến giờ sẽ hết hạn, đã xác nhận được chờ thêm tối đa 15 phút hoặc đến hết khung giờ.
+
+## P09
+
+Ghi nhận tiền khi phân bổ, hoàn theo ngày thực tế ở UTC+7. Phân bổ giảm giá lũy kế. Cảnh báo lặp theo ngày tại cửa hàng.

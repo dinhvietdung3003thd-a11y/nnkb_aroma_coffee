@@ -54,6 +54,7 @@ export function useRealtime() {
     });
     socket.on("connect", sync);
     socket.onAny((name, e) => {
+      if (!e?.data) return;
       const k = name + ":" + (e.data.kind ?? "") + ":" + e.aggregateId;
       if (seen.has(e.eventId) || (versions.get(k) ?? 0) >= e.version) return;
       if (seen.size >= 1000) {

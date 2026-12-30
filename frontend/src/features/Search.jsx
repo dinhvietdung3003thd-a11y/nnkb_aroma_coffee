@@ -93,6 +93,13 @@ export function GlobalSearch() {
                 >
                   {r.code} · {r.label}
                 </Link>
+              ) : r.type === "report" ? (
+                <Link
+                  onClick={() => setOpen(false)}
+                  to={"/account/reports?report=" + r.id}
+                >
+                  Báo cáo · {r.label}
+                </Link>
               ) : r.type === "customer" ? (
                 <Link
                   onClick={() => setOpen(false)}
