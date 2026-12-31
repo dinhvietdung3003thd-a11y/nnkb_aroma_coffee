@@ -76,6 +76,16 @@ export async function seedInventory(t) {
     {},
     t,
   );
+  for (const [code, name] of [
+    ["DEMO-BEAN", "Mẫu · Xưởng rang"],
+    ["DEMO-DAIRY", "Mẫu · Sữa tươi"],
+    ["DEMO-FRUIT", "Mẫu · Trái cây"],
+  ])
+    await query(
+      "INSERT INTO suppliers(store_id,code,name) VALUES($store,$code,$name) ON DUPLICATE KEY UPDATE code=code",
+      { store, code, name },
+      t,
+    );
   const existing = await one(
     "SELECT id FROM system_settings WHERE store_id=$store AND `key`='inventory.enabled'",
     { store },

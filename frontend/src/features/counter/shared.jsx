@@ -5,6 +5,7 @@ import { message } from "antd";
 import { api, accessToken } from "../../services/auth";
 export const currency = (n) => Number(n).toLocaleString("vi-VN") + " ₫";
 export const labels = {
+  RESERVED: "Đã đặt",
   FREE: "Còn trống",
   OCCUPIED: "Có khách",
   MAINTENANCE: "Bảo trì",

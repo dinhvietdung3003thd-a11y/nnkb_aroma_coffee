@@ -1,0 +1,49 @@
+.operations {
+  max-width: 720px;
+}
+.operations h2 {
+  font:
+    normal 25px "Times New Roman",
+    serif;
+  color: var(--leaf);
+  margin: 0;
+}
+.operations .ops-row,
+.operations li,
+.operations dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.operations .ops-row {
+  margin: 24px 0 16px;
+}
+.operations .ops-row:first-child {
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--leaf);
+}
+.operations p {
+  margin: 8px 0;
+}
+.operations dl div,
+.operations li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line, #dfd6c9);
+}
+.operations ul {
+  padding: 0;
+}
+.operations li small {
+  display: block;
+  margin-top: 6px;
+  color: var(--clay);
+}
+.operations dd {
+  font-weight: 600;
+  margin: 0;
+}
+.operations button {
+  min-height: 42px;
+}

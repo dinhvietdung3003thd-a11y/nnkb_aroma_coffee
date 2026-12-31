@@ -1,3 +1,4 @@
+import { rebuild } from "../modules/search/rebuild.js";
 import { Queue, Worker } from "bullmq";
 import { connect, alias } from "../modules/search/index.js";
 import { writeBatch } from "../modules/search/snapshot.js";
@@ -28,6 +29,18 @@ const worker = new Worker(
         event,
       );
       if (!row) return;
+      if (row.event_type === "search.reindex") {
+        const allowed = await one(
+          "SELECT u.id FROM users u JOIN user_roles ur ON u.id=ur.user_id JOIN role_permissions rp ON ur.role_id=rp.role_id JOIN permissions p ON p.id=rp.permission_id WHERE u.store_id=$store_id AND u.id=$aggregate_id AND u.status='ACTIVE' AND p.code='settings.manage' LIMIT 1",
+          row,
+        );
+        if (allowed) await rebuild(es);
+        await query(
+          "UPDATE outbox_events SET status=$state,lease_until=NULL WHERE id=$id AND attempts=$attempts AND status='QUEUED'",
+          { ...event, state: allowed ? "SENT" : "DLQ" },
+        );
+        return;
+      }
       if (row.event_type === "search.fanout") return await fanout(event);
       const [item] = await writeBatch(es, alias, row.store_id, [
         row.aggregate_id,
@@ -62,11 +75,7 @@ for (const source of [queue, worker])
 for (;;) {
   let event;
   try {
-    if (!(await es.indices.existsAlias({ name: alias }))) {
-      await setTimeout(5000);
-      continue;
-    }
-    event = await claim();
+    event = await claim(await es.indices.existsAlias({ name: alias }));
     if (!event) {
       await setTimeout(400);
       continue;

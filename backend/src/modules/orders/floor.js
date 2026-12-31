@@ -2,13 +2,18 @@ import { mutable } from "./mutable.js";
 import { query, one } from "../auth/repository.js";
 import { found, conflict, record } from "../catalog/service.js";
 import { emit, lastId, history } from "./events.js";
-export function floor(store) {
+const activeBooking =
+  "status='CONFIRMED' AND start_at<=UTC_TIMESTAMP() AND end_at>UTC_TIMESTAMP()";
+export function floor(store, t) {
   return query(
-    "SELECT b.id,b.area_id areaId,b.code,b.capacity,b.qr_public_code qrPublicCode,b.version,s.id sessionId,s.version sessionVersion,CASE WHEN s.status='OPEN' THEN 'OCCUPIED' ELSE COALESCE(s.status,b.status) END status FROM tables b JOIN areas a ON b.area_id=a.id LEFT JOIN table_sessions s ON b.id=s.active_table_key WHERE b.store_id=$store AND a.status='ACTIVE' ORDER BY a.sort_order,b.code",
+    "SELECT b.id,b.area_id areaId,b.code,b.capacity,b.qr_public_code qrPublicCode,b.version,s.id sessionId,s.version sessionVersion,CASE WHEN s.status='OPEN' AND EXISTS(SELECT 1 FROM orders o JOIN bills i ON i.order_id=o.id WHERE o.table_session_id=s.id AND i.status IN ('LOCKED','RECONCILIATION_REQUIRED')) THEN 'WAITING_PAYMENT' WHEN s.status='OPEN' THEN 'OCCUPIED' WHEN s.id IS NULL AND b.status='FREE' AND EXISTS(SELECT 1 FROM reservations WHERE table_id=b.id AND " +
+      activeBooking +
+      ") THEN 'RESERVED' ELSE COALESCE(s.status,b.status) END status FROM tables b JOIN areas a ON b.area_id=a.id LEFT JOIN table_sessions s ON b.id=s.active_table_key WHERE b.store_id=$store AND a.status='ACTIVE' ORDER BY a.sort_order,b.code",
     { store },
+    t,
   );
 }
-export async function lockTable(t, store, id) {
+export async function lockTable(t, store, id, entering = true) {
   const row = await one(
     "SELECT b.* FROM tables b JOIN areas a ON a.id=b.area_id WHERE b.id=$id AND b.store_id=$store AND a.status='ACTIVE' FOR UPDATE",
     { store, id },
@@ -16,6 +21,16 @@ export async function lockTable(t, store, id) {
   );
   found(row);
   conflict(row.status === "FREE");
+  if (entering)
+    conflict(
+      !(await one(
+        "SELECT id FROM reservations WHERE table_id=$id AND " +
+          activeBooking +
+          " LIMIT 1 FOR UPDATE",
+        { id },
+        t,
+      )),
+    );
   return row;
 }
 async function notify(t, ctx, id) {
@@ -57,7 +72,7 @@ export async function change(t, ctx, id, action, data) {
   const tables = [source, ...(target ? [target] : [])].sort(
     (a, b) => a.length - b.length || a.localeCompare(b),
   );
-  for (const key of tables) await lockTable(t, store, key);
+  for (const key of tables) await lockTable(t, store, key, key === target);
   const locked = await one(
     "SELECT * FROM table_sessions WHERE store_id=$store AND id=$id FOR UPDATE",
     { store, id },

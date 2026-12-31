@@ -1,3 +1,5 @@
+import { draft as draftRecipe } from "../inventory/recipe.js";
+import { lastId } from "../orders/events.js";
 import { provision } from "../inventory/catalog.js";
 import { randomUUID, createHash } from "node:crypto";
 import { z } from "zod";
@@ -59,7 +61,7 @@ async function executeOnce(ctx, operation, key, body, work) {
     return response;
   });
 }
-async function copy(ctx, t, item, warnings) {
+export async function copy(ctx, t, item, warnings) {
   const data = Object.fromEntries(
     Object.keys(product.shape).map((k) => [k, item[k]]),
   );
@@ -81,11 +83,29 @@ async function copy(ctx, t, item, warnings) {
     bind,
     t,
   );
-  await query(
-    "INSERT INTO product_variants(store_id,product_id,sku,label,price_vnd,is_default,status) SELECT store_id,$draft,CONCAT('V-',UUID()),label,price_vnd,is_default,status FROM product_variants WHERE product_id=$original AND store_id=$store AND status='ACTIVE'",
+  // Map source to destination by inserted ID. Labels need not be unique.
+  const variants = await query(
+    "SELECT id,label,price_vnd price,is_default isDefault FROM product_variants WHERE product_id=$original AND store_id=$store AND status='ACTIVE' ORDER BY id FOR SHARE",
     bind,
     t,
   );
+  for (const v of variants) {
+    await query(
+      "INSERT INTO product_variants(store_id,product_id,sku,label,price_vnd,is_default,status) VALUES($store,$draft,$sku,$label,$price,$isDefault,'ACTIVE')",
+      { ...bind, ...v, sku: "V-" + randomUUID() },
+      t,
+    );
+    const variant = await lastId(t);
+    if (item.trackingMode !== "RECIPE") continue;
+    const lines = await query(
+      "SELECT l.stock_item_id stockItemId,l.amount_base amount,l.waste_factor waste,i.status FROM recipes r JOIN recipe_lines l ON l.recipe_id=r.id JOIN stock_items s ON s.id=l.stock_item_id JOIN ingredients i ON i.id=s.ingredient_id WHERE r.store_id=$store AND r.product_variant_id=$id AND r.status='ACTIVE' ORDER BY l.stock_item_id FOR SHARE",
+      { store: ctx.store, id: v.id },
+      t,
+    );
+    if (lines.length && lines.every((l) => l.status === "ACTIVE"))
+      await draftRecipe(t, ctx, "variants", variant, lines);
+    else warnings.push({ id: item.productId, code: "MISSING_RECIPE" });
+  }
   await query(
     "INSERT INTO product_option_groups(store_id,product_id,name,required,min_select,max_select,options_json) SELECT store_id,$draft,name,required,min_select,max_select,options_json FROM product_option_groups WHERE product_id=$original AND store_id=$store",
     bind,

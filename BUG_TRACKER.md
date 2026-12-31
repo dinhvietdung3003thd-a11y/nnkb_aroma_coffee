@@ -58,3 +58,10 @@ Kịch bản T46 ban đầu thử hủy đơn đã phục vụ nên nhận 409 �
 - Đã sửa Nginx không ghi được PID khi bỏ quyền root. HTTPS smoke 4/4.
 - Đã sửa tải thừa mã quản trị và dịch chuyển menu khi nhận cờ chatbot. Lighthouse trang chủ 98/100.
 - Chờ kiểm tra T40 đầy đủ, máy in, staging, cảnh báo ngoài máy và phục hồi từ bản sao ngoài máy. Theo dõi tại docs/pilot.md.
+
+## Kiểm toán sau P13 · 31/12/2026
+
+- Đã sửa lỗi mất công thức khi sao chép, tính PO ngoài kỳ, báo giá thiếu tổng nhu cầu và bàn có đặt chỗ vẫn mở được. Xem audit-copy.js, audit-inbound.js và audit-floor.js.
+- Đã sửa bộ chọn báo cáo khi bật AI, trạng thái nút nhập và đổi chính sách thu tiền có thể còn biểu tượng tải. Xem e2e/reports.pw.js, transfer.pw.js và operations.pw.js.
+- M06 còn thiếu tách bàn riêng. M09 cần cấu hình trạm thay cho mã DM06. M16 cần xử lý hóa đơn tổng 0 đồng nhất quán từ khuyến mãi tới báo cáo và sổ cái.
+- Môi trường dev báo staleBackup và 6 khoản unmatched trong drill. Cần kiểm chứng trước khi quyết định đối soát, chưa tự ghi nhận thanh toán.

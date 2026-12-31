@@ -30,16 +30,16 @@ export async function publish(t, store, type, key) {
     t,
   );
 }
-export async function claim() {
+export async function claim(ready = true) {
   return transaction(async (t) => {
     const row = await one(
-      "SELECT id,event_id,attempts FROM outbox_events WHERE event_type IN ('search.product','search.fanout') AND ((status='PENDING' AND next_retry_at<=UTC_TIMESTAMP(6)) OR (status='QUEUED' AND lease_until<UTC_TIMESTAMP(6))) ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED",
-      {},
+      "SELECT id,event_id,attempts FROM outbox_events WHERE (event_type='search.reindex' OR ($ready AND event_type IN ('search.product','search.fanout'))) AND ((status='PENDING' AND next_retry_at<=UTC_TIMESTAMP(6)) OR (status='QUEUED' AND lease_until<UTC_TIMESTAMP(6))) ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED",
+      { ready },
       t,
     );
     if (!row) return;
     await query(
-      "UPDATE outbox_events SET status='QUEUED',attempts=attempts+1,lease_until=UTC_TIMESTAMP(6)+INTERVAL 90 SECOND WHERE id=$id",
+      "UPDATE outbox_events SET status='QUEUED',attempts=attempts+1,lease_until=UTC_TIMESTAMP(6)+INTERVAL IF(event_type='search.reindex',1800,90) SECOND WHERE id=$id",
       row,
       t,
     );

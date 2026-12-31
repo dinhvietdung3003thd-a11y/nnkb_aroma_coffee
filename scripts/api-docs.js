@@ -95,7 +95,32 @@ for (const [base, router] of routes({
             },
           },
         };
+        if (url === "/settings") {
+          op.requestBody = {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["version", "prepay"],
+                  properties: {
+                    version: { type: "integer", minimum: 1 },
+                    prepay: { type: "boolean" },
+                  },
+                },
+              },
+            },
+          };
+        }
+        if (url === "/admin/search/reindex") {
+          op.requestBody.required = true;
+          op.requestBody.content[
+            "application/json"
+          ].schema.additionalProperties = false;
+        }
         if (
+          url === "/admin/search/reindex" ||
           upload ||
           forecast ||
           [

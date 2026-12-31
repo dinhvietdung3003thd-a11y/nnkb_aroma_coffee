@@ -75,7 +75,40 @@ const compose = (...args) =>
 compose("config", "-q");
 try {
   compose("up", "-d", "--build", "--wait", "--wait-timeout", "180");
-  run(process.execPath, ["scripts/smoke.js"]);
+  const smoke = () => run(process.execPath, ["scripts/smoke.js"]);
+  smoke();
+  const previous = process.env.SMOKE_PREVIOUS_TAG;
+  if (previous) {
+    if (!/^[a-z0-9][a-z0-9_.-]{0,100}$/.test(previous))
+      throw Error("Invalid previous tag");
+    for (const tag of [previous, project]) {
+      env.RELEASE_TAG = tag;
+      console.log("Smoke release", tag);
+      compose(
+        "up",
+        "-d",
+        "--no-deps",
+        "--no-build",
+        "--pull",
+        "never",
+        "--wait",
+        "backend",
+        "worker",
+      );
+      compose(
+        "up",
+        "-d",
+        "--no-deps",
+        "--no-build",
+        "--pull",
+        "never",
+        "--wait",
+        "--force-recreate",
+        "nginx",
+      );
+      smoke();
+    }
+  }
 } catch (error) {
   compose("logs", "--tail", "10", "nginx");
   throw error;

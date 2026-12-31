@@ -490,13 +490,13 @@ export default function Products() {
         destroyOnHidden
         maskClosable={!busy}
         onCancel={() => !busy && close()}
-        confirmLoading={busy}
+        confirmLoading={mode !== "import" && busy}
         okText={
           editing ? "Lưu" : mode === "import" ? "Nhập dữ liệu" : "Xác nhận"
         }
         cancelText="Đóng"
         okButtonProps={{
-          disabled: mode === "import" && !preview?.commitAllowed,
+          disabled: busy || (mode === "import" && !preview?.commitAllowed),
         }}
         onOk={() => (editing ? form.submit() : execute(submit))}
         {...(["detail", "options"].includes(mode) ? { footer: null } : {})}
@@ -738,7 +738,9 @@ export default function Products() {
                 return false;
               }}
             >
-              <Button loading={busy}>Kiểm tra tệp</Button>
+              <Button disabled={busy} aria-busy={busy}>
+                {busy ? "Đang xử lý…" : "Kiểm tra tệp"}
+              </Button>
             </Upload>
             {preview && (
               <>
