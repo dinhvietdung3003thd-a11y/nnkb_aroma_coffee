@@ -25,9 +25,9 @@ export function amount(row, safetyPct, pack) {
     suggested: need.div(pack).ceil().mul(pack).toFixed(),
   };
 }
-export async function recommendations(store, input) {
+export async function recommendations(store, input, existing) {
   const params = args.parse(input);
-  return transaction(async (t) => {
+  const read = async (t) => {
     const run = await one(
       "SELECT f.id,f.horizon,DATE_FORMAT(f.as_of_date,'%Y-%m-%d') asOf,f.data_quality_json warnings FROM forecast_runs f JOIN ai_jobs j ON j.id=f.job_id WHERE f.store_id=$store AND f.id=$runId AND j.status='SUCCEEDED'",
       { store, ...params },
@@ -56,9 +56,15 @@ export async function recommendations(store, input) {
  WHERE v.run_id=$runId AND v.store_id=$store AND v.target_date BETWEEN $start AND $end GROUP BY l.stock_item_id)
  SELECT i.id,i.name,i.base_unit unit,d.demand,
  COALESCE((SELECT SUM(on_hand-reserved) FROM stock_lots WHERE stock_item_id=d.stock AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP())),0) available,
- COALESCE((SELECT SUM(l.ordered_qty-l.received_qty) FROM purchase_order_items l JOIN purchase_orders o ON o.id=l.purchase_order_id WHERE l.stock_item_id=d.stock AND o.status IN ('ORDERED','PARTIAL')),0) inbound
+ COALESCE((SELECT SUM(l.ordered_qty-l.received_qty) FROM purchase_order_items l JOIN purchase_orders o ON o.id=l.purchase_order_id WHERE l.stock_item_id=d.stock AND o.store_id=$store AND o.status IN ('ORDERED','PARTIAL') AND o.due_at >= UTC_TIMESTAMP() AND o.due_at < $cutoff),0) inbound
  FROM demand d JOIN stock_items s ON s.id=d.stock JOIN ingredients i ON i.id=s.ingredient_id WHERE s.store_id=$store ORDER BY i.name`,
-      { ...params, store, start, end },
+      {
+        ...params,
+        store,
+        start,
+        end,
+        cutoff: new Date(day(end < until ? end : until, 1) + "T00:00:00+07:00"),
+      },
       t,
     );
     return {
@@ -73,5 +79,6 @@ export async function recommendations(store, input) {
         ),
       ),
     };
-  });
+  };
+  return existing ? read(existing) : transaction(read);
 }

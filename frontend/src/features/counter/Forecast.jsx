@@ -111,8 +111,9 @@ function Planning({ run }) {
     <div className="needs">
       <h2>Nguyên liệu cần thêm</h2>
       <p>
-        Theo công thức hiện tại, trừ tồn khả dụng và lượng đã đặt chưa nhận.
-        Kiểm tra ngày giao trước khi mua. Hệ thống không tự tạo đơn.
+        Trừ tồn khả dụng và phần hàng chưa nhận có lịch giao từ bây giờ đến cuối
+        kỳ. Đơn quá hạn hoặc chưa hẹn giao cần kiểm tra riêng. Hệ thống không tự
+        tạo đơn.
       </p>
       <div className="forecast-row">
         <label>

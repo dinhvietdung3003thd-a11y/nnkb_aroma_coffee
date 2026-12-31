@@ -164,17 +164,22 @@ export async function requirements(
     })),
   };
 }
+export async function availableStock(t, stock) {
+  const row = await one(
+    "SELECT COALESCE(SUM(on_hand-reserved),0) amount FROM stock_lots WHERE stock_item_id=$stock AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP())",
+    { stock },
+    t,
+  );
+  return new D(row.amount);
+}
 export async function availability(t, store, variant, toppings = []) {
   const recipe = await requirements(t, store, variant, toppings, false);
   if (!recipe) return "0";
   let count = null;
   for (const line of recipe.lines) {
-    const row = await one(
-      "SELECT COALESCE(SUM(on_hand-reserved),0) amount FROM stock_lots WHERE stock_item_id=$stock AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP())",
-      line,
-      t,
+    const possible = (await availableStock(t, line.stock)).dividedToIntegerBy(
+      line.qty,
     );
-    const possible = new D(row.amount).dividedToIntegerBy(line.qty);
     count = count === null ? possible : D.min(count, possible);
   }
   return count?.toFixed(0) ?? "0";

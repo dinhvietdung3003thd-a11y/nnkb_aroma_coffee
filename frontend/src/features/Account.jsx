@@ -1,3 +1,4 @@
+const Operations = lazy(() => import("./Operations"));
 const Forecast = lazy(() => import("./counter/Forecast"));
 const Business = lazy(() => import("./counter/Business"));
 import { Inbox } from "./Inbox";
@@ -49,6 +50,7 @@ const pages = {
   users: ["Nhân viên và tài khoản"],
   roles: ["Vai trò và quyền"],
   audit: ["Nhật ký"],
+  operations: ["Vận hành cửa hàng"],
 };
 const labels = {
   displayName: "Tên hiển thị",
@@ -176,6 +178,7 @@ export function Account() {
         ...(user.permissions.includes("kitchen.read") ? ["kds"] : []),
         ...(user.permissions.includes("product.read") ? ["products"] : []),
         ...(user.permissions.includes("role.manage") ? ["users", "roles"] : []),
+        ...(user.permissions.includes("settings.manage") ? ["operations"] : []),
         ...(user.permissions.includes("audit.read") ? ["audit"] : []),
       ]
     : ["login", "register", "forgot", "reset"];
@@ -345,6 +348,11 @@ export function Account() {
           {["pos", "orders", "kds"].includes(page) && (
             <Suspense fallback={<Spin />}>
               <Counter key={location.search} page={page} user={user} />
+            </Suspense>
+          )}
+          {page === "operations" && (
+            <Suspense fallback={<Spin />}>
+              <Operations />
             </Suspense>
           )}
           {page === "forecast" && (

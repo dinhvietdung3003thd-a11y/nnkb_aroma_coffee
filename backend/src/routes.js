@@ -1,3 +1,4 @@
+import { opsRoutes } from "./modules/operations/routes.js";
 import { forecastRoutes } from "./modules/forecast/routes.js";
 import { businessRoutes } from "./modules/ai/business.js";
 import { ocrRoutes } from "./modules/ocr/routes.js";
@@ -31,6 +32,7 @@ export function routes(cfg) {
     ["/", bookingRoutes(cfg)],
     ["/", reportRoutes(cfg)],
     ["/", noticeRoutes(cfg)],
+    ["/", opsRoutes(cfg)],
     ["/", adminRoutes(cfg)],
   ];
 }

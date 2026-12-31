@@ -1,4 +1,4 @@
-import { availability, D } from "../inventory/recipe.js";
+import { requirements, availableStock, D } from "../inventory/recipe.js";
 import { z } from "zod";
 import { one, query } from "../auth/repository.js";
 import { id, requireValue as check } from "../auth/validator.js";
@@ -94,14 +94,15 @@ export async function quote(store, lines, t, confirming = false) {
       }
     }
     valid(toppings.length === item.toppings.length);
-    const key = JSON.stringify([bind.v, toppings]);
-    counts.set(key, (counts.get(key) ?? 0) + item.qty);
-    if (!confirming)
-      valid(
-        new D(await availability(t, store, bind.v, toppings)).gte(
-          counts.get(key),
-        ),
-      );
+    if (!confirming) {
+      const recipe = await requirements(t, store, bind.v, toppings, false);
+      valid(recipe?.lines.length);
+      for (const { stock, qty } of recipe.lines)
+        counts.set(
+          stock,
+          (counts.get(stock) ?? new D(0)).plus(new D(qty).times(item.qty)),
+        );
+    }
     subtotal = money(subtotal + money(price * item.qty));
     result.push({
       ...item,
@@ -115,5 +116,7 @@ export async function quote(store, lines, t, confirming = false) {
       unitPrice: price,
     });
   }
+  for (const [stock, qty] of counts)
+    valid((await availableStock(t, stock)).gte(qty));
   return { items: result, subtotal, discount: 0, total: subtotal };
 }

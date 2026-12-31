@@ -110,7 +110,12 @@ export function Floor({ choose, manage }) {
                 Sửa bàn
               </Button>
             )}
-            {current.status === "OCCUPIED" && (
+            {current.status === "RESERVED" && (
+              <p>
+                Xác nhận khách đã đến trong danh sách đặt bàn trước khi mở bàn.
+              </p>
+            )}
+            {current.sessionId && (
               <>
                 <Button type="primary" onClick={() => choose(current)}>
                   Lên món

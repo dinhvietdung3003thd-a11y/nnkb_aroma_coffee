@@ -165,4 +165,24 @@ CI #12 của P11 đạt. P12 đạt ESLint, 11 Vitest, build, 11 pytest trên ho
 
 ## Review P13
 
-120/124 DONE. Hồi quy 36/36, độ phủ lõi 89,60% dòng và 90,97% nhánh. P13-02 và P13-06 đang review. P13-07 và P13-10 bị chặn. Đã qua 14 Vitest, ESLint, Chrome 15/15, HTTPS 4/4, T41–43. Lần chạy lại sau build có p95 222 ms, kiểm tra tồn và tiền đạt. Chi tiết trong docs/testing/P13.md và docs/pilot.md. Không mở bán thật.
+Mốc trước kiểm toán, 120/124 DONE. Hồi quy 36/36, độ phủ lõi 89,60% dòng và 90,97% nhánh. P13-02 và P13-06 đang review. P13-07 và P13-10 bị chặn. Đã qua 14 Vitest, ESLint, Chrome 15/15, HTTPS 4/4, T41–43. Lần chạy lại sau build có p95 222 ms, kiểm tra tồn và tiền đạt. Chi tiết trong docs/testing/P13.md và docs/pilot.md. Không mở bán thật.
+
+## Audit sau P13 · 31/12/2026
+
+- P02-04 · Bổ sung sao chép công thức sang DRAFT. audit-copy trên MySQL đạt, không sao chép tồn.
+- P12-05 · Giới hạn đơn nhập theo ETA trong kỳ mua. audit-inbound đạt 4 mốc thời gian.
+- P06-05 · Seed 3 nhà cung cấp dev, đã đếm đúng 3 sau migration mới.
+- M06 / P04-06 · RESERVED và WAITING_PAYMENT theo dữ liệu đặt bàn, bill. audit-floor xác nhận 409 đến khi ghi nhận ARRIVED.
+- P04-03 · Báo giá cộng dồn nguyên liệu chung. audit-floor xác nhận từng size đủ nhưng gộp bị từ chối 422.
+- §11 / P09 · 5 API vận hành và giao diện chủ quán. Chrome 3/3, kiểm tra phiên bản cũ, replay và worker reindex. P08/09 chạy lại 9/9 sau sửa bộ chọn.
+
+- P02-07/10 · Chrome nhập, commit, tìm, xuất và đọc lại XLSX, CSV, JSON, XML. Kiểm tên, giá, mã và trạng thái.
+- P13-01 · Đối chiếu lại 124 task, 22 module và EDU trong [FINAL_AUDIT.md](FINAL_AUDIT.md). Mốc 120 DONE trước đây chưa phản ánh đầy đủ acceptance criteria. Đã chạy 39/39 script Node trên DB mới, 10/10 script stack ES, pytest Docker 14 đạt và 1 bỏ qua.
+- P13-04 · Drill có tín hiệu DRILL, staleBackup và unmatched trên dev. Chưa xác minh kênh ngoài máy hoặc dashboard giám sát.
+- P13-05 · Khôi phục biệt lập đạt, 39 hóa đơn, 36,5 giây. Chưa kiểm sao lưu ngoài máy.
+- P13-06 REVIEW · Smoke HTTPS bản mới, chuyển image cũ và quay về bản mới đạt 12/12. Không hạ schema, chưa staging.
+- P13-09 · Đồng bộ OpenAPI 229 operation và bổ sung hướng dẫn cho chủ quán. Còn schema body chung.
+- Giữ P13-02 REVIEW và P13-07/10 BLOCKED. Chưa đủ điều kiện phát hành.
+- P13-03 · k6 50 VU đọc menu, p95 lúc máy bận 817,83 ms, đo riêng trước/sau gộp truy vấn 388,73/122,8 ms. Cả ba đợt có 150 phản hồi hợp lệ. Vitest 16/16 đạt.
+- P02-11 · Thêm kiểm tra Alt+E/D/H/I/X/C, chặn bật form trong ô nhập và ổn định bộ chọn JSON. Chi tiết chạy lại trong FINAL_AUDIT.
+- Kiểm tra cuối · Sản phẩm và menu đạt 6/6 sau sửa. Vận hành và chuyển tệp đạt 6/6. Tổng hợp 60 tổ hợp Chrome có lượt đạt qua nhiều lần chạy. ESLint, OpenAPI và git diff --check đạt.

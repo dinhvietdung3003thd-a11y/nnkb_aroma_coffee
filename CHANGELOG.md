@@ -53,3 +53,10 @@ Dự báo 7/14 ngày, lịch sử và đề xuất mua nguyên liệu. Migration
 Tách tải cửa hàng, nén JS/CSS, thêm vùng đọc chính và ổn định bố cục. Bổ sung kiểm tra deadlock, outbox, hiệu năng, giám sát, sao lưu và phục hồi cô lập, cấu hình phát hành HTTPS, hướng dẫn vận hành và biên bản chặn pilot.
 
 Bổ sung lệnh đo độ phủ trên DB riêng, kiểm tra 19 API, CRUD với ký tự đặc biệt và dọn chứng thư thử nghiệm sau smoke.
+
+## 31/12/2026 · Kiểm toán sau P13
+
+- Thêm trang Vận hành cửa hàng và 5 API, lập lại chỉ mục qua worker.
+- Sửa sao chép công thức, giữ bàn, trạng thái chờ thanh toán, báo giá gộp tồn và kỳ giao hàng. Seed bổ sung nhà cung cấp dev.
+- Gộp yêu cầu đọc menu và chi tiết công khai trùng nhau trong lúc chờ. Bổ sung k6, hồi quy MySQL, Chrome chuyển tệp, phím tắt và chuyển phiên bản HTTPS local.
+- [Báo cáo kiểm toán](FINAL_AUDIT.md) ghi điều kiện còn thiếu trước bảo vệ và pilot.

@@ -33,10 +33,20 @@ test("Product table, shortcuts, column persistence and draft copies", async ({
     page.getByText("Cà phê sữa đá", { exact: true }).first(),
   ).toBeVisible();
   await search.fill("SP001");
+  await search.press("Alt+n");
+  await expect(dialog).toBeHidden();
   await search.press("Enter");
   await expect(rows).toHaveCount(1);
   await rows.first().getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Sao chép sản phẩm" }).click();
+  for (const key of ["e", "d", "h", "i", "x", "c"]) {
+    await rows.first().getByRole("button", { name: "Sửa" }).focus();
+    await page.keyboard.press("Alt+" + key);
+    await expect(dialog).toBeVisible();
+    if (key !== "c") {
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+    }
+  }
   await dialog.getByRole("button", { name: "Xác nhận" }).click();
   await expect(dialog).toBeHidden();
   await page.getByRole("button", { name: "Hiển thị cột" }).click();
@@ -59,11 +69,12 @@ test("Product table, shortcuts, column persistence and draft copies", async ({
     TrackingMode: "STOCK",
     Status: "DRAFT",
   };
-  await dialog.getByRole("combobox").click();
-  await page
-    .locator(".ant-select-item-option")
-    .filter({ hasText: "json" })
-    .click();
+  const format = dialog.getByRole("combobox");
+  await format.click();
+  await format.press("ArrowDown");
+  await format.press("ArrowDown");
+  await format.press("Enter");
+  await expect(dialog.getByTitle("json", { exact: true })).toBeVisible();
   await dialog.locator("input[type=file]").setInputFiles({
     name: "invalid.json",
     mimeType: "application/json",

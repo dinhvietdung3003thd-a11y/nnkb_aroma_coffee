@@ -7490,6 +7490,134 @@
           }
         }
       }
+    },
+    "/settings": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "settings"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      },
+      "patch": {
+        "x-route": true,
+        "tags": [
+          "settings"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "version",
+                  "prepay"
+                ],
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "prepay": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/health": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "admin"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/admin/jobs": {
+      "get": {
+        "x-route": true,
+        "tags": [
+          "admin"
+        ],
+        "parameters": [],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        }
+      }
+    },
+    "/admin/search/reindex": {
+      "post": {
+        "x-route": true,
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "2XX": {
+            "description": "Thành công"
+          },
+          "default": {
+            "description": "Lỗi xác thực, quyền, dữ liệu hoặc trạng thái nghiệp vụ"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

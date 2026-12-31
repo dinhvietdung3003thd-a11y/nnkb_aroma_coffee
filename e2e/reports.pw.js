@@ -28,7 +28,7 @@ test("P09 dashboard, drilldown and report export", async ({ page }) => {
     return (await res.json()).data;
   }
 
-  await page.getByRole("link", { name: "Báo cáo" }).click();
+  await page.getByRole("link", { name: "Báo cáo", exact: true }).click();
 
   const net = page.getByRole("button", { name: /Doanh thu thuần/ });
   await expect(net).toBeVisible();

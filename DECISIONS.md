@@ -61,3 +61,10 @@ So sánh sai số theo thời gian. Giữ ngày chưa quan sát ở trạng thá
 ## P13
 
 Giữ image release theo SHA, chỉ triển khai từ main sau CI và duyệt môi trường riêng. Không hạ schema. Bản sao mã hóa độc lập với khóa do vận hành giữ. Drill dùng MySQL cách ly và không thay đổi dấu thời gian backup thật. Quyết định chưa mở pilot cho tới khi đủ bằng chứng nghiệm thu.
+
+## Kiểm toán P13 · 31/12/2026
+
+- Ưu tiên trạng thái phiên và hóa đơn trên sơ đồ. Chỗ đã xác nhận trong khoảng đặt giữ bàn đến khi ghi nhận khách đến hoặc kết thúc giữ. Trạng thái hiển thị không ghi đè lịch sử.
+- Chỉ trừ lượng hàng xác nhận còn chờ nếu ETA từ hiện tại đến hết kỳ mua trong phạm vi dự báo theo UTC+7.
+- Dùng settings.manage cho trang vận hành. Reindex dùng outbox, kiểm lại quyền lúc chạy, khóa rebuild dùng chung CLI. Kiến trúc hiện dùng alias toàn hệ thống.
+- Chỉ chia sẻ promise đang chạy với cùng cửa hàng và truy vấn công khai. Xóa ngay khi thành công hoặc lỗi, không áp dụng với giỏ, token, báo giá hoặc lệnh ghi.

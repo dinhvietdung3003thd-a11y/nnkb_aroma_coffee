@@ -1,3 +1,4 @@
+import { publicReads } from "./reads.js";
 import { publicForms } from "./booking.js";
 import { guestOrders } from "./orders.js";
 import { guestAccess } from "./session.js";
@@ -64,6 +65,7 @@ export async function detail(t, store, code) {
 }
 export function publicRoutes(cfg) {
   const r = Router();
+  const read = publicReads();
   r.use(
     rateLimit({
       windowMs: 60000,
@@ -96,10 +98,13 @@ export function publicRoutes(cfg) {
     ),
   );
   r.get("/menu", async (req, res) => {
+    const filters = criteria.parse(req.query);
     const {
       data,
       meta: { total, page, limit },
-    } = await searchProducts(req.store, criteria.parse(req.query));
+    } = await read(req.store, "menu", filters, () =>
+      searchProducts(req.store, filters),
+    );
     res.ok(
       data.map(({ code, hasImage, ...row }) => ({
         ...row,
@@ -109,13 +114,14 @@ export function publicRoutes(cfg) {
       { total, page, limit },
     );
   });
-  r.get("/products/:slug", async (req, res) =>
+  r.get("/products/:slug", async (req, res) => {
+    const code = slug.parse(req.params.slug);
     res.ok(
-      await transaction((t) =>
-        detail(t, req.store, slug.parse(req.params.slug)),
+      await read(req.store, "detail", code, () =>
+        transaction((t) => detail(t, req.store, code)),
       ),
-    ),
-  );
+    );
+  });
   r.get("/products/:slug/image", async (req, res) => {
     const row = await one(
       "SELECT p.image_key storage_key" +

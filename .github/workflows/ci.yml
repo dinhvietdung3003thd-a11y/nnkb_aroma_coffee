@@ -54,6 +54,9 @@ jobs:
       - run: node --env-file=.env scripts/check-stock.js
       - run: docker compose run --rm migrate node backend/tests/promo.js
       - run: docker compose restart backend && docker compose up -d --wait
+      - run: docker compose run --rm migrate node backend/tests/audit-floor.js
+      - run: docker compose run --rm migrate node backend/tests/audit-copy.js
+      - run: docker compose run --rm migrate node backend/tests/audit-inbound.js
       - run: npx playwright test --workers=1 --grep 'P08|P09'
       - run: node --env-file=.env scripts/check-people.js
       - run: node --env-file=.env scripts/check-shift.js

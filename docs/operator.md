@@ -23,4 +23,8 @@ Khi các cờ AI tương ứng đã bật, thử /ask với yêu cầu đồ u�
 
 ## Tài liệu kỹ thuật
 
-[OpenAPI](openapi/v1.json) bao phủ đường dẫn và phương thức của 224 thao tác. Một số body khai báo kiểu object chung. Xem validator trong backend/src/modules và ca kiểm thử tương ứng để biết ràng buộc chi tiết. Chạy node scripts/api-docs.js --check để phát hiện thay đổi tuyến. [Quan hệ MySQL](erd/schema.md) lấy từ information_schema sau migration 089, cột khóa theo thứ tự. Đối chiếu UNIQUE và CHECK trong migration khi xác định số lượng bản ghi hợp lệ. Xem [quy trình sự cố](runbook.md) và [điều kiện pilot](pilot.md).
+[OpenAPI](openapi/v1.json) bao phủ đường dẫn và phương thức của 229 thao tác. Một số body khai báo kiểu object chung. Xem validator trong backend/src/modules và ca kiểm thử tương ứng để biết ràng buộc chi tiết. Chạy node scripts/api-docs.js --check để phát hiện thay đổi tuyến. [Quan hệ MySQL](erd/schema.md) lấy từ information_schema sau migration 089, cột khóa theo thứ tự. Đối chiếu UNIQUE và CHECK trong migration khi xác định số lượng bản ghi hợp lệ. Xem [quy trình sự cố](runbook.md) và [điều kiện pilot](pilot.md).
+
+## Vận hành cửa hàng
+
+Chủ quán mở /account/operations để kiểm tra MySQL, alias Elasticsearch, dịch vụ AI nội bộ, mốc sao lưu và 30 tác vụ gần nhất. Đổi thời điểm thu tiền cần xác nhận. Nếu có xung đột phiên bản, đọc lại chính sách mới trước khi thử tiếp. Khi mất chỉ mục, kiểm tra search-worker và Redis, chọn Lập lại chỉ mục một lần rồi chờ trạng thái Hoàn tất. Không có chỉ mục khác với mất kết nối ES. Thời điểm sao lưu không thay cho bằng chứng thử khôi phục.
